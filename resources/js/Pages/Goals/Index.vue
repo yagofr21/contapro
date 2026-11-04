@@ -54,22 +54,24 @@ const remove = (goal: Goal) => {
   <AuthenticatedLayout>
     <PageHeader kicker="Planejamento" title="Metas" subtitle="Transforme objetivos em economia com progresso mensal.">
       <template #actions>
-        <Link :href="route('goals.create')" class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700"><Plus :size="18" />Nova meta</Link>
+        <Link :href="route('goals.create')" class="cp-button"><Plus :size="18" />Nova meta</Link>
       </template>
     </PageHeader>
 
-    <div v-if="goals.length" class="mt-8 grid gap-4 lg:grid-cols-2">
-      <Card v-for="goal in goals" :key="goal.id" :title="goal.name" :subtitle="`${scope(goal)} · prazo ${formatDate(goal.target_date)}`">
+    <div v-if="goals.length" class="planning-banner mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[20px] p-6"><div><p class="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-200">Objetivos em acompanhamento</p><p class="mt-2 text-xl font-semibold text-white">Pequenos aportes. Grandes conquistas.</p></div><Target :size="36" class="text-emerald-300" aria-hidden="true" /></div>
+    <div v-if="goals.length" class="mt-7 grid gap-6 lg:grid-cols-2">
+      <Card v-for="goal in goals" :key="goal.id" class="cp-goal-card" :title="goal.name" :subtitle="`${scope(goal)} · prazo ${formatDate(goal.target_date)}`">
         <template #actions>
           <Link :href="route('goals.edit', goal.id)" class="rounded-lg p-2 text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-brand-600 dark:hover:bg-slate-800" :aria-label="`Editar meta ${goal.name}`"><Pencil :size="15" /></Link>
           <button class="rounded-lg p-2 text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-rose-600 dark:hover:bg-slate-800" :aria-label="`Remover meta ${goal.name}`" @click="remove(goal)"><Trash2 :size="15" /></button>
         </template>
-        <div class="p-5">
+        <div class="p-6">
+          <div class="mb-5 flex items-center justify-between gap-3"><span class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200">{{ goal.is_achieved ? 'Objetivo alcançado' : 'Construindo seu objetivo' }}</span><span class="text-3xl font-bold tracking-tight text-brand-600 dark:text-brand-300">{{ percentage(goal).toFixed(1) }}<span class="text-sm">%</span></span></div>
           <p v-if="goal.description" class="text-sm text-stone-600 dark:text-slate-400">{{ goal.description }}</p>
-          <div class="mt-5 flex items-end justify-between"><div><p class="text-xs text-stone-600 dark:text-slate-400">Guardado</p><p class="mt-1 text-xl font-bold">{{ formatMoney(goal.saved_amount, goal.currency) }}</p></div><p class="text-sm font-semibold text-stone-600 dark:text-slate-400">de {{ formatMoney(goal.target_amount, goal.currency) }}</p></div>
-          <div class="mt-4 h-2 overflow-hidden rounded-full bg-stone-100 dark:bg-slate-800"><div class="h-full rounded-full transition-all" :class="goal.is_achieved ? 'bg-emerald-500' : 'bg-brand-500'" :style="{ width: `${percentage(goal)}%` }" /></div>
+          <div class="mt-5 flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs text-stone-600 dark:text-slate-400">Guardado</p><p class="financial-value mt-1 text-3xl font-bold tracking-tight">{{ formatMoney(goal.saved_amount, goal.currency) }}</p></div><p class="text-sm font-semibold text-stone-600 dark:text-slate-400">de {{ formatMoney(goal.target_amount, goal.currency) }}</p></div>
+          <div class="mt-5 h-3 overflow-hidden rounded-full bg-stone-100 dark:bg-slate-800"><div class="h-full rounded-full transition-all" :class="goal.is_achieved ? 'bg-emerald-500' : 'bg-brand-500'" :style="{ width: `${percentage(goal)}%` }" /></div>
           <div class="mt-2 flex items-center justify-between text-xs"><p class="font-semibold text-stone-600 dark:text-slate-400">{{ remainingLabel(goal) }}</p><p class="font-bold" :class="goal.is_achieved ? 'text-emerald-700 dark:text-emerald-300' : 'text-stone-600 dark:text-slate-400'">{{ percentage(goal).toFixed(1) }}%</p></div>
-          <div v-if="!goal.is_achieved" class="mt-5 rounded-xl bg-stone-50 p-4 dark:bg-slate-950">
+          <div v-if="!goal.is_achieved" class="mt-6 rounded-2xl border border-slate-100 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-950">
             <p class="text-sm font-semibold">Planeje seu aporte</p>
             <p class="mt-1 text-xs text-stone-600 dark:text-slate-400">{{ monthlyRequired(goal) !== null ? `Para cumprir o prazo: ${formatMoney(String(monthlyRequired(goal)), goal.currency)} por mês.` : (goal.target_date <= asOf ? 'O prazo já chegou. Defina um aporte para estimar uma nova data.' : 'Prazo menor que um mês: será necessário um aporte antes da data alvo.') }}</p>
             <label class="mt-4 block text-xs font-semibold">Quanto pretende guardar por mês ({{ goal.currency }})<input v-model="contributions[goal.id]" type="number" min="0" step="0.01" class="mt-2 block min-h-11 w-full rounded-lg border-stone-300 bg-white text-sm dark:border-slate-700 dark:bg-slate-900" /></label>
@@ -82,3 +84,9 @@ const remove = (goal: Goal) => {
     <EmptyState v-else class="mt-8" :icon="Target" title="Trace suas metas de economia" description="Defina um valor, um prazo e acompanhe o progresso pelo saldo das suas contas." />
   </AuthenticatedLayout>
 </template>
+
+<style scoped>
+.planning-banner { background: linear-gradient(115deg, #101c35, #263c77); }
+.cp-goal-card { overflow: hidden; border-top: 3px solid #465fff; }
+.cp-budget-card { overflow: hidden; border-top: 3px solid #20d5b0; }
+</style>

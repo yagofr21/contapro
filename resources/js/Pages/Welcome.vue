@@ -1,61 +1,19 @@
 <script setup lang="ts">
+import AppLogo from '@/Components/AppLogo.vue';
 import { Head, Link } from '@inertiajs/vue3';
-import { ArrowRight, ChartNoAxesCombined, ShieldCheck, WalletCards } from '@lucide/vue';
-
-defineProps<{
-    canLogin?: boolean;
-    canRegister?: boolean;
-}>();
+import { ArrowRight, ArrowUpRight, CalendarClock, ChartNoAxesCombined, WalletCards } from '@lucide/vue';
+defineProps<{ canLogin?: boolean; canRegister?: boolean }>();
 </script>
-
 <template>
-  <Head title="Conta Pro" />
-
-  <main class="relative min-h-screen overflow-hidden px-4 py-8 text-stone-950 dark:text-white sm:px-6">
-    <div class="aurora-surface absolute inset-0" />
-    <div class="aurora-blob aurora-blob-1" />
-    <div class="aurora-blob aurora-blob-2" />
-    <div class="relative mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl flex-col">
-      <header class="flex items-center justify-between gap-4 py-4">
-        <div class="flex items-center gap-3">
-          <span class="grid h-11 w-11 place-items-center rounded-2xl bg-brand-600 text-white shadow-xl shadow-brand-600/30"><WalletCards :size="23" /></span>
-          <div>
-            <p class="text-lg font-bold tracking-tight">Conta Pro</p>
-            <p class="text-[10px] font-semibold uppercase tracking-[0.24em] text-stone-400 dark:text-slate-500">Finanças claras</p>
-          </div>
-        </div>
-
-        <nav v-if="canLogin" class="flex items-center gap-2">
-          <Link v-if="$page.props.auth.user" :href="route('dashboard')" class="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/20 hover:bg-brand-700">Abrir painel <ArrowRight :size="16" /></Link>
-          <template v-else>
-            <Link :href="route('login')" class="rounded-xl px-4 py-2.5 text-sm font-semibold text-stone-600 hover:bg-white/70 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-slate-900">Entrar</Link>
-            <Link v-if="canRegister" :href="route('register')" class="hidden rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/20 hover:bg-brand-700 sm:inline-flex">Criar conta</Link>
-          </template>
-        </nav>
-      </header>
-
-      <section class="grid flex-1 items-center gap-10 py-12 lg:grid-cols-[1fr_0.85fr]">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-[0.24em] text-brand-600 dark:text-brand-400">Gestão financeira pessoal</p>
-          <h1 class="mt-5 max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">Controle contas, cartões e investimentos com clareza profissional.</h1>
-          <p class="mt-6 max-w-2xl text-base leading-7 text-stone-500 dark:text-slate-400">O Conta Pro reúne fluxo de caixa, faturas, compromissos e patrimônio em uma experiência organizada para decisões financeiras do dia a dia.</p>
-          <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link :href="route('login')" class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-700">Acessar conta <ArrowRight :size="17" /></Link>
-            <Link v-if="canRegister" :href="route('register')" class="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white/80 px-5 py-3 text-sm font-semibold text-stone-700 transition hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200">Criar cadastro</Link>
-          </div>
-        </div>
-
-        <div class="cp-card p-5 sm:p-7">
-          <div class="rounded-3xl bg-slate-950 p-6 text-white">
-            <p class="text-xs font-semibold uppercase tracking-[0.22em] text-brand-400">Central financeira</p>
-            <div class="mt-6 grid gap-3">
-              <div class="rounded-2xl border border-white/10 bg-white/5 p-4"><ChartNoAxesCombined :size="18" class="text-brand-300" /><p class="mt-3 text-sm font-semibold">Fluxo de caixa organizado</p><p class="mt-1 text-xs text-slate-500">Receitas e despesas com leitura rápida.</p></div>
-              <div class="rounded-2xl border border-white/10 bg-white/5 p-4"><WalletCards :size="18" class="text-emerald-300" /><p class="mt-3 text-sm font-semibold">Cartões e faturas sob controle</p><p class="mt-1 text-xs text-slate-500">Vencimentos, limites e compromissos próximos.</p></div>
-              <div class="rounded-2xl border border-white/10 bg-white/5 p-4"><ShieldCheck :size="18" class="text-amber-300" /><p class="mt-3 text-sm font-semibold">Dados privados e foco em segurança</p><p class="mt-1 text-xs text-slate-500">Interface clara para uma rotina financeira confiável.</p></div>
-            </div>
-          </div>
-        </div>
+  <Head title="ContaPro — seu dinheiro, com direção" />
+  <main class="min-h-screen bg-[#f4f6fa] px-5 py-6 text-[#17243d] dark:bg-slate-950 dark:text-white sm:px-10">
+    <div class="mx-auto max-w-7xl">
+      <header class="flex items-center justify-between gap-4"><div class="flex items-center gap-3"><AppLogo class="h-12 w-12" /><span class="text-2xl font-semibold tracking-tight">contapro<span class="text-brand-600">.</span></span></div><nav v-if="canLogin" class="flex items-center gap-4"><Link v-if="$page.props.auth.user" :href="route('dashboard')" class="cp-button">Abrir painel <ArrowRight :size="16" /></Link><template v-else><Link :href="route('login')" class="text-sm font-semibold">Entrar</Link><Link v-if="canRegister" :href="route('register')" class="cp-button hidden sm:inline-flex">Criar conta <ArrowUpRight :size="17" /></Link></template></nav></header>
+      <section class="grid items-center gap-12 pb-12 pt-20 lg:grid-cols-[1.1fr_1fr] lg:py-24">
+        <div><p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300">Seu espaço financeiro</p><h1 class="mt-6 text-5xl font-medium leading-[1.07] tracking-[-0.06em] sm:text-6xl xl:text-7xl">Seu dinheiro.<br />Seus planos.<br /><span class="text-brand-600 dark:text-brand-300">Uma visão clara.</span></h1><p class="mt-7 max-w-md text-base leading-8 text-stone-600 dark:text-slate-400">Contas, compromissos e objetivos em um só lugar. Transforme a organização de hoje em possibilidades para amanhã.</p><div v-if="canLogin" class="mt-8"><Link :href="$page.props.auth.user ? route('dashboard') : route('login')" class="cp-button">{{ $page.props.auth.user ? 'Ir para meu painel' : 'Começar a organizar' }} <ArrowUpRight :size="18" /></Link></div></div>
+        <div class="relative overflow-hidden rounded-[36px] bg-[#101c35] p-8 text-white sm:p-12"><p class="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">Tudo conectado</p><AppLogo class="mx-auto my-12 h-32 w-32 rounded-[38px] ring-1 ring-white/15 sm:h-40 sm:w-40" /><div class="grid grid-cols-3 gap-3"><div v-for="item in [{icon:WalletCards,label:'Contas'},{icon:CalendarClock,label:'Agenda'},{icon:ChartNoAxesCombined,label:'Visão geral'}]" :key="item.label" class="flex flex-col items-center gap-3 rounded-[20px] border border-white/10 bg-white/5 px-2 py-5"><component :is="item.icon" :size="23" class="text-[#20d5b0]" aria-hidden="true" /><span class="text-xs font-medium">{{ item.label }}</span></div></div><p class="mt-8 text-center text-sm text-slate-300">Menos dispersão. Mais direção.</p></div>
       </section>
+      <footer class="border-t border-stone-200 py-6 text-xs text-stone-500 dark:border-slate-800">ContaPro · Finanças pessoais, do seu jeito.</footer>
     </div>
   </main>
 </template>

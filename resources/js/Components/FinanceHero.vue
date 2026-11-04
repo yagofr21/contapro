@@ -2,14 +2,8 @@
 defineProps<{ title: string; description: string; kicker?: string }>();
 </script>
 <template>
-  <section class="relative mt-6 overflow-hidden rounded-3xl border border-stone-200 bg-[#f5eee3] dark:border-slate-700">
-    <img src="/images/finance/banking-studio.webp" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover object-right" width="1536" height="1024" decoding="async" />
-    <div class="absolute inset-0 bg-gradient-to-r from-[#f5eee3] via-[#f5eee3]/90 to-transparent sm:via-[#f5eee3]/60" />
-    <div class="relative max-w-xl p-6 pr-16 sm:p-8 sm:pr-20">
-      <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-teal-800">{{ kicker ?? 'Seu dinheiro, com clareza' }}</p>
-      <h2 class="mt-3 max-w-sm text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">{{ title }}</h2>
-      <p class="mt-3 max-w-sm text-sm leading-relaxed text-stone-700">{{ description }}</p>
-      <div class="mt-5"><slot /></div>
-    </div>
+  <section class="cp-finance-intro relative mt-6 flex flex-wrap items-center justify-between gap-5 overflow-hidden rounded-[22px] border border-brand-100 bg-brand-50/60 p-6 dark:border-brand-900 dark:bg-brand-950/30 sm:p-7">
+    <div class="relative max-w-2xl"><p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-700 dark:text-brand-300">{{ kicker ?? 'Seu dinheiro, com clareza' }}</p><h2 class="mt-2 text-xl font-semibold tracking-tight text-stone-900 dark:text-white">{{ title }}</h2><p class="mt-2 max-w-xl text-sm leading-6 text-stone-600 dark:text-slate-400">{{ description }}</p><div v-if="$slots.default" class="mt-4"><slot /></div></div>
+    <svg class="hidden h-20 w-20 shrink-0 text-brand-200 dark:text-brand-800 sm:block" viewBox="0 0 80 80" fill="none" aria-hidden="true"><rect x="6" y="6" width="68" height="68" rx="22" stroke="currentColor" stroke-width="1.5" /><path d="M22 48l13-14 10 7 15-19" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M50 22h10v10" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>
   </section>
 </template>

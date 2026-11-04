@@ -95,7 +95,7 @@ const maxWidthClass = computed(() => {
         <div class="relative flex min-h-full items-center justify-center p-4 sm:p-6">
           <div
             ref="dialogRef"
-            class="relative w-full overflow-hidden rounded-2xl bg-white shadow-2xl shadow-stone-900/10 ring-1 ring-stone-900/5 dark:bg-slate-900 dark:ring-white/5"
+            class="relative w-full overflow-hidden rounded-[26px] bg-white shadow-2xl shadow-stone-900/10 ring-1 ring-stone-900/5 dark:bg-slate-900 dark:ring-white/5"
             :class="maxWidthClass"
             role="dialog"
             aria-modal="true"
@@ -104,7 +104,7 @@ const maxWidthClass = computed(() => {
           >
             <header
               v-if="title || closeable"
-              class="relative flex shrink-0 items-center justify-between gap-4 border-b border-stone-100 px-6 py-4 dark:border-slate-800 sm:px-8"
+              class="relative flex shrink-0 items-center justify-between gap-4 border-b border-stone-100 bg-stone-50/60 px-6 py-5 dark:border-slate-800 dark:bg-slate-900 sm:px-8"
             >
               <h2 v-if="title" :id="titleId" class="text-lg font-bold tracking-tight">
                 {{ title }}

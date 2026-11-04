@@ -12,10 +12,10 @@ export function useChartPalette() {
     });
     onUnmounted(() => observer.disconnect());
     return computed(() => ({
-        text: dark.value ? '#cbd5e1' : '#57534e',
-        grid: dark.value ? '#334155' : '#e5e7eb',
+        text: dark.value ? '#cbd5e1' : '#65748c',
+        grid: dark.value ? '#334155' : '#e8edf4',
         surface: dark.value ? '#0f172a' : '#ffffff',
-        income: dark.value ? '#6ee7b7' : '#047857',
-        expense: dark.value ? '#fda4af' : '#be123c',
+        income: dark.value ? '#6ee7b7' : '#078c72',
+        expense: dark.value ? '#fda4af' : '#e55270',
     }));
 }

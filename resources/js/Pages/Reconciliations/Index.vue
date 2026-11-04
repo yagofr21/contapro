@@ -51,7 +51,7 @@ const statusLabel = (status: string) => ({ previewed: 'Aguardando', reconciled: 
       </article>
     </section>
 
-    <section class="mt-6 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+    <section class="cp-list-panel mt-6 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
       <div class="flex items-center gap-3"><span class="grid h-11 w-11 place-items-center rounded-2xl bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300"><Scale :size="22" /></span><div><h2 class="font-semibold">Nova conciliação</h2><p class="text-xs text-stone-600 dark:text-slate-400">Valores negativos indicam saídas; positivos, entradas. Saldo final = declarado no extrato.</p></div></div>
       <form class="mt-5 grid gap-4 lg:grid-cols-[1fr_1fr_1fr_1fr_1.6fr_auto] lg:items-end" @submit.prevent="submit">
         <label><span class="mb-2 block text-xs font-semibold text-stone-600 dark:text-slate-400">Conta</span><SelectInput v-model="form.account_id" class="w-full"><option value="">Selecione</option><option v-for="account in accounts" :key="account.id" :value="String(account.id)">{{ account.name }} ({{ account.currency }})</option></SelectInput><InputError :message="form.errors.account_id" /></label>

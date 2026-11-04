@@ -44,7 +44,7 @@ const remove = (schedule: Schedule) => {
       </template>
     </PageHeader>
 
-    <Card v-if="schedules.length" class="mt-8">
+    <Card v-if="schedules.length" class="cp-list-panel mt-6" title="Programação financeira" :subtitle="`${schedules.length} recorrências cadastradas`">
       <ul class="divide-y divide-stone-100 dark:divide-slate-800 md:hidden">
         <li v-for="schedule in schedules" :key="schedule.id" class="px-5 py-4" :class="schedule.is_active ? '' : 'opacity-60'">
           <div class="flex items-start justify-between gap-3">
@@ -67,7 +67,7 @@ const remove = (schedule: Schedule) => {
         </li>
       </ul>
       <div class="hidden overflow-x-auto md:block">
-        <table class="w-full text-sm">
+        <table class="cp-data-table w-full text-sm">
           <thead class="bg-stone-50 text-left text-xs uppercase tracking-wider text-stone-600 dark:text-slate-400 dark:bg-slate-950/60">
             <tr>
               <th class="px-5 py-3">Descrição</th>

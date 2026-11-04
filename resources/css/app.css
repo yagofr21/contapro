@@ -4,29 +4,40 @@
 
 @theme {
     --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    --color-brand-50: #eef7ff;
-    --color-brand-100: #d9edff;
-    --color-brand-200: #bce0ff;
-    --color-brand-300: #8ecdff;
-    --color-brand-400: #59b0ff;
-    --color-brand-500: #338dff;
-    --color-brand-600: #1b84ff;
-    --color-brand-700: #056ee9;
-    --color-brand-800: #1747b6;
-    --color-brand-900: #193f8f;
-    --color-brand-950: #142857;
-    --color-primary: #1b84ff;
-    --color-secondary: #142857;
-    --color-background: #f5f7fa;
+    --color-brand-50: #eef1ff;
+    --color-brand-100: #dfe5ff;
+    --color-brand-200: #c3ceff;
+    --color-brand-300: #9baeff;
+    --color-brand-400: #798bff;
+    --color-brand-500: #5b73ff;
+    --color-brand-600: #465fff;
+    --color-brand-700: #3549d1;
+    --color-brand-800: #2d3da8;
+    --color-brand-900: #283782;
+    --color-brand-950: #192347;
+    --color-stone-50: #f8fafc;
+    --color-stone-100: #edf1f7;
+    --color-stone-200: #e0e6ef;
+    --color-stone-300: #c6d0df;
+    --color-stone-400: #92a0b7;
+    --color-stone-500: #65748c;
+    --color-stone-600: #526078;
+    --color-stone-700: #35445e;
+    --color-stone-800: #24314a;
+    --color-stone-900: #17243d;
+    --color-stone-950: #101c35;
+    --color-primary: #465fff;
+    --color-secondary: #101c35;
+    --color-background: #f4f6fa;
     --color-surface: #ffffff;
     --color-surface-elevated: #ffffff;
-    --color-border: #f1f1f4;
-    --color-border-strong: #cbd5e1;
-    --color-ink: #252f4a;
-    --color-muted: #4b5675;
-    --color-text-primary: #252f4a;
-    --color-text-secondary: #4b5675;
-    --color-text-muted: #78829d;
+    --color-border: #e8edf4;
+    --color-border-strong: #d6dfeb;
+    --color-ink: #17243d;
+    --color-muted: #526078;
+    --color-text-primary: #17243d;
+    --color-text-secondary: #526078;
+    --color-text-muted: #65748c;
     --color-success-50: #ecfdf5;
     --color-success-100: #d1fae5;
     --color-success-500: #10b981;
@@ -44,10 +55,10 @@
     --color-success: #047857;
     --color-danger: #be123c;
     --color-warning: #92400e;
-    --color-info: #056ee9;
-    --radius-control: 0.625rem;
-    --radius-card: 0.75rem;
-    --shadow-soft: 0 2px 8px rgb(15 23 42 / 0.035);
+    --color-info: #3549d1;
+    --radius-control: 0.8rem;
+    --radius-card: 1.25rem;
+    --shadow-soft: 0 4px 24px rgb(28 45 78 / 0.035);
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -55,8 +66,8 @@
 :root { color-scheme: light; }
 :root.dark {
     color-scheme: dark;
-    --color-background: #020617;
-    --color-surface: #0f172a;
+    --color-background: #0b1220;
+    --color-surface: #111d30;
     --color-surface-elevated: #1e293b;
     --color-border: #1e293b;
     --color-border-strong: #475569;
@@ -72,7 +83,7 @@ body { background: var(--color-background); }
     .cp-card {
         border: 1px solid var(--color-border);
         border-radius: var(--radius-card);
-        background: var(--bs-card-bg, var(--color-surface));
+        background: var(--color-surface);
         box-shadow: var(--shadow-soft);
     }
     .financial-value {
@@ -112,3 +123,42 @@ main { min-width: 0; }
 }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: #94a3b8; border: 2px solid var(--color-background); border-radius: 8px; }
+
+
+@layer components {
+    .cp-app-shell { background: var(--color-background); }
+    .cp-sidebar { background: linear-gradient(165deg, #14233f, #0e182c 80%); box-shadow: 0 12px 36px rgb(16 28 53 / 0.13); }
+    .cp-nav-active { background: #20d5b0; color: #102d31; box-shadow: 0 4px 14px rgb(32 213 176 / 0.12); }
+    .cp-app-header { background: rgb(244 246 250 / 0.92); backdrop-filter: blur(18px); }
+    .dark .cp-app-header { background: rgb(11 18 32 / 0.92); }
+    .cp-header-control { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); color: var(--color-text-secondary); transition: background 150ms; }
+    .cp-header-control:hover { background: var(--color-brand-50); color: var(--color-brand-700); }
+    .dark .cp-header-control:hover { background: var(--color-brand-950); color: var(--color-brand-300); }
+    .cp-mobile-nav { background: rgb(255 255 255 / 0.96); border-color: var(--color-border); box-shadow: 0 8px 40px rgb(16 28 53 / 0.14); backdrop-filter: blur(18px); }
+    .dark .cp-mobile-nav { background: rgb(17 29 48 / 0.96); }
+    .cp-page-toolbar { padding-bottom: 0.5rem; margin-bottom: 1.75rem; }
+    .cp-dashboard-widget { border-radius: 20px; border-color: var(--color-border); box-shadow: var(--shadow-soft); }
+    .cp-stat-card { border-radius: 20px; border-color: var(--color-border); box-shadow: var(--shadow-soft); }
+    .cp-filter-bar { padding: 1.25rem; border: 1px solid var(--color-border); border-radius: 18px; background: #f8faff; }
+    .dark .cp-filter-bar { background: #132039; }
+    .cp-list-panel { border-radius: 20px; border-color: var(--color-border); background: var(--color-surface); box-shadow: var(--shadow-soft); }
+    .form-control { min-height: 46px; border-radius: 12px; background: #f8fafc; border-color: var(--color-border-strong); font-weight: 500; }
+    .form-control:hover { border-color: #aab9d1; }
+    .form-control:focus { background: var(--color-surface); box-shadow: 0 0 0 4px rgb(70 95 255 / 0.09); }
+    .dark .form-control { background: #101b2e; }
+    .cp-button { border-radius: 12px; min-height: 46px; padding: 0.7rem 1.1rem; box-shadow: 0 5px 12px rgb(70 95 255 / 0.16); }
+    .cp-button:hover { box-shadow: 0 5px 16px rgb(70 95 255 / 0.22); }
+    .cp-card-heading { background: linear-gradient(100deg, #fff, #fafbfe); }
+    .dark .cp-card-heading { background: #111d30; }
+}
+.cp-page-toolbar h1 { font-size: clamp(1.75rem, 2.3vw, 2.2rem); line-height: 1.18; letter-spacing: -0.045em; color: var(--color-text-primary); }
+.cp-app-shell main table { border-collapse: separate; border-spacing: 0; font-size: 0.8125rem; }
+.cp-app-shell main thead { background: #f6f8fc; }
+.cp-app-shell main thead th { color: #526078; font-size: 0.65rem; font-weight: 600; letter-spacing: 0.065em; text-transform: uppercase; padding-top: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #e8edf4; }
+.cp-app-shell main tbody td { border-bottom-color: #edf1f7; padding-top: 1rem; padding-bottom: 1rem; }
+.cp-app-shell main tbody tr { transition: background 120ms ease; }
+.cp-app-shell main tbody tr:hover { background-color: #f8faff; }
+.dark .cp-app-shell main thead { background: #142139; }
+.dark .cp-app-shell main thead th { color: #a5b5cf; border-bottom-color: #25324a; }
+.dark .cp-app-shell main tbody td { border-bottom-color: #25324a; }
+.dark .cp-app-shell main tbody tr:hover { background-color: #17243d; }

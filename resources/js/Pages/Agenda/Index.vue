@@ -60,13 +60,13 @@ const icon = (event: AgendaEvent) => isTransfer(event) ? ArrowLeftRight : event.
     </PageHeader>
     <p class="mt-3 text-sm text-stone-600 dark:text-slate-400">Posição em {{ formatDate(asOf) }} · projeção até {{ formatDate(horizonEnd) }}<span v-if="availableFrom < asOf"> · inclui pendências anteriores</span>.</p>
 
-    <form class="mt-5 flex flex-wrap gap-3" aria-label="Filtrar agenda" @submit.prevent>
+    <form class="cp-card mt-6 flex flex-wrap gap-4 p-5" aria-label="Filtrar agenda" @submit.prevent>
       <label class="min-w-0 flex-1 basis-40 text-xs font-semibold">Conta<SelectInput v-model="account" aria-label="Conta da agenda" class="mt-2"><option value="">Todas as contas</option><option v-for="option in accountOptions" :key="option.id" :value="String(option.id)">{{ option.name }}</option></SelectInput></label>
       <label class="min-w-0 flex-1 basis-32 text-xs font-semibold">Moeda<SelectInput v-model="currency" aria-label="Moeda da agenda" class="mt-2"><option value="">Todas, sem conversão</option><option v-for="code in currencies" :key="code" :value="code">{{ code }}</option><option v-if="unknownCurrency" value="unknown">Moeda indisponível</option></SelectInput></label>
       <label class="min-w-0 flex-1 basis-40 text-xs font-semibold">Tipo<SelectInput v-model="type" aria-label="Tipo de movimento" class="mt-2"><option value="">Todos os movimentos</option><option value="income">Entradas previstas</option><option value="expense">Saídas previstas</option><option value="transfer">Transferências</option></SelectInput></label>
     </form>
 
-    <section class="mt-5 border-y border-stone-200 py-5 dark:border-slate-800" aria-label="Resumo do mês selecionado" aria-live="polite">
+    <section class="cp-agenda-summary mt-5 rounded-[20px] p-6" aria-label="Resumo do mês selecionado" aria-live="polite">
       <p class="text-sm font-semibold capitalize">Resumo de {{ monthLabel }}</p>
       <div v-for="summary in summaries" :key="summary.currency ?? 'unknown'" class="mt-4">
         <p class="text-xs font-semibold text-stone-600 dark:text-slate-400">{{ summary.currency ?? 'Moeda indisponível' }}</p>
@@ -83,10 +83,10 @@ const icon = (event: AgendaEvent) => isTransfer(event) ? ArrowLeftRight : event.
 
     <div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <AgendaCalendar :month="month" :from="availableFrom" :to="horizonEnd" :today="asOf" :selected="selectedDate" :counts="counts" @select="selectedDate = $event" @month="moveMonth" @today="showToday" />
-      <section class="cp-card min-w-0 p-4 sm:p-5" aria-label="Lista de eventos da agenda">
+      <section class="cp-card cp-agenda-events min-w-0 p-4 sm:p-6" aria-label="Lista de eventos da agenda">
         <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-semibold">{{ selectedDate ? dayLabel(selectedDate) : 'Movimentos do mês' }}</h2><button v-if="selectedDate" type="button" class="min-h-11 rounded-lg px-3 text-sm font-semibold text-brand-700 dark:text-brand-300" @click="selectedDate = null">Ver mês inteiro</button></div>
         <div v-for="[date, eventsForDay] in groups" :key="date" class="mt-5">
-          <h3 v-if="!selectedDate" class="border-b border-stone-200 pb-2 text-sm font-semibold dark:border-slate-700">{{ dayLabel(date) }}</h3>
+          <h3 v-if="!selectedDate" class="rounded-lg bg-slate-50 px-3 py-2 text-xs font-bold uppercase tracking-wide dark:bg-slate-800">{{ dayLabel(date) }}</h3>
           <ul class="divide-y divide-stone-100 dark:divide-slate-800">
             <li v-for="(event, index) in eventsForDay" :key="`${date}-${index}`" class="grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 py-4 sm:grid-cols-[2rem_minmax(0,1fr)_auto]">
               <span class="grid h-8 w-8 place-items-center rounded-lg" :class="isTransfer(event) ? 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300' : event.type === 'income' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300'" aria-hidden="true"><component :is="icon(event)" :size="17" /></span>
@@ -108,3 +108,14 @@ const icon = (event: AgendaEvent) => isTransfer(event) ? ArrowLeftRight : event.
     </details>
   </AuthenticatedLayout>
 </template>
+
+<style scoped>
+.cp-agenda-summary { background: #101c35; color: #fff; position: relative; overflow: hidden; }
+.cp-agenda-summary::after { content: ''; position: absolute; width: 180px; height: 180px; border: 30px solid #ffffff06; border-radius: 50%; right: -55px; top: -65px; pointer-events: none; }
+.cp-agenda-summary .text-stone-600 { color: #aebbd3; }
+.cp-agenda-summary .text-emerald-700 { color: #6ae5c9; }
+.cp-agenda-summary .text-rose-700 { color: #ffb5c0; }
+.cp-agenda-summary dd { font-size: clamp(1.15rem, 2vw, 1.65rem); letter-spacing: -.035em; }
+.cp-agenda-events > div:first-child { padding-bottom: 14px; border-bottom: 1px solid #e7ebf3; }
+:global(.dark .cp-agenda-events > div:first-child) { border-color: #2b364a; }
+</style>

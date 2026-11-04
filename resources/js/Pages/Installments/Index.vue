@@ -28,7 +28,7 @@ const shortDate = (value: string) => value.slice(0, 10);
       </template>
     </PageHeader>
 
-    <div v-if="installments.length" class="mt-8 grid gap-5 lg:grid-cols-2">
+    <div v-if="installments.length" class="mt-6 grid gap-5 xl:grid-cols-2">
       <article v-for="installment in installments" :key="installment.id" class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900" :class="installment.is_finished ? 'opacity-70' : ''">
         <div class="flex items-start justify-between">
           <div class="flex min-w-0 items-start gap-3">

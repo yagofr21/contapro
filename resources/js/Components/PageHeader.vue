@@ -7,10 +7,10 @@ defineProps<{
 </script>
 
 <template>
-  <section class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+  <section class="cp-page-toolbar flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
     <div class="min-w-0">
-      <p v-if="kicker" class="text-xs font-semibold uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300 ">{{ kicker }}</p>
-      <h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+      <p v-if="kicker" class="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-700 dark:text-brand-300 ">{{ kicker }}</p>
+      <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
         {{ title }}
         <slot name="title-suffix" />
       </h1>

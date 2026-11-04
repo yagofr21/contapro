@@ -13,18 +13,18 @@ import { Head } from '@inertiajs/vue3';
   <AuthenticatedLayout>
     <PageHeader kicker="Conta e segurança" title="Perfil" subtitle="Gerencie seus dados de acesso e mantenha a conta protegida." />
 
-    <div class="mt-6 grid gap-6 xl:grid-cols-[1fr_0.9fr]">
+    <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.65fr)]">
       <div class="space-y-6">
-        <div class="cp-card p-5 sm:p-7">
+        <div class="cp-list-panel cp-card p-5 sm:p-7">
           <UpdateProfileInformationForm class="max-w-xl" />
         </div>
 
-        <div class="cp-card p-5 sm:p-7">
+        <div class="cp-list-panel cp-card p-5 sm:p-7">
           <UpdatePasswordForm class="max-w-xl" />
         </div>
       </div>
 
-      <div class="cp-card h-fit p-5 sm:p-7">
+      <div class="cp-list-panel cp-card h-fit p-5 sm:p-7">
         <DeleteUserForm />
       </div>
     </div>

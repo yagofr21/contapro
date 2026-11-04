@@ -43,22 +43,22 @@ const remove = (category: Category) => {
 <template>
   <Head title="Categorias" />
   <AuthenticatedLayout>
-    <PageHeader kicker="Classificacao" title="Categorias" subtitle="Crie uma linguagem consistente para entender para onde seu dinheiro vai.">
+    <PageHeader kicker="Organização financeira" title="Categorias" subtitle="Crie uma linguagem consistente para entender para onde seu dinheiro vai.">
       <template #actions>
         <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700" @click="openCreate"><Plus :size="18" />Nova categoria</button>
       </template>
     </PageHeader>
 
     <div v-if="categories.length" class="mt-6 grid gap-6 lg:grid-cols-2">
-      <Card v-for="group in [{ title: 'Despesas', data: expenses }, { title: 'Receitas', data: incomes }]" :key="group.title" :title="group.title" :subtitle="`${group.data.length} categorias`">
-        <div class="space-y-1 p-5">
+      <Card v-for="group in [{ title: 'Despesas', data: expenses }, { title: 'Receitas', data: incomes }]" :key="group.title" class="cp-list-panel" :title="group.title" :subtitle="`${group.data.length} categorias`">
+        <div class="divide-y divide-stone-100 px-3 dark:divide-slate-800">
           <article v-for="category in group.data" :key="category.id" class="group flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-stone-50 dark:hover:bg-slate-800/70">
             <span class="h-3 w-3 shrink-0 rounded-full ring-4 ring-stone-100 dark:ring-slate-800" :style="{ backgroundColor: category.color ?? '#94a3b8' }" />
             <div class="min-w-0 flex-1">
               <Link :href="route('categories.show', category.id)" class="truncate text-sm font-semibold hover:text-brand-600">{{ category.name }}</Link>
               <p v-if="category.parent_name" class="text-xs text-stone-600 dark:text-slate-400">Em {{ category.parent_name }}</p>
             </div>
-            <div class="flex opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
+            <div class="flex opacity-100 transition">
               <button class="rounded-lg p-2 text-stone-600 dark:text-slate-400 hover:bg-white hover:text-brand-600 dark:hover:bg-slate-700" :aria-label="`Editar categoria ${category.name}`" @click="openEdit(category)"><Pencil :size="15" /></button>
               <button class="rounded-lg p-2 text-stone-600 dark:text-slate-400 hover:bg-white hover:text-rose-600 dark:hover:bg-slate-700" :aria-label="`Remover categoria ${category.name}`" @click="remove(category)"><Trash2 :size="15" /></button>
             </div>

@@ -113,8 +113,20 @@ const typePresentation = (transaction: Transaction) => {
       </template>
     </PageHeader>
 
-    <form class="mt-6 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" @submit.prevent="applyFilters">
-      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-8">
+    <section v-if="summaries.length" class="mt-6 grid gap-3">
+      <article v-for="summary in summaries" :key="summary.currency" class="cp-summary-card rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex items-start justify-between gap-3"><div><p class="text-xs font-semibold uppercase tracking-[0.18em] text-stone-600 dark:text-slate-400">{{ summary.currency }}</p><h2 class="mt-1 text-sm font-bold">Totais filtrados</h2></div><span class="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-bold text-stone-600 dark:text-slate-400 dark:bg-slate-800 ">{{ summary.transaction_count }}</span></div>
+        <div class="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+          <div><p class="text-xs text-stone-600 dark:text-slate-400">Receitas</p><p class="font-bold text-emerald-700 dark:text-emerald-300">{{ formatMoney(summary.income, summary.currency) }}</p></div>
+          <div><p class="text-xs text-stone-600 dark:text-slate-400">Despesas</p><p class="font-bold text-rose-700 dark:text-rose-300">{{ formatMoney(summary.expenses, summary.currency) }}</p></div>
+          <div><p class="text-xs text-stone-600 dark:text-slate-400">Transferências</p><p class="font-bold text-brand-700 dark:text-brand-300">{{ formatMoney(summary.transfers, summary.currency) }}</p></div>
+          <div><p class="text-xs text-stone-600 dark:text-slate-400">Resultado</p><p class="font-bold" :class="Number(summary.net) >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'">{{ formatMoney(summary.net, summary.currency) }}</p></div>
+        </div>
+      </article>
+    </section>
+
+    <form class="cp-filter-bar mt-5 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" @submit.prevent="applyFilters">
+      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <label class="relative xl:col-span-2"><Search :size="16" class="absolute left-3 top-3 text-stone-600 dark:text-slate-400" /><input v-model="form.search" class="w-full rounded-xl border border-stone-200 bg-white py-2.5 pl-9 pr-3 text-sm dark:border-slate-700 dark:bg-slate-950" placeholder="Buscar lançamento..." aria-label="Buscar lançamento por descrição" /></label>
         <SelectInput v-model="form.account_id" aria-label="Conta"><option value="">Todas as contas</option><option v-for="account in accounts" :key="account.id" :value="String(account.id)">{{ account.name }}</option></SelectInput>
         <SelectInput v-model="form.category_id" aria-label="Categoria"><option value="">Todas as categorias</option><option v-for="category in categories" :key="category.id" :value="String(category.id)">{{ category.name }}</option></SelectInput>
@@ -134,19 +146,13 @@ const typePresentation = (transaction: Transaction) => {
       </div>
     </form>
 
-    <section v-if="summaries.length" class="mt-5 grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
-      <article v-for="summary in summaries" :key="summary.currency" class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div class="flex items-start justify-between gap-3"><div><p class="text-xs font-semibold uppercase tracking-[0.18em] text-stone-600 dark:text-slate-400">{{ summary.currency }}</p><h2 class="mt-1 text-sm font-bold">Totais filtrados</h2></div><span class="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-bold text-stone-600 dark:text-slate-400 dark:bg-slate-800 ">{{ summary.transaction_count }}</span></div>
-        <div class="mt-4 grid grid-cols-2 gap-3 text-sm">
-          <div><p class="text-xs text-stone-600 dark:text-slate-400">Receitas</p><p class="font-bold text-emerald-700 dark:text-emerald-300">{{ formatMoney(summary.income, summary.currency) }}</p></div>
-          <div><p class="text-xs text-stone-600 dark:text-slate-400">Despesas</p><p class="font-bold text-rose-700 dark:text-rose-300">{{ formatMoney(summary.expenses, summary.currency) }}</p></div>
-          <div><p class="text-xs text-stone-600 dark:text-slate-400">Transferências</p><p class="font-bold text-brand-700 dark:text-brand-300">{{ formatMoney(summary.transfers, summary.currency) }}</p></div>
-          <div><p class="text-xs text-stone-600 dark:text-slate-400">Resultado</p><p class="font-bold" :class="Number(summary.net) >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'">{{ formatMoney(summary.net, summary.currency) }}</p></div>
-        </div>
-      </article>
-    </section>
 
-    <div v-if="transactions.data.length" class="mt-5 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+
+    <div v-if="transactions.data.length" class="cp-list-panel mt-5 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 px-5 py-4 dark:border-slate-800">
+        <div><h2 class="text-sm font-bold">Movimentações</h2><p class="mt-1 text-xs text-stone-600 dark:text-slate-400">Histórico detalhado das suas entradas e saídas</p></div>
+        <span class="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">{{ transactions.total }} lançamentos</span>
+      </div>
       <div class="hidden grid-cols-[1fr_160px_130px_140px_80px] gap-4 border-b border-stone-100 px-5 py-3 text-[10px] font-bold uppercase tracking-[0.16em] text-stone-600 dark:text-slate-400 dark:border-slate-800 lg:grid">
         <span>Lançamento</span><span>Conta</span><span>Data</span><span class="text-right">Valor</span><span />
       </div>

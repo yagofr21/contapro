@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import CardPaymentForm from '@/Components/CardPaymentForm.vue';
-import FinanceHero from '@/Components/FinanceHero.vue';
 import CreditCardLimit from '@/Components/CreditCardLimit.vue';
 import EmptyState from '@/Components/EmptyState.vue';
 import Modal from '@/Components/Modal.vue';
@@ -102,8 +101,8 @@ const remove = (account: Account) => {
     </PageHeader>
 
     <p class="mt-3 text-sm text-stone-600 dark:text-slate-400">Posição em {{ formatDate(asOf) }} · movimentos futuros ficam na previsão da agenda.</p>
-    <FinanceHero title="Cada conta no seu lugar." description="Organize saldos, acompanhe seus cartões e escolha a fatura certa para pagar." kicker="Contas e cartões" />
-    <section v-if="balances.length" aria-label="Saldo disponível por moeda" class="cp-card mt-6 flex flex-wrap gap-x-10 gap-y-4 p-5">
+
+    <section v-if="balances.length" aria-label="Saldo disponível por moeda" class="cp-account-balances cp-card mt-6 flex flex-wrap gap-x-10 gap-y-4 p-5">
       <div v-for="balance in balances" :key="balance.currency" class="min-w-0"><p class="text-xs text-stone-600 dark:text-slate-400">Saldo em contas ativas · {{ balance.currency }}</p><p class="financial-value mt-1 text-2xl font-bold">{{ formatMoney(balance.balance, balance.currency) }}</p></div>
       <p class="w-full text-xs text-stone-600 dark:text-slate-400">Dinheiro, contas correntes e poupanças ativas. Cartões e investimentos apresentados separadamente.</p>
     </section>
@@ -111,18 +110,19 @@ const remove = (account: Account) => {
       <button v-for="view in [{ key: 'all', label: 'Todas as ativas' }, { key: 'accounts', label: 'Contas' }, { key: 'cards', label: 'Cartões' }, { key: 'archived', label: 'Arquivadas' }]" :key="view.key" :aria-pressed="accountView === view.key" class="min-h-11 rounded-lg border px-4 text-sm font-semibold" :class="accountView === view.key ? 'border-brand-600 bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300' : 'border-stone-200 bg-white text-stone-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'" @click="accountView = view.key">{{ view.label }}</button>
     </div>
 
-    <div v-if="visibleAccounts.length" class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      <article v-for="{ account, tone } in presented(visibleAccounts)" :key="account.id" class="group relative overflow-hidden rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-brand-200 dark:border-slate-800 dark:bg-slate-900">
+    <div v-if="visibleAccounts.length" class="mt-6 grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <article v-for="{ account, tone } in presented(visibleAccounts)" :key="account.id" :style="{ '--account-accent': tone.color }" class="cp-account-card group relative overflow-hidden rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-brand-200 dark:border-slate-800 dark:bg-slate-900">
         <div class="relative flex items-start justify-between gap-4">
           <div class="grid h-11 w-11 place-items-center rounded-2xl text-white shadow-sm" :style="tone.isBank ? { backgroundColor: tone.color } : { backgroundColor: tone.color + '22', color: tone.color }">
             <span v-if="tone.isBank" class="text-sm font-extrabold">{{ tone.initials }}</span>
             <Landmark v-else-if="account.type !== 'cash'" :size="21" />
             <WalletCards v-else :size="21" />
           </div>
+          <span class="ml-auto rounded-lg bg-stone-100 px-2.5 py-1.5 text-[10px] font-bold tracking-wider text-stone-600 dark:bg-slate-800 dark:text-slate-300">{{ account.currency }}</span>
           <StatusBadge v-if="account.is_archived" tone="slate" label="Arquivada" />
         </div>
         <div class="relative mt-5">
-          <p class="text-sm font-medium text-stone-600 dark:text-slate-400">{{ account.name }}</p>
+          <p class="text-base font-bold text-slate-900 dark:text-white">{{ account.name }}</p>
           <p v-if="account.credit_card" class="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-stone-600 dark:text-slate-400 ">Fatura para pagar</p>
           <p class="financial-value mt-1 text-2xl font-bold" :class="account.credit_card ? 'text-rose-700 dark:text-rose-300 ' : Number(account.balance) < 0 ? 'text-rose-700 dark:text-rose-300' : 'text-stone-950 dark:text-white'">
             {{ formatMoney(account.credit_card?.suggested_payment ?? account.balance ?? account.initial_balance, account.currency) }}
@@ -160,3 +160,13 @@ const remove = (account: Account) => {
     </Modal>
   </AuthenticatedLayout>
 </template>
+
+<style scoped>
+.cp-account-balances { background:#101c35; border-color:#101c35; color:white; position:relative; overflow:hidden; }
+.cp-account-balances p { color:#b8c8df; }
+.cp-account-balances .financial-value { color:white; }
+.cp-account-balances > div { border-left:3px solid #20d5b0; padding-left:1rem; }
+.cp-account-card { border-color:#e1e7f1; border-top:4px solid var(--account-accent,#465fff); border-radius:1rem; box-shadow:0 4px 18px #101c3504; }
+.cp-account-card:hover { box-shadow:0 8px 24px #101c350b; }
+:global(.dark .cp-account-card) { border-left-color:#26334b; border-right-color:#26334b; border-bottom-color:#26334b; }
+</style>

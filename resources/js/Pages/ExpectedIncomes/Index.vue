@@ -45,14 +45,14 @@ const remove = (income: ExpectedIncome) => {
       </template>
     </PageHeader>
 
-    <div v-if="pending.length" class="mt-6 grid gap-3 lg:grid-cols-4">
+    <div v-if="pending.length" class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <div v-for="group in [...new Set(pending.map((income) => income.currency))]" :key="group" class="rounded-2xl border border-brand-100 bg-brand-50/60 p-4 dark:border-brand-900 dark:bg-brand-950/30">
         <p class="text-[11px] font-semibold uppercase tracking-wider text-brand-700 dark:text-brand-300 ">A receber · {{ group }}</p>
         <p class="mt-1 text-xl font-bold">{{ formatMoney(String(totalPending(group)), group) }}</p>
       </div>
     </div>
 
-    <Card v-if="expectedIncomes.length" class="mt-6">
+    <Card v-if="expectedIncomes.length" class="cp-list-panel mt-6" title="Previsão de entradas" :subtitle="`${pending.length} pendentes · ${received.length} recebidas`">
       <div v-for="income in pending" :key="income.id" class="flex flex-col gap-4 border-b border-stone-100 px-5 py-4 last:border-0 hover:bg-stone-50/80 dark:border-slate-800 dark:hover:bg-slate-800/40 sm:flex-row sm:items-center">
         <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"><ArrowDownLeft :size="18" /></span>
         <div class="min-w-0 flex-1">

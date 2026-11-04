@@ -37,7 +37,7 @@ const statusLabels: Record<string, string> = {
       </template>
     </PageHeader>
 
-    <section v-if="account.credit_card" class="mt-6 grid gap-4 lg:grid-cols-4">
+    <section v-if="account.credit_card" class="cp-card-overview mt-6 grid gap-4 lg:grid-cols-4">
       <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">
         <div class="flex items-start justify-between gap-4"><div><p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-500">Fatura em aberto</p><p class="financial-value mt-2 text-3xl font-bold text-rose-700 dark:text-rose-300 ">{{ formatMoney(account.credit_card.current_invoice, account.currency) }}</p></div><span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-stone-600 dark:bg-slate-800 dark:text-slate-300">{{ statusLabels[account.credit_card.status] }}</span></div>
         <p class="mt-3 text-sm text-stone-600 dark:text-slate-400">Ciclo {{ formatDate(account.credit_card.current_invoice_start) }} a {{ formatDate(account.credit_card.current_invoice_end) }} · vence em {{ formatDate(account.credit_card.next_due) }}</p>
@@ -80,3 +80,11 @@ const statusLabels: Record<string, string> = {
     <Modal :show="paymentOpen" title="Pagar fatura" max-width="lg" @close="paymentOpen = false"><CardPaymentForm v-if="paymentOpen" :account="account" :payment-accounts="paymentAccounts" :initial-cycle="selectedCycle" @close="paymentOpen = false" /></Modal>
   </AuthenticatedLayout>
 </template>
+
+<style scoped>
+.cp-card-overview > article { border-radius:1rem; border-color:#e3e8f1; box-shadow:none; }
+.cp-card-overview > article:first-child { background:#101c35; border-color:#101c35; color:white; border-top:4px solid #20d5b0; }
+.cp-card-overview > article:first-child p { color:#b8c8df; }
+.cp-card-overview > article:first-child .financial-value { color:white; }
+:global(.dark .cp-card-overview > article) { border-color:#26334b; }
+</style>

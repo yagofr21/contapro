@@ -23,3 +23,16 @@ Limites: reservas financeiras não são carteiras; não converter posições em 
 - Sem commit, push ou deploy nesta etapa.
 
 Revisão independente identificou utilitários Bootstrap com !important ultrapassando a prioridade das camadas. Flags normalizadas na cópia integrada e procedimento documentado: Tailwind pode controlar espaçamento responsivo, bordas, dark e foco.
+
+## Correção visual após retorno do usuário
+
+O usuário informou que a adaptação inicial produziu pouca mudança perceptível. Corrigido dentro do escopo visual aprovado:
+
+- Dashboard: painel principal azul para saldo atual, com reservas e faturas em blocos secundários; preservados valores, moedas, explicações e ações de composição.
+- Indicadores: números maiores, ícones em blocos com cores semânticas e hierarquia de texto.
+- Layout: menu de 280px, cabeçalho de 72px e área de conteúdo de até 1440px; espaçamento e posição das notificações ajustados.
+- Componentes: cabeçalhos, cards, tabelas e campos com tratamento consistente inspirado no Metronic de referência.
+- Validação: ESLint, vue-tsc e build aprovados; 20 testes PHP/419 asserções de Dashboard/Agenda/Reports e 5 testes JS aprovados. Sem alterações de regras financeiras.
+- Navegador continua indisponível por falha MXC; resultado renderizado ainda não conferido visualmente. Alterações desta correção permanecem locais, sem commit/push.
+
+Atualização: validação visual desktop/móvel/claro/escuro concluída durante a reorganização do dashboard. Evidências em 2026-11-04-dashboard-organizacao.md. A falha anterior da ferramenta de navegador foi contornada usando Chrome headless isolado com dados demo.
