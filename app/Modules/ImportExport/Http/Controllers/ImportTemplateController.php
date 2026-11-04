@@ -10,6 +10,8 @@ class ImportTemplateController extends Controller
 {
     public function __invoke(ImportKind $kind): StreamedResponse
     {
+        abort_unless($kind === ImportKind::Financial || config('investment.operations_enabled'), 404);
+
         $headers = $kind === ImportKind::Financial
             ? ['Data', 'Tipo', 'Descrição', 'Conta', 'Conta destino', 'Categoria', 'Valor', 'Moeda']
             : ['Data', 'Tipo', 'Ativo', 'Mercado', 'Corretora', 'Quantidade', 'Preço unitário', 'Taxas', 'Valor bruto', 'Valor líquido', 'Proporção origem', 'Proporção destino', 'Observação'];

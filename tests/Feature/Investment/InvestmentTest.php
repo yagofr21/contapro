@@ -15,6 +15,12 @@ class InvestmentTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config()->set('investment.operations_enabled', true);
+    }
+
     public function test_user_only_sees_their_own_portfolios(): void
     {
         $user = User::factory()->create();

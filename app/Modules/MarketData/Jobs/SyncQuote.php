@@ -28,6 +28,10 @@ class SyncQuote implements ShouldQueue
 
     public function handle(MarketDataProvider $provider, PersistPriceHistory $persist): void
     {
+        if (! config('investment.operations_enabled')) {
+            return;
+        }
+
         $asset = Asset::query()->find($this->assetId);
 
         if ($asset === null || ! $asset->is_active || ! in_array($asset->market, $provider->supportedMarkets(), true)) {
@@ -50,6 +54,10 @@ class SyncQuote implements ShouldQueue
     /** @return array<int, object> */
     public function middleware(): array
     {
+        if (! config('investment.operations_enabled')) {
+            return [];
+        }
+
         return [
             new RateLimited('brapi'),
             (new WithoutOverlapping("market-data:asset:{$this->assetId}"))->releaseAfter(30)->expireAfter(60),

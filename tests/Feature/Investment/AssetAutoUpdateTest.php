@@ -16,6 +16,12 @@ class AssetAutoUpdateTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config()->set('investment.operations_enabled', true);
+    }
+
     public function test_user_holding_the_asset_can_toggle_auto_update(): void
     {
         $user = User::factory()->create();

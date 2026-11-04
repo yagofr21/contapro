@@ -3,6 +3,7 @@
 namespace App\Modules\ImportExport\Policies;
 
 use App\Models\User;
+use App\Modules\ImportExport\Enums\ImportKind;
 use App\Modules\ImportExport\Models\ImportBatch;
 
 class ImportBatchPolicy
@@ -19,7 +20,8 @@ class ImportBatchPolicy
 
     public function view(User $user, ImportBatch $batch): bool
     {
-        return $batch->user_id === $user->id;
+        return $batch->user_id === $user->id
+            && ($batch->kind === ImportKind::Financial || config('investment.operations_enabled') === true);
     }
 
     public function update(User $user, ImportBatch $batch): bool

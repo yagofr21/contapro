@@ -15,7 +15,6 @@ use App\Modules\Finance\Queries\BankOptionsQuery;
 use App\Modules\Finance\Queries\CreditCardSummaryQuery;
 use App\Modules\Finance\Queries\ExpectedIncomeQuery;
 use App\Modules\Finance\Queries\SpendingProjectionQuery;
-use App\Modules\Investment\Queries\PortfolioValuationQuery;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,14 +24,12 @@ class DashboardController extends Controller
     public function __invoke(
         Request $request,
         AccountSummaryQuery $accountSummary,
-        PortfolioValuationQuery $portfolioValuation,
         ExpectedIncomeQuery $expectedIncome,
     ): Response {
         $user = $request->user();
         $today = now($user->timezone ?? config('app.timezone'));
         $monthStart = $today->copy()->startOfMonth()->toDateString();
         $monthEnd = $today->copy()->endOfMonth()->toDateString();
-        $investments = $portfolioValuation->forUser($user)['summaries'];
         $monthTransactions = $user->transactions()
             ->with(['account:id,currency', 'category:id,name,color'])
             ->whereDate('transaction_date', '>=', $monthStart)
@@ -65,7 +62,7 @@ class DashboardController extends Controller
             ->groupBy(fn ($income): string => $income->currency->value)
             ->map(fn ($rows): string => $rows->reduce(fn (string $total, $income): string => bcadd($total, (string) $income->amount, 4), '0.0000'));
 
-        $financialSummaries = collect(Currency::cases())->map(function (Currency $currency) use ($accounts, $realizedMonthTransactions, $plannedMonthTransactions, $expectedIncomeByCurrency, $investments, $cashProjections): array {
+        $financialSummaries = collect(Currency::cases())->map(function (Currency $currency) use ($accounts, $realizedMonthTransactions, $plannedMonthTransactions, $expectedIncomeByCurrency, $cashProjections): array {
             $currencyAccounts = $accounts->where('currency', $currency->value);
             $availableAccounts = $currencyAccounts->whereIn('type', [
                 FinancialAccountType::Cash->value,
@@ -97,8 +94,6 @@ class DashboardController extends Controller
                 fn (string $total, array $account): string => bcadd($total, (string) $account['balance'], 4),
                 '0.0000',
             );
-            $portfolioInvestments = collect($investments)->firstWhere('currency', $currency->value)['current_value'] ?? '0.0000';
-            $investmentTotal = bcadd($investmentAccountsBalance, $portfolioInvestments, 4);
             $currentInvoices = $cardAccounts->reduce(
                 fn (string $total, array $account): string => bcadd($total, (string) ($account['credit_card']['current_invoice'] ?? '0.0000'), 4),
                 '0.0000',
@@ -123,11 +118,11 @@ class DashboardController extends Controller
                 ),
                 'available_balance' => $availableBalance,
                 'scheduled_balance' => $availableAccounts->reduce(fn (string $total, array $account): string => bcadd($total, (string) ($cashProjections->get($account['id'])['projected_balance'] ?? $account['balance']), 4), '0.0000'),
-                'investments' => $investmentTotal,
+                'reserves' => $investmentAccountsBalance,
                 'current_invoices' => $currentInvoices,
                 'open_invoices' => $openInvoices,
                 'credit_card_debt' => $creditCardDebt,
-                'net_worth' => bcsub(bcadd($availableBalance, $investmentTotal, 4), $creditCardDebt, 4),
+                'financial_position' => bcsub(bcadd($availableBalance, $investmentAccountsBalance, 4), $creditCardDebt, 4),
                 'income' => $income,
                 'expenses' => $expenses,
                 'net' => bcsub($income, $expenses, 4),
@@ -187,7 +182,7 @@ class DashboardController extends Controller
                 'color' => $transaction->category?->color,
             ]);
 
-        $attention = (new DashboardAttentionQuery)->forUser($user, $investments, $creditCards->values()->all());
+        $attention = (new DashboardAttentionQuery)->forUser($user, $creditCards->values()->all());
         $nextEvents = (new AgendaProjectionQuery)->forUser($user, 45)['events']
             ->take(8)
             ->values();
@@ -224,7 +219,6 @@ class DashboardController extends Controller
             'financialSummaries' => $financialSummaries,
             'monthlyTrends' => $monthlyTrends,
             'expectedIncomes' => $expectedIncome->pendingFor($user, 10),
-            'investments' => $investments,
             'attention' => $attention,
             'accounts' => $accounts,
             'creditCards' => $creditCards->values()->sortBy(fn (array $card): array => [

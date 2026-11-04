@@ -85,6 +85,7 @@ class CsvImportTest extends TestCase
 
     public function test_investment_rows_are_confirmed_in_chronological_order(): void
     {
+        config()->set('investment.operations_enabled', true);
         $user = User::factory()->create();
         $portfolio = Portfolio::factory()->for($user)->create(['currency' => 'BRL']);
         Asset::factory()->create(['symbol' => 'PETR4', 'market' => 'B3', 'currency' => 'BRL']);
@@ -118,6 +119,7 @@ class CsvImportTest extends TestCase
 
     public function test_investment_export_matches_the_import_format_and_is_private(): void
     {
+        config()->set('investment.operations_enabled', true);
         $user = User::factory()->create();
         $portfolio = Portfolio::factory()->for($user)->create();
         $asset = Asset::factory()->create(['symbol' => 'PETR4', 'market' => 'B3']);
@@ -155,6 +157,7 @@ class CsvImportTest extends TestCase
 
     public function test_identical_operations_in_different_portfolios_are_not_duplicates(): void
     {
+        config()->set('investment.operations_enabled', true);
         $user = User::factory()->create();
         $first = Portfolio::factory()->for($user)->create(['currency' => 'BRL']);
         $second = Portfolio::factory()->for($user)->create(['currency' => 'BRL']);
@@ -170,6 +173,7 @@ class CsvImportTest extends TestCase
 
     public function test_portfolio_currency_change_after_preview_rejects_confirmation(): void
     {
+        config()->set('investment.operations_enabled', true);
         $user = User::factory()->create();
         $portfolio = Portfolio::factory()->for($user)->create(['currency' => 'BRL']);
         Asset::factory()->create(['symbol' => 'PETR4', 'market' => 'B3', 'currency' => 'BRL']);

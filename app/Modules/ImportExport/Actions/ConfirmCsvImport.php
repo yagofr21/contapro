@@ -23,6 +23,10 @@ class ConfirmCsvImport
 
     public function handle(User $user, ImportBatch $batch, bool $skipInvalid): ImportBatch
     {
+        if ($batch->kind !== ImportKind::Financial && ! config('investment.operations_enabled')) {
+            throw ValidationException::withMessages(['kind' => 'Importações de investimentos desativadas.']);
+        }
+
         return DB::transaction(function () use ($user, $batch, $skipInvalid): ImportBatch {
             User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
             $batch = ImportBatch::query()

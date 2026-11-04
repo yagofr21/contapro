@@ -13,17 +13,15 @@ class DashboardAttentionQuery
     /**
      * Count the items that require the user's attention today.
      *
-     * @param  list<array{currency: string, unpriced_holdings?: int}>  $investmentSummaries
      * @param  list<array<string, mixed>>  $creditCards
      * @return array{
      *     pending_expected_incomes: int,
      *     due_events: int,
      *     budgets_over_limit: int,
-     *     unpriced_holdings: int,
      *     items: list<array{key: string, label: string, href: string, tone: string}>
      * }
      */
-    public function forUser(User $user, array $investmentSummaries = [], array $creditCards = []): array
+    public function forUser(User $user, array $creditCards = []): array
     {
         $today = Carbon::today($user->timezone ?? config('app.timezone'));
 
@@ -73,11 +71,6 @@ class DashboardAttentionQuery
             })
             ->count();
 
-        $unpricedHoldings = 0;
-        foreach ($investmentSummaries as $summary) {
-            $unpricedHoldings += $summary['unpriced_holdings'] ?? 0;
-        }
-
         $items = [];
         if ($overdueEvents > 0) {
             $items[] = ['key' => 'overdue-events', 'label' => $overdueEvents.' vencimento'.($overdueEvents > 1 ? 's atrasados' : ' atrasado'), 'href' => route('agenda.index'), 'tone' => 'rose'];
@@ -105,15 +98,11 @@ class DashboardAttentionQuery
         if ($budgetsOverLimit > 0) {
             $items[] = ['key' => 'budgets', 'label' => $budgetsOverLimit.' orçamento'.($budgetsOverLimit > 1 ? 's excedidos' : ' excedido'), 'href' => route('budgets.index'), 'tone' => 'amber'];
         }
-        if ($unpricedHoldings > 0) {
-            $items[] = ['key' => 'prices', 'label' => $unpricedHoldings.' posição'.($unpricedHoldings > 1 ? 'ões sem cotação' : ' sem cotação'), 'href' => route('assets.index'), 'tone' => 'amber'];
-        }
 
         return [
             'pending_expected_incomes' => $pendingExpectedIncomes,
             'due_events' => $overdueEvents + $todayEvents,
             'budgets_over_limit' => $budgetsOverLimit,
-            'unpriced_holdings' => $unpricedHoldings,
             'items' => $items,
         ];
     }

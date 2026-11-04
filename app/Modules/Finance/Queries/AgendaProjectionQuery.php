@@ -27,6 +27,8 @@ class AgendaProjectionQuery
      *         projected_balance: string,
      *     }>,
      *     horizonDays: int,
+     *     asOf: string,
+     *     horizonEnd: string,
      * }
      */
     public function forUser(User $user, int $horizonDays = 60): array
@@ -49,6 +51,8 @@ class AgendaProjectionQuery
             'events' => $events,
             'projection' => $projection,
             'horizonDays' => $horizonDays,
+            'asOf' => $today->toDateString(),
+            'horizonEnd' => $horizonEnd->toDateString(),
         ];
     }
 

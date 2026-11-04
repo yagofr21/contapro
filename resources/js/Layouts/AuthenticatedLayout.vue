@@ -6,11 +6,9 @@ import type { Component } from 'vue';
 import {
     AlertCircle,
     ArrowLeftRight,
-    Building2,
     CalendarClock,
     CalendarCheck2,
     CalendarRange,
-    CandlestickChart,
     ChartNoAxesCombined,
     CheckCircle2,
     ChevronDown,
@@ -21,7 +19,6 @@ import {
     Moon,
     PanelLeft,
     PanelLeftClose,
-    PieChart,
     Repeat,
     Scale,
     Sun,
@@ -71,7 +68,7 @@ type NavSection = { key: string; label: string; items: NavItem[] };
 
 const sections: NavSection[] = [
     { key: 'inicio', label: 'Visão geral', items: [
-        { label: 'Dashboard', route: 'dashboard', pattern: 'dashboard', icon: LayoutDashboard },
+        { label: 'Visão geral', route: 'dashboard', pattern: 'dashboard', icon: LayoutDashboard },
     ] },
     { key: 'finance', label: 'Financeiro', items: [
         { label: 'Lançamentos', route: 'transactions.index', pattern: 'transactions.*', icon: ArrowLeftRight },
@@ -85,15 +82,10 @@ const sections: NavSection[] = [
         { label: 'Orçamentos', route: 'budgets.index', pattern: 'budgets.*', icon: Gauge },
         { label: 'Metas', route: 'goals.index', pattern: 'goals.*', icon: Target },
     ] },
-    { key: 'investments', label: 'Investimentos', items: [
-        { label: 'Carteiras', route: 'portfolios.index', pattern: 'portfolios.*', icon: PieChart },
-        { label: 'Ativos', route: 'assets.index', pattern: 'assets.*', icon: CandlestickChart },
-        { label: 'Corretoras', route: 'brokers.index', pattern: 'brokers.*', icon: Building2 },
-    ] },
     { key: 'data', label: 'Análises e dados', items: [
         { label: 'Relatórios', route: 'reports.index', pattern: 'reports.*', icon: ChartNoAxesCombined },
         { label: 'Importações', route: 'imports.index', pattern: 'imports.*', icon: Upload },
-        { label: 'Conciliações', route: 'reconciliations.index', pattern: 'reconciliations.*', icon: Scale },
+        { label: 'Conciliação', route: 'reconciliations.index', pattern: 'reconciliations.*', icon: Scale },
     ] },
     { key: 'system', label: 'Cadastros', items: [
         { label: 'Categorias', route: 'categories.index', pattern: 'categories.*', icon: Tags },
@@ -130,6 +122,7 @@ const applyTheme = (dark: boolean) => {
     isDark.value = dark;
     document.documentElement.classList.toggle('dark', dark);
     document.documentElement.classList.toggle('light', !dark);
+    document.documentElement.dataset.bsTheme = dark ? 'dark' : 'light';
     localStorage.setItem('theme', dark ? 'dark' : 'light');
 };
 
@@ -153,33 +146,33 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="relative min-h-screen text-stone-900 dark:text-slate-100">
+  <div class="cp-app-shell relative min-h-screen bg-[#f5f8fa] text-stone-900 dark:bg-slate-950 dark:text-slate-100">
     <a href="#main-content" class="fixed left-4 top-2 z-[70] -translate-y-24 rounded-lg bg-white px-4 py-3 text-sm font-semibold text-brand-700 shadow focus:translate-y-0">Ir para o conteúdo</a>
     <aside
-      class="fixed inset-y-0 left-0 z-40 hidden flex-col overflow-hidden border-r border-slate-800/80 bg-slate-950 text-slate-200 transition-[width] duration-200 lg:flex"
+      class="fixed inset-y-0 left-0 z-40 hidden flex-col overflow-hidden border-r border-stone-200 bg-white text-stone-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 transition-[width] duration-200 lg:flex"
       :class="collapsed ? 'w-[4.5rem]' : 'w-64'"
     >
-      <Link :href="route('dashboard')" class="relative flex h-14 shrink-0 items-center border-b border-slate-800/70" :class="collapsed ? 'justify-center px-0' : 'gap-3 px-5'">
+      <Link :href="route('dashboard')" class="relative flex h-14 shrink-0 items-center border-b border-stone-100 dark:border-slate-800" :class="collapsed ? 'justify-center px-0' : 'gap-3 px-5'">
         <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-600 text-white">
           <WalletCards :size="19" />
         </span>
         <span v-if="!collapsed">
-          <span class="block text-[15px] font-bold leading-tight tracking-tight text-white">Conta Pro</span>
+          <span class="block text-[15px] font-bold leading-tight tracking-tight text-stone-900 dark:text-white">Conta Pro</span>
           <span class="block text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-400">Finanças claras</span>
         </span>
       </Link>
 
       <nav aria-label="Menu principal" class="relative flex-1 space-y-1 overflow-y-auto px-3 py-4">
         <template v-for="(section, index) in sections" :key="section.key">
-          <div v-if="index > 0" class="my-2 h-px bg-slate-800" />
+          <div v-if="index > 0" class="my-2 h-px bg-stone-100 dark:bg-slate-800" />
           <button
             v-if="!collapsed"
-            class="group flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 transition hover:text-slate-200"
+            class="group flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500 transition hover:text-brand-700 dark:text-slate-400 dark:hover:text-slate-200"
             :aria-expanded="isSectionOpen(section.key)"
             @click="toggleSection(section.key)"
           >
             <span class="flex items-center gap-2">
-              <span class="h-1 w-1 rounded-full bg-slate-600 transition group-hover:bg-brand-400" />
+              <span class="h-1 w-1 rounded-full bg-stone-300 transition group-hover:bg-brand-400 dark:bg-slate-600" />
               {{ section.label }}
             </span>
             <ChevronDown :size="13" class="transition" :class="isSectionOpen(section.key) ? '' : '-rotate-90'" />
@@ -193,8 +186,8 @@ onMounted(() => {
             :class="[
               collapsed ? 'justify-center py-2' : 'gap-3 px-3 py-2',
               route().current(item.pattern)
-                ? 'bg-brand-600 text-white'
-                : 'text-slate-400 hover:bg-slate-800/70 hover:text-white',
+                ? 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300'
+                : 'text-stone-600 hover:bg-stone-50 hover:text-brand-700 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-white',
             ]"
             :title="collapsed ? item.label : undefined"
             :aria-label="collapsed ? item.label : undefined"
@@ -203,17 +196,17 @@ onMounted(() => {
               <component :is="item.icon" :size="18" />
             </span>
             <span v-if="!collapsed" class="truncate">{{ item.label }}</span>
-            <span v-if="!collapsed && route().current(item.pattern)" class="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-white/70" />
+            <span v-if="!collapsed && route().current(item.pattern)" class="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600 dark:bg-brand-300" />
           </Link>
         </template>
       </nav>
 
-      <div class="relative border-t border-slate-800/70 p-3">
-        <div v-if="!collapsed" class="relative overflow-hidden rounded-xl bg-slate-900/90 p-3.5 ring-1 ring-white/10">
+      <div class="relative border-t border-stone-100 p-3 dark:border-slate-800">
+        <div v-if="!collapsed" class="relative overflow-hidden rounded-xl bg-stone-50 p-3.5 ring-1 ring-stone-100 dark:bg-slate-950 dark:ring-slate-800">
           <div class="relative flex items-center gap-2.5">
             <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-600 text-xs font-bold text-white">{{ initial }}</span>
             <div class="min-w-0">
-              <p class="truncate text-xs font-semibold text-slate-100">{{ user.name }}</p>
+              <p class="truncate text-xs font-semibold text-stone-800 dark:text-slate-100">{{ user.name }}</p>
               <p class="mt-0.5 truncate text-xs text-slate-400">{{ user.email }}</p>
             </div>
           </div>
@@ -225,31 +218,31 @@ onMounted(() => {
     </aside>
 
     <div class="relative transition-[padding] duration-200" :class="collapsed ? 'lg:pl-[4.5rem]' : 'lg:pl-64'">
-      <header class="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-stone-200/70 bg-white px-4 dark:border-slate-800/80 dark:bg-slate-950 sm:px-6">
+      <header class="cp-app-header sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/10 bg-[#0d2dcc] px-4 text-white sm:px-6">
         <div class="flex min-w-0 items-center gap-2">
-          <button class="rounded-lg p-2 text-stone-600 hover:bg-stone-100 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden" aria-label="Abrir menu" @click="menuOpen = true"><Menu :size="20" /></button>
-          <button class="hidden rounded-lg p-2 text-stone-600 dark:text-slate-400 transition hover:bg-stone-100 dark:hover:bg-slate-800 lg:block" aria-label="Alternar menu lateral" @click="toggleCollapsed">
+          <button class="rounded-lg p-2 text-white/90 hover:bg-white/10 lg:hidden" aria-label="Abrir menu" @click="menuOpen = true"><Menu :size="20" /></button>
+          <button class="hidden rounded-lg p-2 text-white/90 transition hover:bg-white/10 lg:block" aria-label="Alternar menu lateral" @click="toggleCollapsed">
             <PanelLeftClose v-if="!collapsed" :size="18" />
             <PanelLeft v-else :size="18" />
           </button>
-          <div v-if="currentContext" class="hidden min-w-0 items-center gap-1.5 text-sm text-stone-600 dark:text-slate-400 sm:flex">
+          <div v-if="currentContext" class="hidden min-w-0 items-center gap-1.5 text-sm text-white/75 sm:flex">
             <span class="truncate">{{ currentContext.section }}</span>
-            <span class="text-stone-300 dark:text-slate-600">/</span>
-            <span class="truncate font-semibold text-stone-700 dark:text-slate-200">{{ currentContext.item }}</span>
+            <span class="text-white/40">/</span>
+            <span class="truncate font-semibold text-white">{{ currentContext.item }}</span>
           </div>
         </div>
 
         <div class="flex items-center gap-2">
-          <button class="rounded-lg border border-stone-200 p-2 text-stone-600 dark:text-slate-400 transition hover:bg-stone-100 dark:border-slate-700 dark:hover:bg-slate-800" aria-label="Alternar tema" @click="applyTheme(!isDark)">
+          <button class="rounded-lg border border-white/20 p-2 text-white transition hover:bg-white/10" aria-label="Alternar tema" @click="applyTheme(!isDark)">
             <Sun v-if="isDark" :size="17" />
             <Moon v-else :size="17" />
           </button>
           <Dropdown align="right" width="48">
             <template #trigger>
-              <button class="flex items-center gap-2 rounded-xl border border-transparent px-2 py-1.5 text-sm font-semibold transition hover:border-stone-200 hover:bg-stone-100 dark:hover:border-slate-700 dark:hover:bg-slate-800">
+              <button class="flex items-center gap-2 rounded-xl border border-transparent px-2 py-1.5 text-sm font-semibold transition text-white hover:border-white/20 hover:bg-white/10">
                 <span class="grid h-7 w-7 place-items-center rounded-full bg-brand-600 text-xs font-bold text-white">{{ initial }}</span>
                 <span class="hidden sm:inline">{{ user.name }}</span>
-                <ChevronDown :size="14" class="text-stone-600 dark:text-slate-400" />
+                <ChevronDown :size="14" class="text-white/75" />
               </button>
             </template>
             <template #content>
@@ -296,7 +289,7 @@ onMounted(() => {
       <nav aria-label="Menu principal no celular" class="px-4 pb-5">
         <section v-for="section in sections" :key="section.key">
           <h2 class="px-3 pb-1 pt-4 text-xs font-semibold text-stone-600 dark:text-slate-400">{{ section.label }}</h2>
-          <Link v-for="item in section.items" :key="item.route" :href="route(item.route)" :aria-current="route().current(item.pattern) ? 'page' : undefined" class="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium" :class="route().current(item.pattern) ? 'bg-brand-600 text-white' : 'text-stone-700 hover:bg-stone-100 dark:text-slate-200 dark:hover:bg-slate-800'" @click="menuOpen = false">
+          <Link v-for="item in section.items" :key="item.route" :href="route(item.route)" :aria-current="route().current(item.pattern) ? 'page' : undefined" class="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium" :class="route().current(item.pattern) ? 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300' : 'text-stone-700 hover:bg-stone-100 dark:text-slate-200 dark:hover:bg-slate-800'" @click="menuOpen = false">
             <component :is="item.icon" :size="18" aria-hidden="true" />{{ item.label }}
           </Link>
         </section>

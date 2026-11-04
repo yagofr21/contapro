@@ -13,7 +13,12 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Artisan::command('market-data:sync', function (): void {
+Artisan::command('market-data:sync', function (): int {
+    if (! config('investment.operations_enabled')) {
+        $this->error('Atualização de cotações desativada.');
+
+        return 1;
+    }
     Asset::query()
         ->where('is_active', true)
         ->whereIn('market', [Market::B3->value, Market::Crypto->value])
@@ -30,6 +35,8 @@ Artisan::command('market-data:sync', function (): void {
                 SyncQuote::dispatch($asset->id, ! $asset->price_history_exists);
             }
         });
+
+    return 0;
 })->purpose('Agenda a atualizacao de cotacoes dos ativos suportados');
 
 Artisan::command('recurring:generate', function (): void {
@@ -42,11 +49,13 @@ Artisan::command('installments:process', function (): void {
     $this->info("Parcelas processadas: {$created}");
 })->purpose('Materializa transacoes de parcelas vencidas');
 
-Schedule::command('market-data:sync')
-    ->cron('0 7,12,18 * * *')
-    ->timezone('America/Sao_Paulo')
-    ->onOneServer()
-    ->withoutOverlapping();
+if (config('investment.operations_enabled')) {
+    Schedule::command('market-data:sync')
+        ->cron('0 7,12,18 * * *')
+        ->timezone('America/Sao_Paulo')
+        ->onOneServer()
+        ->withoutOverlapping();
+}
 
 Schedule::command('recurring:generate')
     ->dailyAt('02:30')

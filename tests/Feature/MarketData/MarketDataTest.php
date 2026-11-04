@@ -28,6 +28,12 @@ class MarketDataTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config()->set('investment.operations_enabled', true);
+    }
+
     public function test_brapi_provider_normalizes_and_caches_quotes_and_history(): void
     {
         Cache::flush();

@@ -13,6 +13,12 @@ class BrokerTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config()->set('investment.operations_enabled', true);
+    }
+
     public function test_user_can_manage_their_brokers(): void
     {
         $user = User::factory()->create();

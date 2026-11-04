@@ -6,6 +6,17 @@
 
         <title inertia>{{ config('app.name', 'Conta Pro') }}</title>
 
+        <script>
+            (() => {
+                try {
+                    const stored = localStorage.getItem('theme');
+                    const dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    document.documentElement.classList.toggle('dark', dark);
+                    document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+                } catch { document.documentElement.setAttribute('data-bs-theme', 'light'); }
+            })();
+        </script>
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" rel="stylesheet" />

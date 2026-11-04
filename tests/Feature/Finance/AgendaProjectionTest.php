@@ -273,4 +273,16 @@ class AgendaProjectionTest extends TestCase
                 ->where('events.3.account_name', $source->name)
                 ->has('projection', 0));
     }
+
+    public function test_agenda_exposes_the_projection_window_in_the_users_timezone(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-27 01:00:00', 'UTC'));
+        $user = User::factory()->create(['timezone' => 'America/Sao_Paulo']);
+        $this->actingAs($user)->get(route('agenda.index'))->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('asOf', '2026-10-26')
+                ->where('horizonEnd', '2026-12-25')
+                ->has('events', 0)
+                ->has('projection', 0));
+    }
 }

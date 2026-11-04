@@ -20,7 +20,7 @@ class ReportTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_report_filters_cash_flow_proceeds_and_current_allocation(): void
+    public function test_report_filters_cash_flow_and_excludes_portfolio_results(): void
     {
         $user = User::factory()->create();
         $account = FinancialAccount::factory()->for($user)->create(['currency' => 'BRL']);
@@ -62,15 +62,12 @@ class ReportTest extends TestCase
             ->where('summary.expenses', '300.0000')
             ->where('summary.net', '700.0000')
             ->where('summary.transaction_count', 4)
-            ->where('summary.net_investment_income', '10.0000')
-            ->where('summary.realized_profit_loss', '25.0000')
-            ->where('summary.net_investment_result', '35.0000')
             ->has('monthly', 3)
             ->where('monthly.1.income', '0.0000')
             ->has('categories', 2)
-            ->where('investmentSummary.current_value', '240.0000')
-            ->where('allocation.0.type', 'stock')
-            ->where('allocation.0.value', '240.0000'));
+            ->has('summary', 4)
+            ->missing('investmentSummary')
+            ->missing('allocation'));
     }
 
     public function test_report_rejects_invalid_filters(): void

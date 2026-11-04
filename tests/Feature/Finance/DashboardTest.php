@@ -56,7 +56,7 @@ class DashboardTest extends TestCase
                 ->has('recentTransactions', 2));
     }
 
-    public function test_dashboard_separates_available_balance_card_debt_and_net_worth(): void
+    public function test_dashboard_separates_available_balance_card_debt_and_financial_position(): void
     {
         Carbon::setTestNow('2026-09-10 10:00:00');
 
@@ -92,10 +92,10 @@ class DashboardTest extends TestCase
                 ->assertOk()
                 ->assertInertia(fn (Assert $page) => $page
                     ->where('financialSummaries.0.available_balance', '1200.0000')
-                    ->where('financialSummaries.0.investments', '300.0000')
+                    ->where('financialSummaries.0.reserves', '300.0000')
                     ->where('financialSummaries.0.current_invoices', '250.0000')
                     ->where('financialSummaries.0.credit_card_debt', '350.0000')
-                    ->where('financialSummaries.0.net_worth', '1150.0000')
+                    ->where('financialSummaries.0.financial_position', '1150.0000')
                     ->where('creditCards.0.current_invoice', '250.0000')
                     ->where('creditCards.0.overdue_balance', '100.0000'));
         } finally {
@@ -185,7 +185,7 @@ class DashboardTest extends TestCase
         }
     }
 
-    public function test_dashboard_separates_currencies_and_summarizes_investments(): void
+    public function test_dashboard_separates_currencies_and_excludes_portfolio_positions(): void
     {
         $user = User::factory()->create();
         $brl = FinancialAccount::factory()->for($user)->create(['currency' => 'BRL', 'initial_balance' => '100.0000']);
@@ -226,12 +226,9 @@ class DashboardTest extends TestCase
                 ->where('financialSummaries.2.currency', 'USD')
                 ->where('financialSummaries.2.balance', '60.0000')
                 ->where('financialSummaries.2.income', '10.0000')
-                ->where('investments.0.cost', '200.0000')
-                ->where('investments.0.current_value', '240.0000')
-                ->where('investments.0.market_return', '40.0000')
-                ->where('investments.0.realized_profit_loss', '0.0000')
-                ->where('investments.0.net_income', '10.0000')
-                ->where('investments.0.total_return', '50.0000'));
+                ->missing('investments')
+                ->where('financialSummaries.0.reserves', '0.0000')
+                ->where('financialSummaries.0.financial_position', '120.0000'));
     }
 
     public function test_dashboard_provides_monthly_income_vs_expense_trend(): void
@@ -304,7 +301,7 @@ class DashboardTest extends TestCase
                 ->where('attention.pending_expected_incomes', 1)
                 ->where('attention.due_events', 1)
                 ->where('attention.budgets_over_limit', 1)
-                ->where('attention.unpriced_holdings', 1));
+                ->missing('attention.unpriced_holdings'));
     }
 
     public function test_open_invoices_include_unpaid_closed_and_overdue_cycles_but_not_future_cycles(): void

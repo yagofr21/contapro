@@ -1,0 +1,25 @@
+# Execução — Metronic e finanças pessoais
+
+Spec aprovada: docs/ui-audit/2026-11-04-metronic-financas-proposta.md.
+Sem commits/push/deploy. Manter alterações locais da agenda e históricos no banco.
+
+- [x] Backend: retirar acesso operacional a investimentos/cotações/importações, impedir jobs externos, desacoplar dashboard e relatórios. Testar entradas diretas e preservar contratos financeiros.
+- [x] Telas financeiras: limpar Dashboard, Reports/Index e Imports/Index das carteiras. Contratos: financialSummaries.reserves = contas financeiras tipo investment (não carteiras); financial_position = disponível + reservas - dívida cartões. Sem prop investments; Attention sem posições sem preço. Relatórios só income/expenses/net/transaction_count. Imports sem portfolios/portfolio_name.
+- [x] Tema: copiar CSS Metronic real do Painel de Benefícios, aplicar em camada isolada, adaptar navegação/cabeçalho, componentes compartilhados e claro/escuro. Vue mantém interações. Identidade ContaPro.
+- [ ] Integração e revisão: regressões pertinentes, tipos/lint/build, PHPStan/Pint, navegador desktop/mobile e comparação visual.
+
+Limites: reservas financeiras não são carteiras; não converter posições em caixa. Preservar precisão, moedas, transferências e isolamento. Não apagar tabelas ou dados nem enfraquecer testes de finanças. Testes legados de investimentos poderão declarar explicitamente compatibilidade técnica desativada em produção, sem esconder falhas ou apagar testes. Ajustes de contrato serão registrados.
+
+## Verificação da implementação
+
+- PHPUnit completo: 210 testes, 2457 asserções, SQLite em memória; sem banco de produção.
+- PHPStan: sem erros; Pint: 27 arquivos aprovados; git diff --check sem problemas.
+- ESLint e vue-tsc aprovados; build Vite concluído. Permanece aviso de chunk JS maior que 500 kB.
+- Agenda/projeções: 5 testes JavaScript aprovados.
+- CSS Metronic real integrado em camada anterior às regras do aplicativo, sem dependências externas de imagens/fontes no bundle. Declaração charset redundante removida para importação em layer; copyright preservado.
+- Tema inicializado antes da pintura com data-bs-theme e classe dark; rem mantido em 16px para preservar medidas da aplicação.
+- Conferência visual desktop/mobile pendente: ferramenta de navegador não iniciou por falha MXC/CreateProcessSecurityEnvironment (HRESULT 0x80070001). Não houve validação visual nesta etapa.
+- Dados históricos preservados. Compatibilidade legada em configuração PHP fixa desativada, ativada explicitamente apenas nos testes correspondentes.
+- Sem commit, push ou deploy nesta etapa.
+
+Revisão independente identificou utilitários Bootstrap com !important ultrapassando a prioridade das camadas. Flags normalizadas na cópia integrada e procedimento documentado: Tailwind pode controlar espaçamento responsivo, bordas, dark e foco.

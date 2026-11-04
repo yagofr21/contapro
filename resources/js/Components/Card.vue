@@ -6,7 +6,7 @@ withDefaults(defineProps<{ title?: string; subtitle?: string }>(), {
 </script>
 
 <template>
-  <section class="cp-card overflow-hidden">
+  <section class="card cp-card overflow-hidden">
     <header
       v-if="title || subtitle || $slots.actions"
       class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 px-5 py-4 dark:border-slate-800"

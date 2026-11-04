@@ -11,7 +11,6 @@ use App\Modules\ImportExport\Http\Requests\ConfirmCsvImportRequest;
 use App\Modules\ImportExport\Http\Requests\StoreCsvImportRequest;
 use App\Modules\ImportExport\Models\ImportBatch;
 use App\Modules\ImportExport\Models\ImportRow;
-use App\Modules\Investment\Models\Portfolio;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -89,7 +88,6 @@ class CsvImportController extends Controller
                 'kind' => $batch->kind->value,
                 'status' => $batch->status->value,
                 'filename' => $batch->original_filename,
-                'portfolio_name' => $batch->portfolio?->name,
                 'summary' => $batch->summary,
                 'confirmed_at' => $batch->confirmed_at?->toIso8601String(),
             ] : null,
@@ -105,16 +103,8 @@ class CsvImportController extends Controller
                     'status' => $row->status,
                     'errors' => $row->errors ?? [],
                 ]) ?? [],
-            'portfolios' => $user->portfolios()
-                ->orderBy('name')
-                ->get(['id', 'name', 'currency'])
-                ->map(fn (Portfolio $portfolio) => [
-                    'id' => $portfolio->id,
-                    'name' => $portfolio->name,
-                    'currency' => $portfolio->currency->value,
-                ]),
             'history' => $user->importBatches()
-                ->with('portfolio:id,name')
+                ->where('kind', ImportKind::Financial->value)
                 ->latest()
                 ->limit(20)
                 ->get()
@@ -123,7 +113,6 @@ class CsvImportController extends Controller
                     'kind' => $item->kind->value,
                     'status' => $item->status->value,
                     'filename' => $item->original_filename,
-                    'portfolio_name' => $item->portfolio?->name,
                     'summary' => $item->summary,
                     'created_at' => $item->created_at->toIso8601String(),
                 ]),

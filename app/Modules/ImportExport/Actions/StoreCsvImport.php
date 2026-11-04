@@ -23,6 +23,10 @@ class StoreCsvImport
 
     public function handle(User $user, ImportKind $kind, UploadedFile $file, ?Portfolio $portfolio): ImportBatch
     {
+        if ($kind !== ImportKind::Financial && ! config('investment.operations_enabled')) {
+            throw ValidationException::withMessages(['kind' => 'Importações de investimentos desativadas.']);
+        }
+
         $csv = $this->reader->read($file);
         $this->validateHeaders($kind, $csv['headers']);
 

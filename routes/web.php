@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReadinessController;
+use App\Http\Middleware\EnsureInvestmentOperationsEnabled;
 use App\Modules\Dashboard\Http\Controllers\DashboardController;
 use App\Modules\Dashboard\Http\Controllers\ReportController;
 use App\Modules\Finance\Http\Controllers\AgendaController;
@@ -67,23 +68,25 @@ Route::middleware('auth')->group(function () {
     Route::get('agenda', AgendaController::class)->name('agenda.index');
     Route::resource('recurring', RecurringScheduleController::class)->except('show');
     Route::resource('installments', InstallmentController::class)->except(['show', 'edit', 'update']);
-    Route::get('portfolios/{portfolio}/operations.csv', InvestmentCsvExportController::class)
-        ->name('portfolios.operations.export');
-    Route::resource('portfolios', PortfolioController::class);
-    Route::resource('assets', AssetController::class)->only(['index', 'create', 'store']);
-    Route::resource('brokers', BrokerController::class)->except(['show', 'destroy']);
-    Route::post('assets/{asset}/refresh', AssetQuoteController::class)
-        ->middleware('throttle:5,1')
-        ->name('assets.refresh');
-    Route::patch('assets/{asset}/auto-update', [AssetController::class, 'autoUpdate'])
-        ->middleware('throttle:30,1')
-        ->name('assets.auto-update');
-    Route::get('portfolios/{portfolio}/operations/create', [AssetTransactionController::class, 'create'])
-        ->name('investment-transactions.create');
-    Route::post('portfolios/{portfolio}/operations', [AssetTransactionController::class, 'store'])
-        ->name('investment-transactions.store');
-    Route::resource('investment-transactions', AssetTransactionController::class)
-        ->only(['edit', 'update', 'destroy']);
+    Route::middleware(EnsureInvestmentOperationsEnabled::class)->group(function () {
+        Route::get('portfolios/{portfolio}/operations.csv', InvestmentCsvExportController::class)
+            ->name('portfolios.operations.export');
+        Route::resource('portfolios', PortfolioController::class);
+        Route::resource('assets', AssetController::class)->only(['index', 'create', 'store']);
+        Route::resource('brokers', BrokerController::class)->except(['show', 'destroy']);
+        Route::post('assets/{asset}/refresh', AssetQuoteController::class)
+            ->middleware('throttle:5,1')
+            ->name('assets.refresh');
+        Route::patch('assets/{asset}/auto-update', [AssetController::class, 'autoUpdate'])
+            ->middleware('throttle:30,1')
+            ->name('assets.auto-update');
+        Route::get('portfolios/{portfolio}/operations/create', [AssetTransactionController::class, 'create'])
+            ->name('investment-transactions.create');
+        Route::post('portfolios/{portfolio}/operations', [AssetTransactionController::class, 'store'])
+            ->name('investment-transactions.store');
+        Route::resource('investment-transactions', AssetTransactionController::class)
+            ->only(['edit', 'update', 'destroy']);
+    });
 });
 
 Route::middleware('auth')->group(function () {

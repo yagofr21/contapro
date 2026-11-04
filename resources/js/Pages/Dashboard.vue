@@ -24,12 +24,11 @@ import TransactionForm from './Transactions/Partials/TransactionForm.vue';
 
 use([CanvasRenderer, BarChart, PieChart, TooltipComponent, LegendComponent, GridComponent]);
 
-type Summary = { currency: string; balance: string; available_balance: string; scheduled_balance: string; investments: string; current_invoices: string; open_invoices: string; credit_card_debt: string; net_worth: string; income: string; expenses: string; net: string; planned_income: string; planned_expenses: string; planned_net: string };
+type Summary = { currency: string; balance: string; available_balance: string; scheduled_balance: string; reserves: string; current_invoices: string; open_invoices: string; credit_card_debt: string; financial_position: string; income: string; expenses: string; net: string; planned_income: string; planned_expenses: string; planned_net: string };
 type MonthlyTrend = { currency: string; months: { month: string; income: string; expenses: string }[] };
-type InvestmentSummary = { currency: string; cost: string; current_value: string; market_return: string; market_return_percentage: string; realized_profit_loss: string; net_income: string; total_return: string; unpriced_holdings: number; price_date: string | null };
 type RecentTransaction = { id: number; description: string; type: string; amount: string; currency: string; date: string; account: string; category: string | null; color: string | null };
 type CategoryExpense = { name: string; color: string; total: string; currency: string };
-type Attention = { pending_expected_incomes: number; due_events: number; budgets_over_limit: number; unpriced_holdings: number; items: { key: string; label: string; href: string; tone: string }[] };
+type Attention = { pending_expected_incomes: number; due_events: number; budgets_over_limit: number; items: { key: string; label: string; href: string; tone: string }[] };
 type NextEvent = { date: string; description: string; account_name: string | null; currency: string | null; kind: string; type: string; amount: string };
 
 const chartPalette = useChartPalette();
@@ -39,7 +38,6 @@ const props = defineProps<{
     financialSummaries: Summary[];
     monthlyTrends: MonthlyTrend[];
     expectedIncomes: ExpectedIncome[];
-    investments: InvestmentSummary[];
     accounts: Account[];
     creditCards: NonNullable<Account['credit_card']>[];
     banks: BankOption[];
@@ -93,8 +91,7 @@ const receiveIncome = (income: ExpectedIncome) => router.post(route('expected-in
     onStart: () => receiving.value = income.id,
     onFinish: () => receiving.value = null,
 });
-const summary = computed(() => props.financialSummaries.find((item) => item.currency === selectedCurrency.value) ?? { currency: selectedCurrency.value, balance: '0', available_balance: '0', scheduled_balance: '0', investments: '0', current_invoices: '0', open_invoices: '0', credit_card_debt: '0', net_worth: '0', income: '0', expenses: '0', net: '0', planned_income: '0', planned_expenses: '0', planned_net: '0' });
-const investment = computed(() => props.investments.find((item) => item.currency === selectedCurrency.value));
+const summary = computed(() => props.financialSummaries.find((item) => item.currency === selectedCurrency.value) ?? { currency: selectedCurrency.value, balance: '0', available_balance: '0', scheduled_balance: '0', reserves: '0', current_invoices: '0', open_invoices: '0', credit_card_debt: '0', financial_position: '0', income: '0', expenses: '0', net: '0', planned_income: '0', planned_expenses: '0', planned_net: '0' });
 const selectedCategoryExpenses = computed(() => props.categoryExpenses.filter((item) => item.currency === selectedCurrency.value));
 const selectedCreditCards = computed(() => props.creditCards.filter((card) => card.currency === selectedCurrency.value));
 const selectedAccounts = computed(() => props.accounts.filter((account) => account.currency === selectedCurrency.value && account.type !== 'credit_card' && !account.is_archived));
@@ -190,9 +187,9 @@ const currentMonthLabel = computed(() => {
         <template #footer>Dinheiro, corrente e poupança até {{ formatDate(reference.date) }}. Compromissos ainda não descontados.</template>
         <template #action><button type="button" class="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline dark:text-brand-300" @click="compositionOpen = true">Ver composição do saldo</button></template>
       </StatCard>
-      <StatCard label="Reservado exclusivamente" value="Não definido" tone="muted" value-class="text-xl text-stone-900 dark:text-white">
-        <template #footer>Metas acompanham saldos, mas não separam dinheiro em uma reserva exclusiva.</template>
-        <template #action><Link :href="route('goals.index')" class="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline dark:text-brand-300">Acompanhar metas</Link></template>
+      <StatCard label="Aplicações e reservas" :value="formatMoney(summary.reserves, selectedCurrency)" tone="muted">
+        <template #footer>Saldo das contas financeiras de aplicação/reserva. Metas não separam esse dinheiro automaticamente.</template>
+        <template #action><Link :href="route('accounts.index')" class="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline dark:text-brand-300">Conferir contas</Link></template>
       </StatCard>
       <StatCard label="Faturas pendentes" :value="formatMoney(summary.open_invoices, selectedCurrency)" tone="negative">
         <template #footer>Vencidas, fechadas e em formação. Parcelas de ciclos futuros ficam separadas.</template>
@@ -212,7 +209,7 @@ const currentMonthLabel = computed(() => {
           <span>{{ item.label }}</span>
         </Link>
       </div>
-      <p v-else class="mt-1.5 text-xs text-emerald-600/80 dark:text-emerald-400/70">Nenhum vencimento, orçamento estourado ou posição sem cotação.</p>
+      <p v-else class="mt-1.5 text-xs text-emerald-600/80 dark:text-emerald-400/70">Nenhum vencimento ou orçamento estourado.</p>
     </section>
 
     <section aria-label="Realizado no mês e previsão" class="mt-4 grid gap-4 md:grid-cols-3">
@@ -231,9 +228,9 @@ const currentMonthLabel = computed(() => {
     </section>
     <p class="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 p-4 text-sm leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-200"><CalendarClock :size="18" class="mt-0.5 shrink-0" aria-hidden="true" /><span>O saldo previsto não representa dinheiro livre para guardar: pagamentos de cartão ainda não agendados não são descontados automaticamente. Confira também as faturas pendentes.</span></p>
 
-    <section aria-label="Patrimônio e valores futuros" class="cp-card mt-4 grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4">
-      <div class="min-w-0"><p class="text-xs text-stone-600 dark:text-slate-400">Patrimônio líquido</p><p class="financial-value mt-1 text-lg font-semibold">{{ formatMoney(summary.net_worth, selectedCurrency) }}</p><p class="mt-1 text-xs text-stone-600 dark:text-slate-400">Saldo em contas + investimentos − dívida total dos cartões</p></div>
-      <div class="min-w-0"><p class="text-xs text-stone-600 dark:text-slate-400">Investimentos</p><p class="financial-value mt-1 text-lg font-semibold">{{ formatMoney(summary.investments, selectedCurrency) }}</p><p class="mt-1 text-xs text-stone-600 dark:text-slate-400">Contas de investimento e carteiras</p></div>
+    <section aria-label="Posição financeira e valores futuros" class="cp-card mt-4 grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="min-w-0"><p class="text-xs text-stone-600 dark:text-slate-400">Posição financeira</p><p class="financial-value mt-1 text-lg font-semibold">{{ formatMoney(summary.financial_position, selectedCurrency) }}</p><p class="mt-1 text-xs text-stone-600 dark:text-slate-400">Saldo disponível + aplicações e reservas − dívida total dos cartões</p></div>
+      <div class="min-w-0"><p class="text-xs text-stone-600 dark:text-slate-400">Aplicações e reservas</p><p class="financial-value mt-1 text-lg font-semibold">{{ formatMoney(summary.reserves, selectedCurrency) }}</p><p class="mt-1 text-xs text-stone-600 dark:text-slate-400">Somente saldos de contas financeiras de aplicação/reserva</p></div>
       <div class="min-w-0"><p class="text-xs text-stone-600 dark:text-slate-400">Receitas previstas até {{ formatDate(reference.month_end) }}</p><p class="financial-value mt-1 text-lg font-semibold">{{ formatMoney(summary.planned_income, selectedCurrency) }}</p><p class="mt-1 text-xs text-stone-600 dark:text-slate-400">Lançamentos futuros e receitas a confirmar no restante do mês</p></div>
       <div class="min-w-0"><p class="text-xs text-stone-600 dark:text-slate-400">Despesas futuras lançadas até {{ formatDate(reference.month_end) }}</p><p class="financial-value mt-1 text-lg font-semibold">{{ formatMoney(summary.planned_expenses, selectedCurrency) }}</p><p class="mt-1 text-xs text-stone-600 dark:text-slate-400">Não inclui recorrências e parcelas ainda não lançadas. Consulte a agenda.</p></div>
     </section>
@@ -332,30 +329,6 @@ const currentMonthLabel = computed(() => {
         </div>
         <p v-else class="px-6 py-14 text-center text-sm text-stone-600 dark:text-slate-400">Sem próximos lançamentos no horizonte.</p>
       </article>
-    </section>
-
-    <section class="cp-card relative mt-6 p-5 text-stone-900 dark:text-slate-100 sm:p-6">
-      <div class="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300">Investimentos · {{ selectedCurrency }}</p>
-          <h2 class="mt-2 text-xl font-bold">Posição consolidada</h2>
-          <p class="mt-1 text-sm text-stone-600 dark:text-slate-400">Valores atuais sem conversão entre moedas</p>
-        </div>
-        <Link :href="route('portfolios.index')" class="rounded-xl px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 ring-1 ring-brand-500/30 transition hover:bg-brand-500/10 hover:text-brand-300">Abrir carteiras</Link>
-      </div>
-      <div v-if="investment" class="relative mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div
-          v-for="item in [{ label: 'Custo em aberto', value: investment.cost }, { label: 'Valor atual', value: investment.current_value }, { label: 'Não realizado', value: investment.market_return }, { label: 'Realizado', value: investment.realized_profit_loss }, { label: 'Proventos líquidos', value: investment.net_income }, { label: 'Retorno total', value: investment.total_return }]"
-          :key="item.label"
-          class="min-w-0 border-t border-stone-100 pt-4 dark:border-slate-800"
-        >
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-600 dark:text-slate-400">{{ item.label }}</p>
-          <p class="financial-value mt-2 text-lg font-bold">{{ formatMoney(item.value, selectedCurrency) }}</p>
-        </div>
-      </div>
-      <p v-else class="relative mt-6 text-sm text-stone-600 dark:text-slate-400">Nenhuma carteira nesta moeda.</p>
-      <p v-if="investment?.price_date" class="mt-4 text-xs text-stone-600 dark:text-slate-400">Cotação mais antiga entre os ativos com preço: {{ formatDate(investment.price_date) }}. Consulte Ativos para conferir a data de cada cotação.</p>
-      <p v-if="investment?.unpriced_holdings" class="relative mt-4 text-xs text-amber-800 dark:text-amber-300">{{ investment.unpriced_holdings }} posição(ões) sem cotação, avaliada(s) pelo custo médio.</p>
     </section>
 
     <section class="mt-6 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">

@@ -1,3 +1,5 @@
+@layer theme, metronic, base, components, utilities;
+@import "./metronic/style.bundle.css" layer(metronic);
 @import "tailwindcss";
 
 @theme {
@@ -8,23 +10,23 @@
     --color-brand-300: #8ecdff;
     --color-brand-400: #59b0ff;
     --color-brand-500: #338dff;
-    --color-brand-600: #1b6ef5;
-    --color-brand-700: #1458e1;
+    --color-brand-600: #1b84ff;
+    --color-brand-700: #056ee9;
     --color-brand-800: #1747b6;
     --color-brand-900: #193f8f;
     --color-brand-950: #142857;
-    --color-primary: #1b6ef5;
+    --color-primary: #1b84ff;
     --color-secondary: #142857;
-    --color-background: #f5f6f8;
+    --color-background: #f5f7fa;
     --color-surface: #ffffff;
     --color-surface-elevated: #ffffff;
-    --color-border: #e5e7eb;
+    --color-border: #f1f1f4;
     --color-border-strong: #cbd5e1;
-    --color-ink: #1c1917;
-    --color-muted: #57534e;
-    --color-text-primary: #1c1917;
-    --color-text-secondary: #57534e;
-    --color-text-muted: #78716c;
+    --color-ink: #252f4a;
+    --color-muted: #4b5675;
+    --color-text-primary: #252f4a;
+    --color-text-secondary: #4b5675;
+    --color-text-muted: #78829d;
     --color-success-50: #ecfdf5;
     --color-success-100: #d1fae5;
     --color-success-500: #10b981;
@@ -42,9 +44,9 @@
     --color-success: #047857;
     --color-danger: #be123c;
     --color-warning: #92400e;
-    --color-info: #1458e1;
+    --color-info: #056ee9;
     --radius-control: 0.625rem;
-    --radius-card: 1rem;
+    --radius-card: 0.75rem;
     --shadow-soft: 0 2px 8px rgb(15 23 42 / 0.035);
 }
 
@@ -62,6 +64,7 @@
     --color-text-secondary: #cbd5e1;
     --color-text-muted: #94a3b8;
 }
+html { font-size: 16px; }
 html, body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 body { background: var(--color-background); }
 
@@ -69,7 +72,7 @@ body { background: var(--color-background); }
     .cp-card {
         border: 1px solid var(--color-border);
         border-radius: var(--radius-card);
-        background: var(--color-surface);
+        background: var(--bs-card-bg, var(--color-surface));
         box-shadow: var(--shadow-soft);
     }
     .financial-value {
