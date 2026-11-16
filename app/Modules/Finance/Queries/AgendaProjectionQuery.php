@@ -36,13 +36,7 @@ class AgendaProjectionQuery
         $today = CarbonImmutable::now($user->timezone ?? config('app.timezone'))->startOfDay();
         $horizonEnd = $today->addDays($horizonDays);
 
-        $events = collect()
-            ->merge($this->transactionEvents($user, $today, $horizonEnd))
-            ->merge($this->scheduleEvents($user, $today, $horizonEnd))
-            ->merge($this->installmentEvents($user, $today, $horizonEnd))
-            ->merge($this->expectedIncomeEvents($user, $today, $horizonEnd))
-            ->sortBy(fn (array $event): string => $event['date'])
-            ->values();
+        $events = $this->eventsForUser($user, $today, $horizonEnd);
 
         $currentBalances = $this->currentBalances($user, $today);
         $projection = $this->projectBalances($currentBalances, $events);
@@ -57,9 +51,21 @@ class AgendaProjectionQuery
     }
 
     /** @return Collection<int, array<string, mixed>> */
+    public function eventsForUser(User $user, CarbonImmutable $today, CarbonImmutable $horizonEnd): Collection
+    {
+        return collect()
+            ->merge($this->transactionEvents($user, $today, $horizonEnd))
+            ->merge($this->scheduleEvents($user, $today, $horizonEnd))
+            ->merge($this->installmentEvents($user, $today, $horizonEnd))
+            ->merge($this->expectedIncomeEvents($user, $today, $horizonEnd))
+            ->sortBy(fn (array $event): string => $event['date'])
+            ->values();
+    }
+
+    /** @return Collection<int, array<string, mixed>> */
     private function transactionEvents(User $user, CarbonImmutable $today, CarbonImmutable $horizonEnd): Collection
     {
-        $events = $user->transactions()->with('account:id,name,currency')
+        $events = $user->transactions()->with(['account:id,name,currency', 'category:id,name'])
             ->whereDate('transaction_date', '>', $today->toDateString())
             ->whereDate('transaction_date', '<=', $horizonEnd->toDateString())
             ->get()->map(fn ($transaction): array => [
@@ -70,7 +76,10 @@ class AgendaProjectionQuery
                 'account_id' => $transaction->account_id,
                 'account_name' => $transaction->account?->name,
                 'currency' => $transaction->account?->currency->value,
-                'category_name' => null,
+                'category_id' => $transaction->category_id,
+                'forecast_nature' => $transaction->forecast_nature,
+                'installment_id' => $transaction->installment_id,
+                'category_name' => $transaction->category?->name,
                 'description' => $transaction->description,
                 'frequency' => null,
             ]);
@@ -108,6 +117,7 @@ class AgendaProjectionQuery
                         'account_id' => $schedule->account_id,
                         'account_name' => $schedule->account?->name,
                         'currency' => $schedule->account?->currency->value,
+                        'category_id' => $schedule->category_id,
                         'category_name' => $schedule->category?->name,
                         'description' => $schedule->description,
                         'frequency' => $schedule->frequency->value,
@@ -159,6 +169,7 @@ class AgendaProjectionQuery
                         'account_id' => $installment->account_id,
                         'account_name' => $installment->account?->name,
                         'currency' => $installment->account?->currency->value,
+                        'category_id' => $installment->category_id,
                         'category_name' => $installment->category?->name,
                         'description' => $installment->description,
                         'frequency' => 'monthly',
@@ -208,6 +219,7 @@ class AgendaProjectionQuery
                     'account_id' => $income->account_id,
                     'account_name' => $income->account?->name,
                     'currency' => $income->currency->value,
+                    'category_id' => $income->category_id,
                     'category_name' => $income->category?->name,
                     'description' => $income->description,
                     'frequency' => null,

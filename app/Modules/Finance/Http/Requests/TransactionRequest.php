@@ -59,6 +59,7 @@ class TransactionRequest extends FormRequest
             'amount' => ['required', 'decimal:0,4', 'gt:0', 'max:999999999999999.9999'],
             'transaction_date' => ['nullable', 'date_format:Y-m-d', 'required_unless:install_in,true'],
             'description' => ['nullable', 'string', 'max:2000'],
+            'forecast_nature' => ['exclude_if:type,transfer', 'nullable', 'in:recurring,extraordinary,refund'],
             'install_in' => ['sometimes', 'boolean'],
             'total_count' => ['nullable', 'required_if:install_in,true', 'integer', 'min:2', 'max:120'],
             'first_installment_date' => ['nullable', 'required_if:install_in,true', 'date_format:Y-m-d'],

@@ -28,12 +28,12 @@ class InstallmentMath
 
     public static function amountToCents(string $amount): int
     {
-        return (int) round(((float) $amount) * 100);
+        return (int) bcround(bcmul($amount, '100', 4), 0);
     }
 
     public static function centsToAmount(int $cents): string
     {
-        return number_format($cents / 100, 4, '.', '');
+        return bcdiv((string) $cents, '100', 4);
     }
 
     /** @return array<int, int> Ordinal => cents. */

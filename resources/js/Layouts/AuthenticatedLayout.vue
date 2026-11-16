@@ -84,6 +84,7 @@ const sections: NavSection[] = [
         { label: 'Metas', route: 'goals.index', pattern: 'goals.*', icon: Target },
     ] },
     { key: 'data', label: 'Análises e dados', items: [
+        { label: 'Tendências', route: 'trends.index', pattern: 'trends.*', icon: ChartNoAxesCombined },
         { label: 'Relatórios', route: 'reports.index', pattern: 'reports.*', icon: ChartNoAxesCombined },
         { label: 'Importações', route: 'imports.index', pattern: 'imports.*', icon: Upload },
         { label: 'Conciliação', route: 'reconciliations.index', pattern: 'reconciliations.*', icon: Scale },

@@ -14,7 +14,7 @@ use App\Modules\Finance\Queries\AgendaProjectionQuery;
 use App\Modules\Finance\Queries\BankOptionsQuery;
 use App\Modules\Finance\Queries\CreditCardSummaryQuery;
 use App\Modules\Finance\Queries\ExpectedIncomeQuery;
-use App\Modules\Finance\Queries\SpendingProjectionQuery;
+use App\Modules\Finance\Queries\FinancialForecastQuery;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,6 +25,7 @@ class DashboardController extends Controller
         Request $request,
         AccountSummaryQuery $accountSummary,
         ExpectedIncomeQuery $expectedIncome,
+        FinancialForecastQuery $forecast,
     ): Response {
         $user = $request->user();
         $today = now($user->timezone ?? config('app.timezone'));
@@ -215,7 +216,11 @@ class DashboardController extends Controller
                 'month_end' => $monthEnd,
                 'horizon_end' => $today->copy()->addDays(30)->toDateString(),
             ],
-            'spendingBaselines' => (new SpendingProjectionQuery)->forUser($user),
+            'forecast' => fn () => $forecast->forUser(
+                $user,
+                (Currency::tryFrom($request->string('currency')->toString()) ?? Currency::BRL)->value,
+                $request->integer('forecast_history', 3),
+            ),
             'financialSummaries' => $financialSummaries,
             'monthlyTrends' => $monthlyTrends,
             'expectedIncomes' => $expectedIncome->pendingFor($user, 10),

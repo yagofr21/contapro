@@ -83,6 +83,7 @@ export type Bank = {
 };
 
 export type Transaction = {
+    forecast_nature?: 'recurring' | 'extraordinary' | 'refund' | null;
     id: number;
     account_id: number;
     account_name: string;

@@ -15,6 +15,7 @@ use App\Modules\Finance\Http\Controllers\FinancialGoalController;
 use App\Modules\Finance\Http\Controllers\InstallmentController;
 use App\Modules\Finance\Http\Controllers\RecurringScheduleController;
 use App\Modules\Finance\Http\Controllers\TransactionController;
+use App\Modules\Finance\Http\Controllers\TrendsController;
 use App\Modules\ImportExport\Http\Controllers\CsvImportController;
 use App\Modules\ImportExport\Http\Controllers\ImportTemplateController;
 use App\Modules\ImportExport\Http\Controllers\InvestmentCsvExportController;
@@ -66,6 +67,7 @@ Route::middleware('auth')->group(function () {
         ->name('expected-incomes.receive');
     Route::resource('transactions', TransactionController::class)->except('show');
     Route::get('agenda', AgendaController::class)->name('agenda.index');
+    Route::get('tendencias', TrendsController::class)->name('trends.index');
     Route::resource('recurring', RecurringScheduleController::class)->except('show');
     Route::resource('installments', InstallmentController::class)->except(['show', 'edit', 'update']);
     Route::middleware(EnsureInvestmentOperationsEnabled::class)->group(function () {

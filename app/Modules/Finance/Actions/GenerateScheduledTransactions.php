@@ -31,7 +31,10 @@ class GenerateScheduledTransactions
             ->whereDate('next_run_date', '<=', $today->format('Y-m-d'))
             ->each(function (TransactionSchedule $schedule) use ($today, &$created): void {
                 DB::transaction(function () use ($schedule, $today, &$created): void {
-                    $schedule->refresh();
+                    $schedule = TransactionSchedule::query()->lockForUpdate()->find($schedule->id);
+                    if ($schedule === null) {
+                        return;
+                    }
 
                     if (! $schedule->is_active || $schedule->next_run_date->gt($today)) {
                         return;
@@ -71,6 +74,7 @@ class GenerateScheduledTransactions
             'amount' => $schedule->amount,
             'transaction_date' => $dueDate->format('Y-m-d'),
             'description' => $schedule->description,
+            'forecast_nature' => 'recurring',
         ];
     }
 }

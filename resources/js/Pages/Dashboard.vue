@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import BalanceComposition from '@/Components/BalanceComposition.vue';
 import SpendingProjection from '@/Components/SpendingProjection.vue';
-import type { SpendingBaseline } from '@/lib/projections';
+import type { FinancialForecast } from '@/lib/projections';
 import StatCard from '@/Components/StatCard.vue';
 import CashFlowValues from '@/Components/CashFlowValues.vue';
 import EmptyState from '@/Components/EmptyState.vue';
@@ -18,7 +18,7 @@ import { use } from 'echarts/core';
 import VChart from 'vue-echarts';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, BellRing, CalendarClock, CheckCircle2, Gauge, Landmark, Plus } from '@lucide/vue';
-import { computed, onUnmounted, ref } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
 import ExpectedIncomeForm from './ExpectedIncomes/Partials/ExpectedIncomeForm.vue';
 import TransactionForm from './Transactions/Partials/TransactionForm.vue';
 
@@ -34,7 +34,7 @@ type NextEvent = { date: string; description: string; account_name: string | nul
 const chartPalette = useChartPalette();
 const props = defineProps<{
     reference: { date: string; calculated_at: string; timezone: string; month_start: string; month_end: string; horizon_end: string };
-    spendingBaselines: SpendingBaseline[];
+    forecast: FinancialForecast;
     financialSummaries: Summary[];
     monthlyTrends: MonthlyTrend[];
     expectedIncomes: ExpectedIncome[];
@@ -47,7 +47,17 @@ const props = defineProps<{
     categories: Category[];
     attention: Attention;
 }>();
-const selectedCurrency = ref(props.financialSummaries.find((summary) => summary.currency === 'BRL')?.currency ?? props.financialSummaries[0]?.currency ?? 'BRL');
+const selectedCurrency = ref(props.forecast.currency);
+const forecastLoading = ref(false);
+const loadForecast = (history = props.forecast.history_window) => router.get(route('dashboard'), {
+    currency: selectedCurrency.value,
+    forecast_history: history,
+}, {
+    only: ['forecast'], preserveScroll: true, preserveState: true, replace: true,
+    onStart: () => { forecastLoading.value = true; },
+    onFinish: () => { forecastLoading.value = false; },
+});
+watch(selectedCurrency, () => loadForecast());
 const compositionOpen = ref(false);
 const commitmentsOpen = ref(false);
 const modalOpen = ref(false);
@@ -346,7 +356,8 @@ const currentMonthLabel = computed(() => {
         </div>
       </details>
 
-      <SpendingProjection :baseline="spendingBaselines.find(item => item.currency === selectedCurrency)" :balance="summary.available_balance" :currency="selectedCurrency" />
+      <SpendingProjection v-if="forecast.currency === selectedCurrency" :forecast="forecast" :aria-busy="forecastLoading" @history="loadForecast" />
+      <p v-else class="mt-6 text-sm text-stone-600 dark:text-slate-400" role="status">{{ forecastLoading ? 'Carregando projeção…' : 'Projeção indisponível para esta moeda.' }}</p>
 
       <Modal :show="compositionOpen" title="Composição do saldo em contas" @close="compositionOpen = false">
         <p class="px-5 pt-5 text-sm leading-6 text-stone-600 dark:text-slate-400">Dinheiro, conta corrente e poupança até {{ formatDate(reference.date) }}. Compromissos ainda não descontados; aplicações e reservas aparecem no resumo complementar.</p>

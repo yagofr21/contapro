@@ -34,7 +34,7 @@ export const formatDate = (value: string) =>
 export const formatMonth = (value: string) => {
     const [year, month] = value.split('-').map(Number);
 
-    return new Intl.DateTimeFormat('pt-BR', { month: 'short', year: '2-digit' }).format(
+    return new Intl.DateTimeFormat('pt-BR', { month: 'short', year: '2-digit', timeZone: 'UTC' }).format(
         new Date(Date.UTC(year, month - 1, 1)),
     );
 };

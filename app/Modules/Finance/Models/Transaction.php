@@ -23,13 +23,14 @@ use Illuminate\Support\Carbon;
  * @property numeric-string $amount
  * @property Carbon|null $invoice_cycle
  * @property Carbon $transaction_date
+ * @property string|null $forecast_nature
  * @property string|null $description
  * @property bool $is_transfer
  * @property int|null $installment_id
  * @property Transaction|null $transferCounterpart
  * @property Installment|null $installment
  */
-#[Fillable(['user_id', 'account_id', 'category_id', 'transfer_id', 'installment_id', 'type', 'amount', 'transaction_date', 'description', 'invoice_cycle'])]
+#[Fillable(['user_id', 'account_id', 'category_id', 'transfer_id', 'installment_id', 'type', 'amount', 'transaction_date', 'description', 'invoice_cycle', 'forecast_nature'])]
 #[UseFactory(TransactionFactory::class)]
 class Transaction extends Model
 {

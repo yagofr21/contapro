@@ -36,6 +36,7 @@ const form = useForm({
     amount: formatDecimal(props.transaction?.amount ?? '', 2, 4),
     transaction_date: props.transaction?.transaction_date ?? new Date().toISOString().slice(0, 10),
     description: props.transaction?.description ?? '',
+    forecast_nature: props.transaction?.forecast_nature ?? '',
     install_in: false,
     total_count: '',
     first_installment_date: new Date().toISOString().slice(0, 10),
@@ -83,6 +84,7 @@ const submit = () => {
         amount: parseDecimalInput(data.amount),
         category_id: isTransfer.value || !data.category_id ? null : data.category_id,
         destination_account_id: isTransfer.value ? data.destination_account_id : null,
+        forecast_nature: isTransfer.value || data.install_in ? null : data.forecast_nature || null,
         ...(data.install_in ? { install_in: 1, first_installment_date: data.transaction_date, total_count: data.total_count } : { install_in: 0 }),
         ...(props.fromDashboard ? { from_dashboard: true } : {}),
     }));
@@ -152,6 +154,16 @@ const cancel = () => {
           <span class="mb-2 block text-sm font-semibold">Descrição <span class="font-normal text-stone-600 dark:text-slate-400">(opcional)</span></span>
           <textarea v-model="form.description" rows="3" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500 dark:border-slate-700 dark:bg-slate-950" placeholder="Detalhes deste lançamento" />
           <InputError class="mt-2" :message="form.errors.description" />
+        </label>
+        <label v-if="!isTransfer && !form.install_in" class="block text-sm font-medium">
+          Tratamento na projeção
+          <select v-model="form.forecast_nature" class="mt-1 w-full rounded-xl border-stone-200 bg-white text-sm dark:border-slate-700 dark:bg-slate-950">
+            <option value="">Usar no histórico</option>
+            <option value="recurring">Recorrente</option>
+            <option value="extraordinary">Extraordinário</option>
+            <option value="refund">Estorno</option>
+          </select>
+          <InputError class="mt-2" :message="form.errors.forecast_nature" />
         </label>
       </div>
 

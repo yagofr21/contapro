@@ -215,6 +215,7 @@ class TransactionController extends Controller
             'amount' => $transaction->amount,
             'transaction_date' => $transaction->transaction_date->format('Y-m-d'),
             'description' => $transaction->description,
+            'forecast_nature' => $transaction->forecast_nature,
             'is_future' => $transaction->transaction_date->toDateString() > ($today ?? now()->toDateString()),
             'is_transfer' => $transaction->transfer_id !== null,
             'transfer_id' => $transaction->transfer_id,

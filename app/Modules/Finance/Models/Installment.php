@@ -93,9 +93,10 @@ class Installment extends Model
     {
         $totalCents = InstallmentMath::amountToCents($this->totalAmountValue());
 
-        return InstallmentMath::centsToAmount(
-            InstallmentMath::amountsPerOrdinal($totalCents, $this->scheduleCount())[$ordinal],
-        );
+        $count = $this->scheduleCount();
+        $amounts = InstallmentMath::split($totalCents, $count);
+
+        return InstallmentMath::centsToAmount($ordinal === $count ? $amounts['last'] : $amounts['base']);
     }
 
     /** @return list<array{number: int, due_date: CarbonInterface, amount: string, status: 'pago'|'pendente'}> */

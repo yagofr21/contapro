@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Finance\Enums\FinancialAccountType;
 use App\Modules\Finance\Enums\TransactionType;
 use App\Modules\Finance\Models\FinancialAccount;
+use App\Modules\Finance\Models\Installment;
 use App\Modules\Finance\Models\Transaction;
 use App\Modules\Finance\Support\InstallmentMath;
 use Carbon\CarbonImmutable;
@@ -114,8 +115,73 @@ class CreditCardSummaryQuery
         ];
     }
 
-    /** @return list<array<string, mixed>> */
-    private function obligations(FinancialAccount $card, CarbonImmutable $today): array
+    /**
+     * @param  list<int>  $cardIds
+     * @param  list<int>  $cashIds
+     * @param  Collection<int, array<string, mixed>>  $schedules
+     * @return array{cash_flows: list<array{date: string, amount: string}>, open_installments: array<int, list<array{date: string, amount: string}>>}
+     */
+    public function forecastPayments(User $user, array $cardIds, array $cashIds, CarbonImmutable $today, CarbonImmutable $end, Collection $schedules): array
+    {
+        if ($cardIds === []) {
+            return ['cash_flows' => [], 'open_installments' => []];
+        }
+
+        $cardTransactions = $user->transactions()->whereIn('account_id', $cardIds)
+            ->whereIn('type', [TransactionType::Income, TransactionType::Expense, TransactionType::TransferIn])
+            ->where('transaction_date', '<=', $end->toDateString())
+            ->orderBy('transaction_date')->orderBy('id')->get();
+        $payments = $cardTransactions->where('type', TransactionType::TransferIn);
+        $planned = $payments->filter(fn (Transaction $row): bool => $row->transaction_date->toDateString() > $today->toDateString());
+        $transferIds = $planned->pluck('transfer_id')->filter();
+        $plannedByCard = $planned->groupBy('account_id');
+        $observedByCard = $payments->diffKeys($planned)->groupBy('account_id');
+        $purchasesByCard = $cardTransactions->diffKeys($payments)->groupBy('account_id');
+        $installmentsByCard = $user->installments()->whereIn('account_id', $cardIds)
+            ->where('remaining_count', '>', 0)->orderBy('next_due_date')->orderBy('id')->get()->groupBy('account_id');
+        $cashTransfers = $user->transactions()->whereIn('transfer_id', $transferIds)
+            ->whereIn('account_id', $cashIds)->where('type', TransactionType::TransferOut->value)
+            ->pluck('transfer_id')->flip();
+        $rows = [];
+        $openInstallments = [];
+        foreach ($user->financialAccounts()->whereIn('id', $cardIds)->get() as $card) {
+            $payments = $plannedByCard->get($card->id, collect());
+            $actual = $observedByCard->get($card->id, collect());
+            $obligations = $this->obligations($card, $today, $schedules->where('account_id', $card->id), $purchasesByCard->get($card->id, collect()), $installmentsByCard->get($card->id, collect()));
+            $current = $this->allocatePayments($obligations, $card, $today, $actual)['remaining'];
+            foreach ($current as $row) {
+                if (($row['installment_id'] ?? null) !== null && $row['remaining_cents'] > 0) {
+                    $openInstallments[$row['installment_id']][] = [
+                        'date' => $row['due_date']->toDateString(),
+                        'amount' => InstallmentMath::centsToAmount($row['remaining_cents']),
+                    ];
+                }
+            }
+
+            $remaining = $payments->isEmpty() ? $current : $this->allocatePayments($obligations, $card, $today, $actual->concat($payments))['remaining'];
+            foreach ($this->invoices($remaining, $today) as $invoice) {
+                if ($invoice['status'] !== 'paid') {
+                    $rows[] = ['date' => $invoice['due_date'], 'amount' => $invoice['amount']];
+                }
+            }
+
+            foreach ($payments as $payment) {
+                if ($cashTransfers->has($payment->transfer_id)) {
+                    $rows[] = ['date' => $payment->transaction_date->toDateString(), 'amount' => $payment->amount];
+                }
+            }
+        }
+
+        return ['cash_flows' => $rows, 'open_installments' => $openInstallments];
+    }
+
+    /**
+     * @param  Collection<int, array<string, mixed>>|null  $schedules
+     * @param  Collection<int, Transaction>|null  $purchases
+     * @param  Collection<int, Installment>|null  $installments
+     * @return list<array<string, mixed>>
+     */
+    private function obligations(FinancialAccount $card, CarbonImmutable $today, ?Collection $schedules = null, ?Collection $purchases = null, ?Collection $installments = null): array
     {
         $rows = [];
         $initialDebt = $this->initialDebtCents($card);
@@ -134,7 +200,9 @@ class CreditCardSummaryQuery
             ];
         }
 
-        foreach ($card->transactions()->whereIn('type', [TransactionType::Expense->value, TransactionType::Income->value])->orderBy('transaction_date')->orderBy('id')->get() as $transaction) {
+        $purchases ??= $card->transactions()->whereIn('type', [TransactionType::Expense->value, TransactionType::Income->value])
+            ->orderBy('transaction_date')->orderBy('id')->get();
+        foreach ($purchases as $transaction) {
             $date = CarbonImmutable::parse($transaction->transaction_date)->startOfDay();
 
             if ($transaction->type === TransactionType::Income && $date->gt($today)) {
@@ -149,13 +217,15 @@ class CreditCardSummaryQuery
                 'cycle_end' => $cycleEnd,
                 'due_date' => $this->dueFor($card, $cycleEnd),
                 'kind' => $transaction->type === TransactionType::Income ? 'refund' : 'purchase',
+                'installment_id' => $transaction->installment_id,
                 'description' => $transaction->description ?: ($transaction->type === TransactionType::Income ? 'Estorno' : 'Compra'),
                 'amount_cents' => $transaction->type === TransactionType::Income ? -$amountCents : $amountCents,
                 'remaining_cents' => $transaction->type === TransactionType::Income ? -$amountCents : $amountCents,
             ];
         }
 
-        foreach ($card->installments()->where('remaining_count', '>', 0)->orderBy('next_due_date')->orderBy('id')->get() as $installment) {
+        $installments ??= $card->installments()->where('remaining_count', '>', 0)->orderBy('next_due_date')->orderBy('id')->get();
+        foreach ($installments as $installment) {
             $ordinal = $installment->currentParcela();
             $date = CarbonImmutable::parse($installment->next_due_date)->startOfDay();
 
@@ -167,6 +237,7 @@ class CreditCardSummaryQuery
                     'cycle_end' => $cycleEnd,
                     'due_date' => $this->dueFor($card, $cycleEnd),
                     'kind' => 'installment',
+                    'installment_id' => $installment->id,
                     'description' => sprintf('%s (%d/%d)', $installment->description ?: 'Parcela', $ordinal, $installment->total_count),
                     'amount_cents' => $amountCents,
                     'remaining_cents' => $amountCents,
@@ -177,6 +248,21 @@ class CreditCardSummaryQuery
             }
         }
 
+        foreach ($schedules ?? [] as $schedule) {
+            $date = CarbonImmutable::parse($schedule['date']);
+            $cycleEnd = $this->cycleEndForDate($card, $date);
+            $amount = InstallmentMath::amountToCents($schedule['amount']);
+            $rows[] = [
+                'date' => $date,
+                'cycle_end' => $cycleEnd,
+                'due_date' => $this->dueFor($card, $cycleEnd),
+                'kind' => 'purchase',
+                'description' => $schedule['description'],
+                'amount_cents' => $amount,
+                'remaining_cents' => $amount,
+            ];
+        }
+
         usort($rows, fn (array $a, array $b): int => [$a['cycle_end']->timestamp, $a['date']->timestamp] <=> [$b['cycle_end']->timestamp, $b['date']->timestamp]);
 
         return $rows;
@@ -184,9 +270,10 @@ class CreditCardSummaryQuery
 
     /**
      * @param  list<array<string, mixed>>  $rows
+     * @param  Collection<int, Transaction>|null  $payments
      * @return array{remaining: list<array<string, mixed>>, creditCents: int}
      */
-    private function allocatePayments(array $rows, FinancialAccount $card, CarbonImmutable $today): array
+    private function allocatePayments(array $rows, FinancialAccount $card, CarbonImmutable $today, ?Collection $payments = null): array
     {
         $generalCredit = 0;
         foreach ($rows as &$row) {
@@ -196,7 +283,7 @@ class CreditCardSummaryQuery
             }
         }
         unset($row);
-        $payments = $card->transactions()->where('type', TransactionType::TransferIn->value)
+        $payments ??= $card->transactions()->where('type', TransactionType::TransferIn->value)
             ->whereDate('transaction_date', '<=', $today->toDateString())
             ->orderBy('transaction_date')->orderBy('id')->get();
         foreach ($payments as $payment) {
