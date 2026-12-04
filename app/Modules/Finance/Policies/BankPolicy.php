@@ -19,11 +19,11 @@ class BankPolicy
 
     public function update(User $user, Bank $bank): bool
     {
-        return true;
+        return $bank->user_id === $user->id;
     }
 
     public function delete(User $user, Bank $bank): bool
     {
-        return true;
+        return $bank->user_id === $user->id;
     }
 }

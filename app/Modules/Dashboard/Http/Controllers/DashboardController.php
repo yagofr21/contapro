@@ -230,7 +230,7 @@ class DashboardController extends Controller
                 ['overdue' => 0, 'due_soon' => 1, 'closed' => 2, 'closing_soon' => 3, 'open' => 4][$card['status']] ?? 4,
                 -((float) $card['current_invoice']),
             ])->values(),
-            'banks' => (new BankOptionsQuery)->active(),
+            'banks' => (new BankOptionsQuery)->active($request->user()),
             'recentTransactions' => $recent,
             'nextEvents' => $nextEvents,
             'categoryExpenses' => $categoryExpenses,

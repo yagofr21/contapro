@@ -15,6 +15,7 @@ use App\Modules\Finance\Http\Requests\TransactionRequest;
 use App\Modules\Finance\Models\Category;
 use App\Modules\Finance\Models\FinancialAccount;
 use App\Modules\Finance\Models\Transaction;
+use App\Modules\Finance\Models\TransactionTemplate;
 use App\Modules\Finance\Support\InstallmentMath;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -76,6 +77,10 @@ class TransactionController extends Controller
             'filters' => $filters,
             'currencies' => array_map(fn (Currency $currency): string => $currency->value, Currency::cases()),
             'summaries' => $summaries,
+            'templates' => TransactionTemplate::query()
+                ->where('user_id', $request->user()->id)->orderBy('name')
+                ->get(['id', 'name', 'type', 'account_id', 'destination_account_id', 'category_id']),
+            'today' => $today,
             ...$this->formOptions($request),
         ]);
     }

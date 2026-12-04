@@ -30,7 +30,9 @@ class BankRequest extends FormRequest
                 'string',
                 'max:40',
                 'regex:/^[a-z][a-z0-9_]*$/',
-                Rule::unique('banks', 'code')->ignore($bank instanceof Bank ? $bank->id : null),
+                Rule::unique('banks', 'code')->where(fn ($query) => $query
+                    ->where(fn ($banks) => $banks->where('user_id', $this->user()?->id)->orWhere('is_system', true)))
+                    ->ignore($bank instanceof Bank ? $bank->id : null),
             ],
             'label' => ['required', 'string', 'max:255'],
             'color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],

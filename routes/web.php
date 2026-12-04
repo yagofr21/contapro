@@ -15,6 +15,7 @@ use App\Modules\Finance\Http\Controllers\FinancialGoalController;
 use App\Modules\Finance\Http\Controllers\InstallmentController;
 use App\Modules\Finance\Http\Controllers\RecurringScheduleController;
 use App\Modules\Finance\Http\Controllers\TransactionController;
+use App\Modules\Finance\Http\Controllers\TransactionTemplateController;
 use App\Modules\Finance\Http\Controllers\TrendsController;
 use App\Modules\ImportExport\Http\Controllers\CsvImportController;
 use App\Modules\ImportExport\Http\Controllers\ImportTemplateController;
@@ -66,6 +67,10 @@ Route::middleware('auth')->group(function () {
     Route::post('expected-incomes/{expectedIncome}/receive', [ExpectedIncomeController::class, 'receive'])
         ->name('expected-incomes.receive');
     Route::resource('transactions', TransactionController::class)->except('show');
+    Route::post('transaction-templates', [TransactionTemplateController::class, 'store'])->name('transaction-templates.store');
+    Route::put('transaction-templates/{template}', [TransactionTemplateController::class, 'update'])->name('transaction-templates.update');
+    Route::delete('transaction-templates/{template}', [TransactionTemplateController::class, 'destroy'])->name('transaction-templates.destroy');
+    Route::post('transaction-templates/{template}/launch', [TransactionTemplateController::class, 'launch'])->name('transaction-templates.launch');
     Route::get('agenda', AgendaController::class)->name('agenda.index');
     Route::get('tendencias', TrendsController::class)->name('trends.index');
     Route::resource('recurring', RecurringScheduleController::class)->except('show');

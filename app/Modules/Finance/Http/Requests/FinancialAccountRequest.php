@@ -28,7 +28,8 @@ class FinancialAccountRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'bank' => ['nullable', 'string', Rule::exists('banks', 'code')],
+            'bank' => ['nullable', 'string', Rule::exists('banks', 'code')->where(fn ($query) => $query
+                ->where(fn ($banks) => $banks->where('user_id', $this->user()?->id)->orWhere('is_system', true)))],
             'color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'type' => ['required', Rule::enum(FinancialAccountType::class)],
             'currency' => ['required', Rule::enum(Currency::class)],

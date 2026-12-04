@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MoneyInput from '@/Components/MoneyInput.vue';
 import InputError from '@/Components/InputError.vue';
 import SelectInput from '@/Components/SelectInput.vue';
 import { formatDecimal, parseDecimalInput } from '@/lib/format';
@@ -48,7 +49,7 @@ const submit = () => {
       </label>
       <label>
         <span class="mb-2 block text-sm font-semibold">Valor da meta</span>
-        <input v-model="form.target_amount" inputmode="decimal" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500 dark:border-slate-700 dark:bg-slate-950" placeholder="10.000,00" />
+        <MoneyInput v-model="form.target_amount" :currency="form.currency" />
         <p class="mt-2 text-xs text-stone-600 dark:text-slate-400">Use vírgula para os centavos.</p>
         <InputError class="mt-2" :message="form.errors.target_amount" />
       </label>

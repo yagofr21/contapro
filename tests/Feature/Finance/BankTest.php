@@ -78,7 +78,7 @@ class BankTest extends TestCase
     public function test_bank_cannot_be_deleted_while_in_use_by_account(): void
     {
         $user = User::factory()->create();
-        $bank = Bank::factory()->create(['code' => 'nubank']);
+        $bank = Bank::factory()->create(['code' => 'nubank', 'user_id' => $user->id, 'is_system' => false]);
         FinancialAccount::factory()->for($user)->create(['bank' => 'nubank']);
 
         $this->actingAs($user)->delete(route('banks.destroy', $bank))

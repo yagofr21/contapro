@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MoneyInput from '@/Components/MoneyInput.vue';
 import InputError from '@/Components/InputError.vue';
 import { formatDate, formatDecimal, formatMoney, parseDecimalInput } from '@/lib/format';
 import type { Account } from '@/types/finance';
@@ -39,7 +40,7 @@ const submit = () => {
       <label class="block"><span class="mb-2 block text-sm font-semibold">Pagar com</span><select v-model="form.account_id" required class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950"><option value="" disabled>Selecione a conta de origem</option><option v-for="source in paymentAccounts" :key="source.id" :value="String(source.id)">{{ source.name }} · {{ source.currency }}</option></select><InputError class="mt-2" :message="form.errors.account_id" /></label>
       <p v-if="!paymentAccounts.length" class="text-sm text-amber-800 dark:text-amber-200">Cadastre uma conta de origem na mesma moeda para registrar o pagamento.</p>
       <div class="grid gap-4 sm:grid-cols-2">
-        <label><span class="mb-2 block text-sm font-semibold">Valor pago</span><input v-model="form.amount" required inputmode="decimal" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950" /><InputError class="mt-2" :message="form.errors.amount" /></label>
+        <label><span class="mb-2 block text-sm font-semibold">Valor pago</span><MoneyInput v-model="form.amount" :currency="account.currency" /><InputError class="mt-2" :message="form.errors.amount" /></label>
         <label><span class="mb-2 block text-sm font-semibold">Data do pagamento</span><input v-model="form.transaction_date" required type="date" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950" /><InputError class="mt-2" :message="form.errors.transaction_date" /></label>
       </div>
       <p class="text-xs text-stone-600 dark:text-slate-400">Você pode pagar o total ou uma parte. O valor será aplicado à fatura selecionada.</p>

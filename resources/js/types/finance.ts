@@ -80,6 +80,7 @@ export type Bank = {
     initials: string;
     is_active: boolean;
     accounts_count?: number;
+    can_manage?: boolean;
 };
 
 export type Transaction = {

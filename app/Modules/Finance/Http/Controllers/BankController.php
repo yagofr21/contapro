@@ -18,7 +18,8 @@ class BankController extends Controller
 
         return Inertia::render('Banks/Index', [
             'banks' => Bank::query()
-                ->withCount('accounts')
+                ->visibleTo($request->user())
+                ->withCount(['accounts' => fn ($query) => $query->where('user_id', $request->user()->id)])
                 ->orderBy('label')
                 ->get()
                 ->map(fn (Bank $bank): array => [
@@ -29,6 +30,7 @@ class BankController extends Controller
                     'initials' => $bank->initials,
                     'is_active' => $bank->is_active,
                     'accounts_count' => $bank->accounts_count,
+                    'can_manage' => $request->user()->can('update', $bank),
                 ]),
         ]);
     }
@@ -42,7 +44,7 @@ class BankController extends Controller
 
     public function store(BankRequest $request): RedirectResponse
     {
-        Bank::query()->create($request->validated());
+        Bank::query()->create([...$request->validated(), 'user_id' => $request->user()->id]);
 
         return to_route('banks.index')->with('success', 'Banco cadastrado com sucesso.');
     }
@@ -77,7 +79,7 @@ class BankController extends Controller
     {
         $this->authorize('delete', $bank);
 
-        if ($bank->accounts()->exists()) {
+        if ($bank->accounts()->where('user_id', $bank->user_id)->exists()) {
             return back()->with('error', 'Não é possível remover um banco vinculado a contas.');
         }
 

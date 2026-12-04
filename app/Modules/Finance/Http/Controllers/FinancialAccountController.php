@@ -41,15 +41,15 @@ class FinancialAccountController extends Controller
         return Inertia::render('Accounts/Index', [
             'accounts' => $accounts,
             'asOf' => $asOf,
-            ...$this->formOptions(),
+            ...$this->formOptions($request),
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
         $this->authorize('create', FinancialAccount::class);
 
-        return Inertia::render('Accounts/Create', $this->formOptions());
+        return Inertia::render('Accounts/Create', $this->formOptions($request));
     }
 
     public function show(Request $request, FinancialAccount $account): Response
@@ -85,7 +85,7 @@ class FinancialAccountController extends Controller
                     'name' => $paymentAccount->name,
                     'currency' => $paymentAccount->currency->value,
                 ]),
-            'banks' => (new BankOptionsQuery)->active(),
+            'banks' => (new BankOptionsQuery)->active($request->user()),
         ]);
     }
 
@@ -138,12 +138,12 @@ class FinancialAccountController extends Controller
         return back()->with('success', 'Pagamento de fatura registrado com sucesso.');
     }
 
-    public function edit(FinancialAccount $account): Response
+    public function edit(Request $request, FinancialAccount $account): Response
     {
         $this->authorize('update', $account);
 
         return Inertia::render('Accounts/Edit', [
-            ...$this->formOptions(),
+            ...$this->formOptions($request),
             'account' => [
                 'id' => $account->id,
                 'name' => $account->name,
@@ -179,7 +179,7 @@ class FinancialAccountController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function formOptions(): array
+    private function formOptions(Request $request): array
     {
         return [
             'types' => collect(FinancialAccountType::cases())->map(fn ($type) => [
@@ -196,7 +196,7 @@ class FinancialAccountController extends Controller
                 'value' => $currency->value,
                 'label' => $currency->value,
             ]),
-            'banks' => (new BankOptionsQuery)->active(),
+            'banks' => (new BankOptionsQuery)->active($request->user()),
         ];
     }
 }

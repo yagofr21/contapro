@@ -38,6 +38,9 @@ const exportUrl = computed(() => route('reports.transactions.export', {
     to: form.to,
     currency: form.currency,
 }));
+const excelExportUrl = computed(() => route('reports.transactions.export', {
+    from: form.from, to: form.to, currency: form.currency, format: 'xlsx',
+}));
 const hasMonthlyData = computed(() => props.monthly.some((month) => Number(month.income) !== 0 || Number(month.expenses) !== 0));
 const totalCategoryExpenses = computed(() => props.categories.reduce((sum, category) => sum + Number(category.total), 0));
 const cashFlowOption = computed(() => ({
@@ -64,6 +67,7 @@ const sortedCategories = computed(() => [...props.categories].sort((a, b) => Num
     <div class="cp-reports">
       <PageHeader kicker="Análise financeira" title="Relatórios" subtitle="Receitas, despesas e fluxo de caixa sem misturar moedas.">
         <template #actions>
+          <a :href="excelExportUrl" class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"><Download :size="17" />Exportar Excel</a>
           <a :href="exportUrl" class="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-stone-600 shadow-sm hover:border-brand-300 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"><Download :size="17" />Exportar CSV</a>
         </template>
       </PageHeader>

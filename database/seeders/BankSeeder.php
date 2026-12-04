@@ -16,7 +16,7 @@ class BankSeeder extends Seeder
     {
         foreach ($this->catalog() as $row) {
             Bank::query()->updateOrCreate(
-                ['code' => $row['code']],
+                ['code' => $row['code'], 'user_id' => null],
                 [
                     'label' => $row['label'],
                     'color' => $row['color'],
@@ -24,6 +24,7 @@ class BankSeeder extends Seeder
                     'is_active' => true,
                 ],
             );
+            Bank::query()->where('code', $row['code'])->whereNull('user_id')->update(['is_system' => true]);
         }
     }
 

@@ -10,6 +10,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Filter, Pencil, Plus, ReceiptText, Search, Trash2 } from '@lucide/vue';
 import { onMounted, reactive, ref } from 'vue';
 import TransactionForm from './Partials/TransactionForm.vue';
+import QuickTransactions from './Partials/QuickTransactions.vue';
 
 type AccountOption = { id: number; name: string; currency: string };
 type Filters = { currency?: string; account_id?: number; category_id?: number; type?: string; status?: string; from?: string; to?: string; search?: string };
@@ -22,6 +23,8 @@ const props = defineProps<{
     filters: Filters;
     currencies: string[];
     summaries: Summary[];
+    templates: { id: number; name: string; type: string; account_id: number; destination_account_id: number | null; category_id: number | null }[];
+    today: string;
 }>();
 
 const modalOpen = ref(false);
@@ -112,6 +115,8 @@ const typePresentation = (transaction: Transaction) => {
         <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700" @click="openCreate"><Plus :size="18" />Novo lançamento</button>
       </template>
     </PageHeader>
+
+    <QuickTransactions :templates="templates" :accounts="accounts" :categories="categories" :today="today" />
 
     <section v-if="summaries.length" class="mt-6 grid gap-3">
       <article v-for="summary in summaries" :key="summary.currency" class="cp-summary-card rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">

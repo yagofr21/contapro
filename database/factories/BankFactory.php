@@ -18,6 +18,7 @@ class BankFactory extends Factory
             'color' => fake()->hexColor(),
             'initials' => strtoupper((string) fake()->unique()->bothify('??')),
             'is_active' => true,
+            'is_system' => true,
         ];
     }
 }

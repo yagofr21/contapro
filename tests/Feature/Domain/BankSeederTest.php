@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Domain;
 
+use App\Models\User;
 use App\Modules\Finance\Models\Bank;
 use App\Modules\Finance\Queries\BankOptionsQuery;
 use Database\Seeders\BankSeeder;
@@ -36,7 +37,7 @@ class BankSeederTest extends TestCase
     {
         $this->seed(BankSeeder::class);
 
-        $options = (new BankOptionsQuery)->active();
+        $options = (new BankOptionsQuery)->active(User::factory()->create());
 
         $this->assertTrue($options->contains('value', 'mercado_pago'));
         $this->assertTrue($options->contains(fn (array $bank): bool => $bank['value'] === 'mercado_pago' && $bank['initials'] === 'MP'));
