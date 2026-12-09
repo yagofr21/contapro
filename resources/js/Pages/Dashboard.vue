@@ -184,7 +184,7 @@ const currentMonthLabel = computed(() => {
         </div>
         <div class="flex flex-wrap items-center gap-3">
           <div class="flex rounded-lg border border-stone-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900" role="group" aria-label="Moeda dos indicadores">
-            <button v-for="item in financialSummaries" :key="item.currency" type="button" :aria-pressed="selectedCurrency === item.currency" class="min-h-10 rounded-md px-3 text-xs font-semibold transition" :class="selectedCurrency === item.currency ? 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300' : 'text-stone-600 dark:text-slate-400'" @click="selectedCurrency = item.currency">{{ item.currency }}</button>
+            <button v-for="item in financialSummaries" :key="item.currency" type="button" :aria-pressed="selectedCurrency === item.currency" class="min-h-11 rounded-md px-2 text-xs font-semibold transition sm:px-3" :class="selectedCurrency === item.currency ? 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300' : 'text-stone-600 dark:text-slate-400'" @click="selectedCurrency = item.currency">{{ item.currency }}</button>
           </div>
           <button type="button" class="cp-button" @click="openCreate"><Plus :size="18" aria-hidden="true" />Novo lançamento</button>
         </div>
@@ -192,7 +192,7 @@ const currentMonthLabel = computed(() => {
 
       <EmptyState v-if="!accounts.length" class="mt-6" title="Comece pelas suas contas" description="Cadastre onde seu dinheiro está para acompanhar saldos e compromissos."><template #action><Link :href="route('accounts.create')" class="cp-button">Cadastrar conta</Link></template></EmptyState>
 
-      <section aria-label="Resumo financeiro do mês" class="cp-overview mt-6 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+      <section aria-label="Resumo financeiro do mês" class="cp-overview mt-6 grid auto-rows-fr grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <StatCard class="cp-balance-highlight" compact label="Saldo disponível" :value="formatMoney(summary.available_balance, selectedCurrency)" :icon="Landmark" tone="brand">
           <template #footer>Hoje · compromissos não descontados.</template>
           <template #action><button type="button" class="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-brand-700 dark:text-brand-300" @click="compositionOpen = true">Entenda este valor</button></template>
@@ -211,9 +211,9 @@ const currentMonthLabel = computed(() => {
         </StatCard>
       </section>
 
-      <section aria-label="Fluxo de caixa e próximos lançamentos" class="mt-5 grid items-start gap-5 xl:grid-cols-[1.6fr_1fr]">
+      <section aria-label="Fluxo de caixa e próximos lançamentos" class="mt-5 grid items-stretch gap-5 xl:grid-cols-2">
         <article class="cp-chart-panel cp-dashboard-widget min-w-0 rounded-xl border border-slate-100 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
-          <header class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="text-base font-semibold tracking-tight">Evolução mensal</h2><p class="mt-0.5 text-xs text-stone-600 dark:text-slate-400">{{ isDesktop ? 'Últimos 6 meses' : 'Últimos 3 meses' }} · {{ selectedCurrency }}</p></div><Link :href="route('reports.index', { currency: selectedCurrency })" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Ver relatório</Link></header>
+          <header class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="text-lg font-semibold leading-7 tracking-tight">Evolução mensal</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">{{ isDesktop ? 'Últimos 6 meses' : 'Últimos 3 meses' }} · {{ selectedCurrency }}</p></div><Link :href="route('reports.index', { currency: selectedCurrency })" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Ver relatório</Link></header>
           <div v-if="hasMonthlyData && isDesktop" class="mt-4 h-72 min-w-0"><VChart aria-label="Comparação de receitas e despesas dos últimos seis meses" :option="monthlyChartOption" autoresize style="width: 100%; height: 100%;" /></div>
           <div v-else-if="hasMonthlyData" class="mt-4 space-y-3">
             <div v-for="month in selectedMonthlyTrend.months.slice(-3)" :key="month.month" class="rounded-2xl bg-stone-50 px-3 py-2.5 dark:bg-slate-950">
@@ -236,9 +236,9 @@ const currentMonthLabel = computed(() => {
           <details v-if="hasMonthlyData && isDesktop" class="mt-4"><summary class="cursor-pointer text-xs font-semibold text-brand-700 dark:text-brand-300">Ver valores mês a mês</summary><CashFlowValues :months="selectedMonthlyTrend.months" :currency="selectedCurrency" /></details>
         </article>
         <article class="cp-chart-panel cp-dashboard-widget min-w-0 rounded-xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <header class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 px-4 py-4 sm:px-5 dark:border-slate-800"><div><h2 class="text-base font-semibold tracking-tight">Próximos lançamentos</h2><p class="mt-0.5 text-xs text-stone-600 dark:text-slate-400">Agenda de receitas futuras, recorrências e parcelas</p></div><Link :href="route('agenda.index')" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Ver agenda</Link></header>
+          <header class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 px-4 py-4 sm:px-5 dark:border-slate-800"><div><h2 class="text-lg font-semibold leading-7 tracking-tight">Próximos lançamentos</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">Agenda de receitas futuras, recorrências e parcelas</p></div><Link :href="route('agenda.index')" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Ver agenda</Link></header>
           <div v-if="selectedNextEvents.length">
-            <div v-for="event in selectedNextEvents.slice(0, 5)" :key="`${event.kind}-${event.date}-${event.description}`" class="flex items-center gap-3 border-b border-stone-100 px-4 py-3.5 last:border-0 sm:px-5 sm:py-4 dark:border-slate-800"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl" :class="event.type === 'income' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : ['transfer', 'transfer_in', 'transfer_out'].includes(event.type) ? 'bg-brand-100 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'"><ArrowDownLeft v-if="event.type === 'income'" :size="17" /><ArrowLeftRight v-else-if="['transfer', 'transfer_in', 'transfer_out'].includes(event.type)" :size="17" /><ArrowUpRight v-else :size="17" /></span><div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold">{{ event.description }}</p><p class="mt-0.5 text-xs text-stone-600 dark:text-slate-400">{{ formatDate(event.date) }} · {{ event.account_name }} · {{ event.kind === 'expected_income' ? 'receita futura' : event.kind === 'installment' ? 'parcela' : event.kind === 'transaction' ? 'lançamento futuro' : 'recorrência' }}</p></div><p class="whitespace-nowrap text-sm font-bold" :class="event.type === 'income' ? 'text-emerald-700 dark:text-emerald-400' : ['transfer', 'transfer_in', 'transfer_out'].includes(event.type) ? 'text-brand-700 dark:text-brand-300' : 'text-rose-700 dark:text-rose-300'">{{ formatMoney(event.amount, selectedCurrency) }}</p></div>
+            <div v-for="event in selectedNextEvents.slice(0, 5)" :key="`${event.kind}-${event.date}-${event.description}`" class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-b border-stone-100 px-4 py-3.5 sm:grid-cols-[2.25rem_minmax(0,1fr)_auto] last:border-0 sm:px-5 sm:py-4 dark:border-slate-800"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl" :class="event.type === 'income' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : ['transfer', 'transfer_in', 'transfer_out'].includes(event.type) ? 'bg-brand-100 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'"><ArrowDownLeft v-if="event.type === 'income'" :size="17" /><ArrowLeftRight v-else-if="['transfer', 'transfer_in', 'transfer_out'].includes(event.type)" :size="17" /><ArrowUpRight v-else :size="17" /></span><div class="min-w-0 flex-1"><p class="break-words text-sm font-semibold leading-6">{{ event.description }}</p><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">{{ formatDate(event.date) }} · {{ event.account_name }} · {{ event.kind === 'expected_income' ? 'receita futura' : event.kind === 'installment' ? 'parcela' : event.kind === 'transaction' ? 'lançamento futuro' : 'recorrência' }}</p></div><p class="financial-value col-start-2 text-sm font-semibold sm:col-start-3 sm:row-start-1 sm:max-w-40 sm:text-right" :class="event.type === 'income' ? 'text-emerald-700 dark:text-emerald-400' : ['transfer', 'transfer_in', 'transfer_out'].includes(event.type) ? 'text-brand-700 dark:text-brand-300' : 'text-rose-700 dark:text-rose-300'">{{ formatMoney(event.amount, selectedCurrency) }}</p></div>
           </div>
           <p v-else class="px-6 py-14 text-center text-sm text-stone-600 dark:text-slate-400">Sem próximos lançamentos no horizonte.</p>
         </article>
@@ -251,27 +251,27 @@ const currentMonthLabel = computed(() => {
         </div>
       </section>
 
-      <section aria-label="Detalhes do mês" class="mt-6 grid items-start gap-5 xl:grid-cols-[1.6fr_1fr]">
+      <section aria-label="Detalhes do mês" class="mt-6 grid items-stretch gap-5 xl:grid-cols-2">
         <article class="cp-chart-panel cp-dashboard-widget min-w-0 rounded-xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <header class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 px-4 py-4 sm:px-5 dark:border-slate-800"><div><h2 class="text-base font-semibold tracking-tight">Movimentações recentes</h2><p class="mt-0.5 text-xs text-stone-600 dark:text-slate-400">Últimos registros do fluxo de caixa</p></div><Link :href="route('transactions.index')" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Ver todas</Link></header>
+          <header class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 px-4 py-4 sm:px-5 dark:border-slate-800"><div><h2 class="text-lg font-semibold leading-7 tracking-tight">Movimentações recentes</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">Últimos registros do fluxo de caixa</p></div><Link :href="route('transactions.index')" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Ver todas</Link></header>
           <div v-if="recentTransactions.length">
-            <div v-for="transaction in recentTransactions" :key="transaction.id" class="flex items-center gap-3 border-b border-stone-100 px-4 py-3.5 transition last:border-0 hover:bg-stone-50/80 sm:px-5 sm:py-4 dark:border-slate-800 dark:hover:bg-slate-800/40">
+            <div v-for="transaction in recentTransactions" :key="transaction.id" class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-b border-stone-100 px-4 py-3.5 sm:grid-cols-[2.25rem_minmax(0,1fr)_auto] transition last:border-0 hover:bg-stone-50/80 sm:px-5 sm:py-4 dark:border-slate-800 dark:hover:bg-slate-800/40">
               <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl ring-1 ring-black/5" :class="transaction.type === 'income' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : transaction.type === 'transfer_out' ? 'bg-brand-100 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'"><ArrowDownLeft v-if="transaction.type === 'income'" :size="17" /><ArrowLeftRight v-else-if="transaction.type === 'transfer_out'" :size="17" /><ArrowUpRight v-else :size="17" /></span>
-              <div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold">{{ transaction.description }}</p><p class="mt-0.5 text-xs text-stone-600 dark:text-slate-400">{{ transaction.account }} · {{ formatDate(transaction.date) }}</p></div>
-              <p class="whitespace-nowrap text-sm font-bold" :class="transaction.type === 'income' ? 'text-emerald-700 dark:text-emerald-400' : transaction.type === 'transfer_out' ? 'text-brand-700 dark:text-brand-300' : 'text-rose-700 dark:text-rose-300'">{{ transaction.type === 'income' ? '+' : transaction.type === 'expense' ? '-' : '' }}{{ formatMoney(transaction.amount, transaction.currency) }}</p>
+              <div class="min-w-0 flex-1"><p class="break-words text-sm font-semibold leading-6">{{ transaction.description }}</p><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">{{ transaction.account }} · {{ formatDate(transaction.date) }}</p></div>
+              <p class="financial-value col-start-2 text-sm font-semibold sm:col-start-3 sm:row-start-1 sm:max-w-40 sm:text-right" :class="transaction.type === 'income' ? 'text-emerald-700 dark:text-emerald-400' : transaction.type === 'transfer_out' ? 'text-brand-700 dark:text-brand-300' : 'text-rose-700 dark:text-rose-300'">{{ transaction.type === 'income' ? '+' : transaction.type === 'expense' ? '-' : '' }}{{ formatMoney(transaction.amount, transaction.currency) }}</p>
             </div>
           </div>
           <div v-else class="px-6 py-14 text-center text-sm text-stone-600 dark:text-slate-400">Seus primeiros lançamentos aparecerão aqui</div>
         </article>
         <article class="cp-chart-panel cp-dashboard-widget min-w-0 rounded-xl border border-slate-100 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
-          <header><h2 class="text-base font-semibold tracking-tight">Despesas por categoria</h2><p class="mt-0.5 text-xs text-stone-600 dark:text-slate-400">Distribuição no mês atual</p></header>
+          <header><h2 class="text-lg font-semibold leading-7 tracking-tight">Despesas por categoria</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">Distribuição no mês atual</p></header>
           <div v-if="sortedCategoryExpenses.length" class="mt-3">
             <div class="h-48 sm:h-56"><VChart :option="chartOption" autoresize style="width: 100%; height: 100%;" /></div>
             <ul class="mt-3 space-y-2.5 border-t border-stone-100 pt-3 dark:border-slate-800">
               <li v-for="category in sortedCategoryExpenses.slice(0, 5)" :key="category.name" class="flex items-center gap-2.5">
                 <span class="h-2.5 w-2.5 shrink-0 rounded-full" :style="{ backgroundColor: category.color }" />
                 <span class="min-w-0 flex-1 truncate text-sm text-stone-600 dark:text-slate-300">{{ category.name }}</span>
-                <span class="whitespace-nowrap text-sm font-bold">{{ formatMoney(category.total, selectedCurrency) }}</span><span class="w-10 shrink-0 text-right text-xs text-stone-600 dark:text-slate-400">{{ Number(summary.expenses) > 0 ? Math.round(Number(category.total) / Number(summary.expenses) * 100) : 0 }}%</span>
+                <span class="financial-value col-start-2 text-sm font-semibold sm:col-start-3 sm:row-start-1 sm:max-w-40 sm:text-right">{{ formatMoney(category.total, selectedCurrency) }}</span><span class="w-10 shrink-0 text-right text-xs text-stone-600 dark:text-slate-400">{{ Number(summary.expenses) > 0 ? Math.round(Number(category.total) / Number(summary.expenses) * 100) : 0 }}%</span>
               </li>
             </ul>
             <Link :href="route('reports.index', { currency: selectedCurrency })" class="mt-3 inline-flex text-xs font-semibold text-brand-700 dark:text-brand-300 hover:text-brand-700">Ver todas</Link>
@@ -281,14 +281,14 @@ const currentMonthLabel = computed(() => {
       </section>
 
       <section class="cp-chart-panel cp-dashboard-widget mt-6 rounded-xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <header class="mb-4 flex items-center justify-between"><div><h2 class="text-base font-semibold tracking-tight">Contas</h2><p class="mt-0.5 text-xs text-stone-600 dark:text-slate-400">Saldos atualizados por movimentação</p></div><Link :href="route('accounts.index')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Gerenciar</Link></header>
+        <header class="mb-4 flex items-center justify-between"><div><h2 class="text-lg font-semibold leading-7 tracking-tight">Contas</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">Saldos atualizados por movimentação</p></div><Link :href="route('accounts.index')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Gerenciar</Link></header>
         <div v-if="selectedAccounts.length" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <div v-for="account in selectedAccounts" :key="account.id" class="rounded-2xl bg-stone-50 p-4 transition hover:bg-stone-100 dark:bg-slate-950">
             <div class="flex items-center gap-3">
               <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white" :style="accountTone(account).isBank ? { backgroundColor: accountTone(account).color } : { backgroundColor: accountTone(account).color + '22', color: accountTone(account).color }"><span v-if="accountTone(account).isBank" class="text-sm font-extrabold">{{ accountTone(account).initials }}</span><Landmark v-else :size="18" /></span>
               <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-semibold">{{ account.name }}</p>
-                <p class="mt-0.5 text-xs text-stone-600 dark:text-slate-400"><span class="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-brand-500 align-middle" />{{ account.currency }}</p>
+                <p class="break-words text-sm font-semibold leading-6">{{ account.name }}</p>
+                <p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400"><span class="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-brand-500 align-middle" />{{ account.currency }}</p>
               </div>
               <p class="text-sm font-bold">{{ formatMoney(account.balance ?? account.initial_balance, account.currency) }}</p>
             </div>
@@ -310,9 +310,9 @@ const currentMonthLabel = computed(() => {
         <p v-else class="py-8 text-center text-sm text-stone-600 dark:text-slate-400">Cadastre uma conta para iniciar seu painel</p>
       </section>
 
-      <section class="mt-6 grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+      <section class="mt-6 grid items-stretch gap-5 xl:grid-cols-2">
         <article class="cp-chart-panel cp-dashboard-widget min-w-0 rounded-xl border border-slate-100 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
-          <header class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="text-base font-semibold tracking-tight">Cartões de crédito</h2><p class="mt-0.5 text-xs text-stone-600 dark:text-slate-400">Fatura, vencimento e limite disponível</p></div><Link :href="route('accounts.index')" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Gerenciar</Link></header>
+          <header class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="text-lg font-semibold leading-7 tracking-tight">Cartões de crédito</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">Fatura, vencimento e limite disponível</p></div><Link :href="route('accounts.index')" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Gerenciar</Link></header>
           <div v-if="selectedCreditCards.length" class="mt-4 grid gap-3 md:grid-cols-2">
             <article v-for="card in selectedCreditCards" :key="card.id" class="rounded-2xl bg-stone-50 p-4 dark:bg-slate-950">
               <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-bold">{{ card.name }}</p><p class="mt-1 text-xs text-stone-600 dark:text-slate-400">Vence em {{ formatDate(card.suggested_due ?? card.next_due) }}</p></div><span class="rounded-full bg-white px-2 py-1 text-[10px] font-bold uppercase text-stone-600 dark:text-slate-400 dark:bg-slate-900">{{ card.status === 'overdue' ? 'Atrasada' : card.status === 'due_soon' ? 'Vence em breve' : card.status === 'closing_soon' ? 'Fecha em breve' : card.status === 'closed' ? 'Fechada a vencer' : 'Em aberto' }}</span></div>
@@ -325,12 +325,12 @@ const currentMonthLabel = computed(() => {
           </div>
           <EmptyState v-else class="mt-4" title="Nenhum cartão nesta moeda" description="Cadastre um cartão para acompanhar faturas e compromissos."><template #action><Link :href="route('accounts.index', { create: 1 })" class="cp-button">Cadastrar cartão</Link></template></EmptyState>
         </article>
-        <article class="flex min-w-0 flex-col rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
-          <header class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="text-base font-semibold tracking-tight">Receitas futuras</h2><p class="mt-0.5 text-xs text-stone-600 dark:text-slate-400">Confirme quando cair na conta</p></div><Link :href="route('expected-incomes.index')" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Ver todas</Link></header>
+        <article class="cp-dashboard-widget flex min-w-0 flex-col rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+          <header class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="text-lg font-semibold leading-7 tracking-tight">Receitas futuras</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">Confirme quando cair na conta</p></div><Link :href="route('expected-incomes.index')" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Ver todas</Link></header>
           <div v-if="expectedIncomes.length" class="mt-3 flex-1">
             <div v-for="income in expectedIncomes" :key="income.id" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-stone-100 py-3 last:border-0 dark:border-slate-800">
               <span class="hidden h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"><ArrowDownLeft :size="17" /></span>
-              <div class="min-w-0"><p class="break-words text-sm font-semibold">{{ income.description }}</p><p class="mt-0.5 text-xs text-stone-600 dark:text-slate-400">previsto {{ formatDate(income.expected_date) }}</p></div>
+              <div class="min-w-0"><p class="break-words text-sm font-semibold">{{ income.description }}</p><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">previsto {{ formatDate(income.expected_date) }}</p></div>
               <p class="financial-value text-right text-sm font-bold text-emerald-700 dark:text-emerald-400">{{ formatMoney(income.amount, income.currency) }}</p>
               <button type="button" :disabled="receiving === income.id" class="col-span-2 justify-self-end grid h-11 w-11 place-items-center rounded-lg text-white disabled:opacity-50" :class="receiving === income.id ? 'bg-stone-300 dark:bg-slate-700' : 'bg-emerald-600 hover:bg-emerald-700'" title="Marcar como recebido" :aria-label="`Marcar ${income.description} como recebido`" @click="receiveIncome(income)"><CheckCircle2 :size="15" /></button>
             </div>
@@ -399,7 +399,7 @@ const currentMonthLabel = computed(() => {
 .cp-overview :deep(.cp-balance-highlight button), .cp-overview :deep(.cp-balance-highlight svg) { color: #6ce5cf; }
 .cp-dashboard :deep(h2) { line-height: 1.5; }
 @media (max-width: 639px) {
-  .cp-page-toolbar > div:last-child { width: 100%; }
-  .cp-page-toolbar .cp-button { flex: 1; }
+  .cp-page-toolbar > div:last-child { width: 100%; gap: 0.5rem; }
+  .cp-page-toolbar .cp-button { flex: 1; padding-inline: 0.75rem; white-space: nowrap; }
 }
 </style>

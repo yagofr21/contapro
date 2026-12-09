@@ -16,7 +16,7 @@ defineProps<{
     </span>
     <AppLogo v-else class="mb-2 h-14 w-14 rounded-2xl opacity-90" />
     <h2 class="mt-2 text-base font-semibold">{{ title }}</h2>
-    <p v-if="description" class="mx-auto max-w-md text-sm text-stone-600 dark:text-slate-400">{{ description }}</p>
+    <p v-if="description" class="mx-auto max-w-md text-sm leading-6 text-stone-600 dark:text-slate-400">{{ description }}</p>
     <div v-if="$slots.action" class="mt-1"><slot name="action" /></div>
   </div>
 </template>

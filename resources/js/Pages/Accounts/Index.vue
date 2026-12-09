@@ -110,8 +110,8 @@ const remove = (account: Account) => {
       <button v-for="view in [{ key: 'all', label: 'Todas as ativas' }, { key: 'accounts', label: 'Contas' }, { key: 'cards', label: 'Cartões' }, { key: 'archived', label: 'Arquivadas' }]" :key="view.key" :aria-pressed="accountView === view.key" class="min-h-11 rounded-lg border px-4 text-sm font-semibold" :class="accountView === view.key ? 'border-brand-600 bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300' : 'border-stone-200 bg-white text-stone-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'" @click="accountView = view.key">{{ view.label }}</button>
     </div>
 
-    <div v-if="visibleAccounts.length" class="mt-6 grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
-      <article v-for="{ account, tone } in presented(visibleAccounts)" :key="account.id" :style="{ '--account-accent': tone.color }" class="cp-account-card group relative overflow-hidden rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-brand-200 dark:border-slate-800 dark:bg-slate-900">
+    <div v-if="visibleAccounts.length" class="mt-6 grid items-stretch gap-4 md:auto-rows-fr md:grid-cols-2 xl:grid-cols-3">
+      <article v-for="{ account, tone } in presented(visibleAccounts)" :key="account.id" :style="{ '--account-accent': tone.color }" class="cp-account-card group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-brand-200 dark:border-slate-800 dark:bg-slate-900">
         <div class="relative flex items-start justify-between gap-4">
           <div class="grid h-11 w-11 place-items-center rounded-2xl text-white shadow-sm" :style="tone.isBank ? { backgroundColor: tone.color } : { backgroundColor: tone.color + '22', color: tone.color }">
             <span v-if="tone.isBank" class="text-sm font-extrabold">{{ tone.initials }}</span>
@@ -121,18 +121,18 @@ const remove = (account: Account) => {
           <span class="ml-auto rounded-lg bg-stone-100 px-2.5 py-1.5 text-[10px] font-bold tracking-wider text-stone-600 dark:bg-slate-800 dark:text-slate-300">{{ account.currency }}</span>
           <StatusBadge v-if="account.is_archived" tone="slate" label="Arquivada" />
         </div>
-        <div class="relative mt-5">
+        <div class="relative mb-5 mt-5">
           <p class="text-base font-bold text-slate-900 dark:text-white">{{ account.name }}</p>
-          <p v-if="account.credit_card" class="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-stone-600 dark:text-slate-400 ">Fatura para pagar</p>
+          <p v-if="account.credit_card" class="mt-2 text-xs font-semibold tracking-wide text-stone-600 dark:text-slate-400 ">Fatura para pagar</p>
           <p class="financial-value mt-1 text-2xl font-bold" :class="account.credit_card ? 'text-rose-700 dark:text-rose-300 ' : Number(account.balance) < 0 ? 'text-rose-700 dark:text-rose-300' : 'text-stone-950 dark:text-white'">
             {{ formatMoney(account.credit_card?.suggested_payment ?? account.balance ?? account.initial_balance, account.currency) }}
           </p>
           <p v-if="account.credit_card?.suggested_invoice_cycle" class="mt-2 text-xs text-stone-600 dark:text-slate-400">Ciclo até {{ formatDate(account.credit_card.suggested_invoice_cycle) }} · vence {{ formatDate(account.credit_card.suggested_due ?? account.credit_card.next_due) }}</p>
           <p class="mt-2 text-xs text-stone-600 dark:text-slate-400">{{ typeLabels[account.type] }}</p>
         </div>
-        <div v-if="account.credit_card" class="relative mt-4 rounded-xl bg-stone-50 p-3 dark:bg-slate-950">
+        <div v-if="account.credit_card" class="relative mb-5 mt-4 rounded-xl bg-stone-50 p-3 dark:bg-slate-950">
           <div class="rounded-lg bg-white p-2 dark:bg-slate-900"><p class="text-stone-600 dark:text-slate-400 ">Situação da fatura</p><p class="mt-0.5 text-xs text-stone-600 dark:text-slate-400 ">Fecha em {{ formatDate(account.credit_card.next_closing) }} · vence em {{ formatDate(account.credit_card.next_due) }}</p></div>
-          <div class="mt-3 grid grid-cols-2 gap-2 text-[11px] text-stone-600 dark:text-slate-400">
+          <div class="mt-3 grid grid-cols-2 gap-3 text-xs leading-5 text-stone-600 dark:text-slate-400">
             <div v-if="Number(account.credit_card.closed_balance) > 0"><p>Fechadas a vencer</p><p class="font-semibold text-teal-800 dark:text-teal-200">{{ formatMoney(account.credit_card.closed_balance, account.currency) }}</p></div>
             <div v-if="Number(account.credit_card.overdue_balance) > 0"><p class="text-stone-600 dark:text-slate-400 ">Saldo vencido</p><p class="font-semibold text-rose-700 dark:text-rose-300 ">{{ formatMoney(account.credit_card.overdue_balance, account.currency) }}</p></div>
             <div><p class="text-stone-600 dark:text-slate-400 ">Próximas faturas</p><p class="font-semibold text-stone-700 dark:text-slate-200">{{ formatMoney(account.credit_card.future_invoices, account.currency) }}</p></div>
@@ -141,7 +141,7 @@ const remove = (account: Account) => {
           </div>
           <CreditCardLimit class="mt-4 border-t border-stone-200 pt-3 dark:border-slate-800" :card="account.credit_card" :currency="account.currency" />
         </div>
-        <div class="relative mt-5 flex flex-wrap items-center gap-3 border-t border-stone-100 pt-4 dark:border-slate-800">
+        <div class="relative mt-auto flex flex-wrap content-start items-center gap-3 border-t border-stone-100 pt-4 md:min-h-32 dark:border-slate-800">
           <Link v-if="account.credit_card" :href="route('accounts.show', account.id)" class="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 hover:text-brand-700">Ver detalhes</Link>
           <button v-if="account.credit_card" class="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:text-emerald-700" @click="openPayment(account)">Pagar fatura</button>
           <button class="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 hover:text-brand-700" @click="openEdit(account)"><ArrowUpRight :size="15" />Editar</button>
