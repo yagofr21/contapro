@@ -56,9 +56,9 @@
     --color-danger: #be123c;
     --color-warning: #92400e;
     --color-info: #3549d1;
-    --radius-control: 0.8rem;
-    --radius-card: 1.25rem;
-    --shadow-soft: 0 4px 24px rgb(28 45 78 / 0.035);
+    --radius-control: 0.625rem;
+    --radius-card: 1rem;
+    --shadow-soft: 0 2px 8px rgb(28 45 78 / 0.04);
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -84,11 +84,10 @@ body { background: var(--color-background); }
         border: 1px solid var(--color-border);
         border-radius: var(--radius-card);
         background: var(--color-surface);
-        box-shadow: var(--shadow-soft);
     }
     .financial-value {
         font-variant-numeric: tabular-nums;
-        letter-spacing: -0.035em;
+        letter-spacing: -0.025em;
         overflow-wrap: anywhere;
     }
     .form-control {
@@ -100,10 +99,11 @@ body { background: var(--color-background); }
         font-size: 0.875rem; color: var(--color-text-primary);
         transition: border-color 150ms ease, box-shadow 150ms ease;
     }
-    .form-control:focus { border-color: var(--color-brand-600); box-shadow: 0 0 0 3px rgb(27 110 245 / 0.15); outline: none; }
+    .form-control:focus { border-color: var(--color-brand-600); box-shadow: 0 0 0 3px rgb(70 95 255 / 0.15); outline: none; }
     .form-control:disabled { cursor: not-allowed; opacity: 0.6; }
     .cp-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0.625rem 1rem; border-radius: var(--radius-control); background: var(--color-brand-600); color: white; font-size: 0.875rem; font-weight: 600; transition: background 150ms ease; }
     .cp-button:hover { background: var(--color-brand-700); }
+    .cp-button:active { background: var(--color-brand-800); }
     .cp-button:disabled { cursor: not-allowed; opacity: 0.5; }
     .cp-link { color: var(--color-brand-700); font-weight: 600; }
     .dark .cp-link { color: var(--color-brand-300); }
@@ -127,34 +127,27 @@ main { min-width: 0; }
 
 @layer components {
     .cp-app-shell { background: var(--color-background); }
-    .cp-sidebar { background: linear-gradient(165deg, #14233f, #0e182c 80%); box-shadow: 0 12px 36px rgb(16 28 53 / 0.13); }
-    .cp-nav-active { background: #20d5b0; color: #102d31; box-shadow: 0 4px 14px rgb(32 213 176 / 0.12); }
-    .cp-app-header { background: rgb(244 246 250 / 0.92); backdrop-filter: blur(18px); }
-    .dark .cp-app-header { background: rgb(11 18 32 / 0.92); }
-    .cp-header-control { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); color: var(--color-text-secondary); transition: background 150ms; }
+    .cp-sidebar { background: #101c35; }
+    .cp-nav-active { background: #20d5b0; color: #102d31; }
+    .cp-app-header { background: var(--color-background); border-bottom: 1px solid var(--color-border); }
+    .cp-header-control { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text-secondary); transition: background 150ms; }
     .cp-header-control:hover { background: var(--color-brand-50); color: var(--color-brand-700); }
     .dark .cp-header-control:hover { background: var(--color-brand-950); color: var(--color-brand-300); }
-    .cp-mobile-nav { background: rgb(255 255 255 / 0.96); border-color: var(--color-border); box-shadow: 0 8px 40px rgb(16 28 53 / 0.14); backdrop-filter: blur(18px); }
-    .dark .cp-mobile-nav { background: rgb(17 29 48 / 0.96); }
-    .cp-page-toolbar { padding-bottom: 0.5rem; margin-bottom: 1.75rem; }
-    .cp-dashboard-widget { border-radius: 20px; border-color: var(--color-border); box-shadow: var(--shadow-soft); }
-    .cp-stat-card { border-radius: 20px; border-color: var(--color-border); box-shadow: var(--shadow-soft); }
-    .cp-filter-bar { padding: 1.25rem; border: 1px solid var(--color-border); border-radius: 18px; background: #f8faff; }
-    .dark .cp-filter-bar { background: #132039; }
-    .cp-list-panel { border-radius: 20px; border-color: var(--color-border); background: var(--color-surface); box-shadow: var(--shadow-soft); }
-    .form-control { min-height: 46px; border-radius: 12px; background: #f8fafc; border-color: var(--color-border-strong); font-weight: 500; }
+    .cp-mobile-nav { background: var(--color-surface); border-color: var(--color-border-strong); box-shadow: 0 8px 32px rgb(16 28 53 / 0.12); }
+    .cp-page-toolbar { padding-bottom: 1.5rem; margin-bottom: 1.75rem; border-bottom: 1px solid var(--color-border); }
+    .cp-dashboard-widget, .cp-stat-card, .cp-list-panel { border-radius: var(--radius-card); border-color: var(--color-border); background: var(--color-surface); box-shadow: none; }
+    .cp-filter-bar { padding: 1.25rem; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-background); }
+    .form-control { min-height: 46px; background: var(--color-background); border-color: var(--color-border-strong); font-weight: 500; }
     .form-control:hover { border-color: #aab9d1; }
     .form-control:focus { background: var(--color-surface); box-shadow: 0 0 0 4px rgb(70 95 255 / 0.09); }
-    .dark .form-control { background: #101b2e; }
-    .cp-button { border-radius: 12px; min-height: 46px; padding: 0.7rem 1.1rem; box-shadow: 0 5px 12px rgb(70 95 255 / 0.16); }
-    .cp-button:hover { box-shadow: 0 5px 16px rgb(70 95 255 / 0.22); }
-    .cp-card-heading { background: linear-gradient(100deg, #fff, #fafbfe); }
-    .dark .cp-card-heading { background: #111d30; }
+    .cp-button { min-height: 46px; padding: 0.7rem 1.1rem; }
+    .cp-card-heading { background: var(--color-surface); }
 }
-.cp-page-toolbar h1 { font-size: clamp(1.75rem, 2.3vw, 2.2rem); line-height: 1.18; letter-spacing: -0.045em; color: var(--color-text-primary); }
+.cp-page-toolbar h1 { font-size: 2rem; line-height: 1.2; letter-spacing: -0.03em; color: var(--color-text-primary); text-wrap: balance; }
+@media (max-width: 639px) { .cp-page-toolbar h1 { font-size: 1.75rem; } }
 .cp-app-shell main table { border-collapse: separate; border-spacing: 0; font-size: 0.8125rem; }
 .cp-app-shell main thead { background: #f6f8fc; }
-.cp-app-shell main thead th { color: #526078; font-size: 0.65rem; font-weight: 600; letter-spacing: 0.065em; text-transform: uppercase; padding-top: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #e8edf4; }
+.cp-app-shell main thead th { color: #526078; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.025em; text-transform: uppercase; padding-top: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #e8edf4; }
 .cp-app-shell main tbody td { border-bottom-color: #edf1f7; padding-top: 1rem; padding-bottom: 1rem; }
 .cp-app-shell main tbody tr { transition: background 120ms ease; }
 .cp-app-shell main tbody tr:hover { background-color: #f8faff; }
