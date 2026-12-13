@@ -52,7 +52,7 @@ watch(
 const isTransfer = computed(() => form.type === 'transfer');
 const isExpense = computed(() => form.type === 'expense');
 const disableTypeToggle = computed(() => Boolean(props.transaction));
-const totalCountOptions = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 18, 24, 30, 36, 48, 60, 72, 84, 96, 108, 120];
+const totalCountOptions = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 18, 24, 27, 30, 36, 48, 60, 72, 84, 96, 108, 120];
 
 const selectedAccount = computed(() => props.accounts.find((account) => String(account.id) === form.account_id));
 const isCreditCard = computed(() => selectedAccount.value?.type === 'credit_card');
