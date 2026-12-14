@@ -16,6 +16,7 @@ use App\Modules\Finance\Queries\CreditCardSummaryQuery;
 use App\Modules\Finance\Queries\ExpectedIncomeQuery;
 use App\Modules\Finance\Queries\FinancialForecastQuery;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -185,7 +186,8 @@ class DashboardController extends Controller
 
         $attention = (new DashboardAttentionQuery)->forUser($user, $creditCards->values()->all());
         $nextEvents = (new AgendaProjectionQuery)->forUser($user, 45)['events']
-            ->take(8)
+            ->groupBy('currency')
+            ->flatMap(fn (Collection $events): Collection => $events->take(5))
             ->values();
 
         $categoryExpenses = $realizedMonthTransactions

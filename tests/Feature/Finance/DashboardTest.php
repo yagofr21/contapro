@@ -103,6 +103,30 @@ class DashboardTest extends TestCase
         }
     }
 
+    public function test_dashboard_limits_upcoming_events_per_currency(): void
+    {
+        $this->freezeTime();
+        $user = User::factory()->create();
+        $tomorrow = CarbonImmutable::now()->addDay();
+
+        foreach (['BRL' => 8, 'USD' => 1] as $currency => $count) {
+            $account = FinancialAccount::factory()->for($user)->create(['currency' => $currency]);
+            ExpectedIncome::factory()->for($user)->count($count)->create([
+                'account_id' => $account->id,
+                'currency' => $currency,
+                'expected_date' => $currency === 'BRL' ? $tomorrow : $tomorrow->addDay(),
+                'received_at' => null,
+            ]);
+        }
+
+        $this->actingAs($user)->get(route('dashboard'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('nextEvents', 6)
+                ->where('nextEvents.4.currency', 'BRL')
+                ->where('nextEvents.5.currency', 'USD'));
+    }
+
     public function test_dashboard_includes_pending_expected_income_in_planned_income(): void
     {
         Carbon::setTestNow('2026-09-16 10:00:00');

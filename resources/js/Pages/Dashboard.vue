@@ -63,7 +63,9 @@ const commitmentsOpen = ref(false);
 const modalOpen = ref(false);
 const incomeModalOpen = ref(false);
 const modalTone = ref<false | 'brand' | 'green' | 'rose'>('rose');
-const receiving = ref<number | null>(null);
+const incomeToReceive = ref<ExpectedIncome | null>(null);
+const receiving = ref(false);
+const receiptError = ref('');
 const isDesktop = ref(false);
 const desktopQuery = window.matchMedia('(min-width: 640px)');
 isDesktop.value = desktopQuery.matches;
@@ -97,10 +99,21 @@ const onTypeChange = (type: string) => {
 const closeIncomeModal = () => {
     incomeModalOpen.value = false;
 };
-const receiveIncome = (income: ExpectedIncome) => router.post(route('expected-incomes.receive', income.id), {}, {
-    onStart: () => receiving.value = income.id,
-    onFinish: () => receiving.value = null,
-});
+const reviewIncome = (income: ExpectedIncome) => {
+    receiptError.value = '';
+    incomeToReceive.value = income;
+};
+const receiveIncome = () => {
+    if (!incomeToReceive.value || receiving.value) return;
+
+    receiving.value = true;
+    router.post(route('expected-incomes.receive', incomeToReceive.value.id), {}, {
+        preserveScroll: true,
+        onSuccess: () => { incomeToReceive.value = null; },
+        onError: (errors) => { receiptError.value = Object.values(errors)[0] || 'Não foi possível registrar o recebimento.'; },
+        onFinish: () => { receiving.value = false; },
+    });
+};
 const summary = computed(() => props.financialSummaries.find((item) => item.currency === selectedCurrency.value) ?? { currency: selectedCurrency.value, balance: '0', available_balance: '0', scheduled_balance: '0', reserves: '0', current_invoices: '0', open_invoices: '0', credit_card_debt: '0', financial_position: '0', income: '0', expenses: '0', net: '0', planned_income: '0', planned_expenses: '0', planned_net: '0' });
 const selectedCategoryExpenses = computed(() => props.categoryExpenses.filter((item) => item.currency === selectedCurrency.value));
 const selectedCreditCards = computed(() => props.creditCards.filter((card) => card.currency === selectedCurrency.value));
@@ -111,6 +124,7 @@ const realizedTransactions = (type: 'income' | 'expense') => route('transactions
     currency: selectedCurrency.value, type, status: 'realized', from: props.reference.month_start, to: props.reference.date,
 });
 const selectedNextEvents = computed(() => props.nextEvents.filter((event) => event.currency === selectedCurrency.value));
+const isIncoming = (event: NextEvent) => event.type === 'income' || event.type === 'transfer_in';
 
 const chartOption = computed(() => ({
     tooltip: { confine: true, backgroundColor: chartPalette.value.surface, textStyle: { color: chartPalette.value.text }, trigger: 'item', valueFormatter: (value: number) => formatMoney(String(value), selectedCurrency.value) },
@@ -130,22 +144,26 @@ const chartOption = computed(() => ({
 }));
 const sortedCategoryExpenses = computed(() => [...selectedCategoryExpenses.value].sort((a, b) => Number(b.total) - Number(a.total)));
 
-const selectedMonthlyTrend = computed(() => props.monthlyTrends.find((item) => item.currency === selectedCurrency.value) ?? { currency: selectedCurrency.value, months: [] });
-const hasMonthlyData = computed(() => selectedMonthlyTrend.value.months.some((month) => Number(month.income) > 0 || Number(month.expenses) > 0));
+const monthCount = computed(() => isDesktop.value ? 6 : 3);
+const visibleMonths = computed(() => {
+    const trend = props.monthlyTrends.find((item) => item.currency === selectedCurrency.value);
+    return trend?.months.slice(-monthCount.value) ?? [];
+});
+const maxMonthlyValue = computed(() => Math.max(0, ...visibleMonths.value.map((month) => Math.max(Number(month.income), Number(month.expenses)))));
+const hasMonthlyData = computed(() => maxMonthlyValue.value > 0);
 const monthlyChartOption = computed(() => ({
     tooltip: { confine: true, backgroundColor: chartPalette.value.surface, textStyle: { color: chartPalette.value.text }, trigger: 'axis', valueFormatter: (value: number) => formatMoney(String(value), selectedCurrency.value) },
     legend: { bottom: 0, icon: 'circle', textStyle: { color: chartPalette.value.text } },
     grid: { left: 8, right: 8, top: 24, bottom: 32, containLabel: true },
-    xAxis: { type: 'category', data: selectedMonthlyTrend.value.months.map((month) => formatMonth(month.month)), axisLabel: { color: chartPalette.value.text }, axisLine: { lineStyle: { color: chartPalette.value.grid } }, axisTick: { show: false } },
+    xAxis: { type: 'category', data: visibleMonths.value.map((month) => formatMonth(month.month)), axisLabel: { color: chartPalette.value.text }, axisLine: { lineStyle: { color: chartPalette.value.grid } }, axisTick: { show: false } },
     yAxis: { name: selectedCurrency.value, type: 'value', axisLabel: { color: chartPalette.value.text, formatter: (value: number) => (Math.abs(value) >= 1000 ? `${value / 1000}k` : String(value)) }, splitLine: { lineStyle: { color: chartPalette.value.grid } } },
     series: [
-        { name: 'Receitas', type: 'bar', barMaxWidth: 14, data: selectedMonthlyTrend.value.months.map((month) => Number(month.income)), itemStyle: { color: chartPalette.value.income, borderRadius: [6, 6, 0, 0] } },
-        { name: 'Despesas', type: 'bar', barMaxWidth: 14, data: selectedMonthlyTrend.value.months.map((month) => Number(month.expenses)), itemStyle: { color: chartPalette.value.expense, borderRadius: [6, 6, 0, 0] } },
+        { name: 'Receitas', type: 'bar', barMaxWidth: 14, data: visibleMonths.value.map((month) => Number(month.income)), itemStyle: { color: chartPalette.value.income, borderRadius: [6, 6, 0, 0] } },
+        { name: 'Despesas', type: 'bar', barMaxWidth: 14, data: visibleMonths.value.map((month) => Number(month.expenses)), itemStyle: { color: chartPalette.value.expense, borderRadius: [6, 6, 0, 0] } },
     ],
 }));
 
-const maxMonthlyValue = computed(() => Math.max(0, ...selectedMonthlyTrend.value.months.map((month) => Math.max(Number(month.income), Number(month.expenses)))));
-const monthWidth = (value: string) => `${maxMonthlyValue.value > 0 ? Math.max(2, (Number(value) / maxMonthlyValue.value) * 100) : 0}%`;
+const monthWidth = (value: string) => `${maxMonthlyValue.value > 0 ? (Number(value) / maxMonthlyValue.value) * 100 : 0}%`;
 
 const attentionItems = computed(() => {
     const tones: Record<string, string> = {
@@ -178,7 +196,7 @@ const currentMonthLabel = computed(() => {
       <header class="cp-page-toolbar flex flex-wrap items-center justify-between gap-4">
         <div>
           <p class="text-sm font-medium text-stone-600 dark:text-slate-400">{{ greeting }}, {{ user?.split(' ')[0] }}</p>
-          <h1 class="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Seu dinheiro, em perspectiva</h1>
+          <h1 class="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Visão geral</h1>
           <p class="mt-2 text-sm text-stone-600 dark:text-slate-400">Suas finanças em <span class="font-medium capitalize">{{ currentMonthLabel }}</span> · {{ selectedCurrency }}</p>
           <p class="mt-1 text-xs text-stone-600 dark:text-slate-400">Calculado em {{ updatedAt }} · {{ reference.timezone }}</p>
         </div>
@@ -194,7 +212,7 @@ const currentMonthLabel = computed(() => {
 
       <section aria-label="Resumo financeiro do mês" class="cp-overview mt-6 grid auto-rows-fr grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <StatCard class="cp-balance-highlight" compact label="Saldo disponível" :value="formatMoney(summary.available_balance, selectedCurrency)" :icon="Landmark" tone="brand">
-          <template #footer>Hoje · compromissos não descontados.</template>
+          <template #footer>Em 30 dias, previsão de {{ formatMoney(summary.scheduled_balance, selectedCurrency) }}.</template>
           <template #action><button type="button" class="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-brand-700 dark:text-brand-300" @click="compositionOpen = true">Entenda este valor</button></template>
         </StatCard>
         <StatCard compact label="Receitas do mês" :value="formatMoney(summary.income, selectedCurrency)" :icon="ArrowDownLeft" tone="positive">
@@ -211,12 +229,19 @@ const currentMonthLabel = computed(() => {
         </StatCard>
       </section>
 
+      <section v-if="hasAttention" aria-labelledby="attention-heading" class="mt-5 rounded-xl border border-amber-200 bg-amber-50/60 p-4 dark:border-amber-900/50 dark:bg-amber-950/30">
+        <div class="flex items-center gap-2"><BellRing :size="17" class="text-amber-700 dark:text-amber-400" aria-hidden="true" /><h2 id="attention-heading" class="text-sm font-semibold text-amber-950 dark:text-amber-200">Precisa da sua atenção</h2></div>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <Link v-for="item in attentionItems" :key="item.key" :href="item.href" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-3 py-2 text-xs font-semibold ring-1 transition dark:bg-slate-900" :class="item.pill"><component :is="item.icon" :size="15" aria-hidden="true" /><span>{{ item.label }}</span></Link>
+        </div>
+      </section>
+
       <section aria-label="Fluxo de caixa e próximos lançamentos" class="mt-5 grid items-stretch gap-5 xl:grid-cols-2">
         <article class="cp-chart-panel cp-dashboard-widget min-w-0 rounded-xl border border-slate-100 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
-          <header class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="text-lg font-semibold leading-7 tracking-tight">Evolução mensal</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">{{ isDesktop ? 'Últimos 6 meses' : 'Últimos 3 meses' }} · {{ selectedCurrency }}</p></div><Link :href="route('reports.index', { currency: selectedCurrency })" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Ver relatório</Link></header>
+          <header class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="text-lg font-semibold leading-7 tracking-tight">Evolução mensal</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">Últimos {{ monthCount }} meses · {{ selectedCurrency }}</p></div><Link :href="route('reports.index', { currency: selectedCurrency })" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Ver relatório</Link></header>
           <div v-if="hasMonthlyData && isDesktop" class="mt-4 h-72 min-w-0"><VChart aria-label="Comparação de receitas e despesas dos últimos seis meses" :option="monthlyChartOption" autoresize style="width: 100%; height: 100%;" /></div>
           <div v-else-if="hasMonthlyData" class="mt-4 space-y-3">
-            <div v-for="month in selectedMonthlyTrend.months.slice(-3)" :key="month.month" class="rounded-2xl bg-stone-50 px-3 py-2.5 dark:bg-slate-950">
+            <div v-for="month in visibleMonths" :key="month.month" class="rounded-2xl bg-stone-50 px-3 py-2.5 dark:bg-slate-950">
               <p class="mb-2 text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-slate-400">{{ formatMonth(month.month) }}</p>
               <div class="space-y-1.5">
                 <div class="flex items-center gap-2">
@@ -232,28 +257,25 @@ const currentMonthLabel = computed(() => {
               </div>
             </div>
           </div>
-          <div v-else class="grid h-48 place-items-center text-center text-sm text-stone-600 dark:text-slate-400 sm:h-72">Sem lançamentos nos últimos 6 meses</div>
-          <details v-if="hasMonthlyData && isDesktop" class="mt-4"><summary class="cursor-pointer text-xs font-semibold text-brand-700 dark:text-brand-300">Ver valores mês a mês</summary><CashFlowValues :months="selectedMonthlyTrend.months" :currency="selectedCurrency" /></details>
+          <div v-else class="grid h-48 place-items-center text-center text-sm text-stone-600 dark:text-slate-400 sm:h-72">Sem lançamentos nos últimos {{ monthCount }} meses</div>
+          <details v-if="hasMonthlyData && isDesktop" class="mt-4"><summary class="cursor-pointer text-xs font-semibold text-brand-700 dark:text-brand-300">Ver valores mês a mês</summary><CashFlowValues :months="visibleMonths" :currency="selectedCurrency" /></details>
         </article>
         <article class="cp-chart-panel cp-dashboard-widget min-w-0 rounded-xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <header class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 px-4 py-4 sm:px-5 dark:border-slate-800"><div><h2 class="text-lg font-semibold leading-7 tracking-tight">Próximos lançamentos</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">Agenda de receitas futuras, recorrências e parcelas</p></div><Link :href="route('agenda.index')" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Ver agenda</Link></header>
+          <header class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 px-4 py-4 sm:px-5 dark:border-slate-800"><div><h2 class="text-lg font-semibold leading-7 tracking-tight">Próximos lançamentos</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">Próximos 45 dias · {{ selectedCurrency }}</p></div><Link :href="route('agenda.index')" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Ver agenda</Link></header>
           <div v-if="selectedNextEvents.length">
-            <div v-for="event in selectedNextEvents.slice(0, 5)" :key="`${event.kind}-${event.date}-${event.description}`" class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-b border-stone-100 px-4 py-3.5 sm:grid-cols-[2.25rem_minmax(0,1fr)_auto] last:border-0 sm:px-5 sm:py-4 dark:border-slate-800"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl" :class="event.type === 'income' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : ['transfer', 'transfer_in', 'transfer_out'].includes(event.type) ? 'bg-brand-100 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'"><ArrowDownLeft v-if="event.type === 'income'" :size="17" /><ArrowLeftRight v-else-if="['transfer', 'transfer_in', 'transfer_out'].includes(event.type)" :size="17" /><ArrowUpRight v-else :size="17" /></span><div class="min-w-0 flex-1"><p class="break-words text-sm font-semibold leading-6">{{ event.description }}</p><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">{{ formatDate(event.date) }} · {{ event.account_name }} · {{ event.kind === 'expected_income' ? 'receita futura' : event.kind === 'installment' ? 'parcela' : event.kind === 'transaction' ? 'lançamento futuro' : 'recorrência' }}</p></div><p class="financial-value col-start-2 text-sm font-semibold sm:col-start-3 sm:row-start-1 sm:max-w-40 sm:text-right" :class="event.type === 'income' ? 'text-emerald-700 dark:text-emerald-400' : ['transfer', 'transfer_in', 'transfer_out'].includes(event.type) ? 'text-brand-700 dark:text-brand-300' : 'text-rose-700 dark:text-rose-300'">{{ formatMoney(event.amount, selectedCurrency) }}</p></div>
+            <div v-for="(event, index) in selectedNextEvents" :key="`${event.kind}-${event.date}-${event.description}-${index}`" class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-b border-stone-100 px-4 py-3.5 sm:grid-cols-[2.25rem_minmax(0,1fr)_auto] last:border-0 sm:px-5 sm:py-4 dark:border-slate-800">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl" :class="event.type === 'income' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : ['transfer', 'transfer_in', 'transfer_out'].includes(event.type) ? 'bg-brand-100 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'"><ArrowDownLeft v-if="event.type === 'income'" :size="17" /><ArrowLeftRight v-else-if="['transfer', 'transfer_in', 'transfer_out'].includes(event.type)" :size="17" /><ArrowUpRight v-else :size="17" /></span>
+              <div class="min-w-0 flex-1"><p class="break-words text-sm font-semibold leading-6">{{ event.description }}</p><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">{{ formatDate(event.date) }} · {{ event.account_name }} · {{ event.kind === 'expected_income' ? 'receita futura' : event.kind === 'installment' ? 'parcela' : event.kind === 'transaction' ? 'lançamento futuro' : 'recorrência' }}</p></div>
+              <p class="financial-value col-start-2 text-sm font-semibold sm:col-start-3 sm:row-start-1 sm:max-w-40 sm:text-right" :class="event.type === 'income' ? 'text-emerald-700 dark:text-emerald-400' : ['transfer', 'transfer_in', 'transfer_out'].includes(event.type) ? 'text-brand-700 dark:text-brand-300' : 'text-rose-700 dark:text-rose-300'"><span class="sr-only">{{ isIncoming(event) ? 'Entrada' : 'Saída' }}</span><span aria-hidden="true">{{ isIncoming(event) ? '+' : '−' }}</span>{{ formatMoney(event.amount, selectedCurrency) }}</p>
+            </div>
           </div>
-          <p v-else class="px-6 py-14 text-center text-sm text-stone-600 dark:text-slate-400">Sem próximos lançamentos no horizonte.</p>
+          <p v-else class="px-6 py-14 text-center text-sm text-stone-600 dark:text-slate-400">Nenhum lançamento em {{ selectedCurrency }} nos próximos 45 dias.</p>
         </article>
-      </section>
-
-      <section v-if="hasAttention" aria-labelledby="attention-heading" class="mt-5 rounded-xl border border-amber-200 bg-amber-50/60 p-4 dark:border-amber-900/50 dark:bg-amber-950/30">
-        <div class="flex items-center gap-2"><BellRing :size="17" class="text-amber-700 dark:text-amber-400" aria-hidden="true" /><h2 id="attention-heading" class="text-sm font-semibold text-amber-950 dark:text-amber-200">Precisa da sua atenção</h2></div>
-        <div class="mt-3 flex flex-wrap gap-2">
-          <Link v-for="item in attentionItems" :key="item.key" :href="item.href" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-3 py-2 text-xs font-semibold ring-1 transition dark:bg-slate-900" :class="item.pill"><component :is="item.icon" :size="15" aria-hidden="true" /><span>{{ item.label }}</span></Link>
-        </div>
       </section>
 
       <section aria-label="Detalhes do mês" class="mt-6 grid items-stretch gap-5 xl:grid-cols-2">
         <article class="cp-chart-panel cp-dashboard-widget min-w-0 rounded-xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <header class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 px-4 py-4 sm:px-5 dark:border-slate-800"><div><h2 class="text-lg font-semibold leading-7 tracking-tight">Movimentações recentes</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">Últimos registros do fluxo de caixa</p></div><Link :href="route('transactions.index')" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Ver todas</Link></header>
+          <header class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 px-4 py-4 sm:px-5 dark:border-slate-800"><div><h2 class="text-lg font-semibold leading-7 tracking-tight">Movimentações recentes</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">Todas as moedas</p></div><Link :href="route('transactions.index')" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Ver todas</Link></header>
           <div v-if="recentTransactions.length">
             <div v-for="transaction in recentTransactions" :key="transaction.id" class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-b border-stone-100 px-4 py-3.5 sm:grid-cols-[2.25rem_minmax(0,1fr)_auto] transition last:border-0 hover:bg-stone-50/80 sm:px-5 sm:py-4 dark:border-slate-800 dark:hover:bg-slate-800/40">
               <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl ring-1 ring-black/5" :class="transaction.type === 'income' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : transaction.type === 'transfer_out' ? 'bg-brand-100 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'"><ArrowDownLeft v-if="transaction.type === 'income'" :size="17" /><ArrowLeftRight v-else-if="transaction.type === 'transfer_out'" :size="17" /><ArrowUpRight v-else :size="17" /></span>
@@ -326,16 +348,20 @@ const currentMonthLabel = computed(() => {
           <EmptyState v-else class="mt-4" title="Nenhum cartão nesta moeda" description="Cadastre um cartão para acompanhar faturas e compromissos."><template #action><Link :href="route('accounts.index', { create: 1 })" class="cp-button">Cadastrar cartão</Link></template></EmptyState>
         </article>
         <article class="cp-dashboard-widget flex min-w-0 flex-col rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
-          <header class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="text-lg font-semibold leading-7 tracking-tight">Receitas futuras</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">Confirme quando cair na conta</p></div><Link :href="route('expected-incomes.index')" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Ver todas</Link></header>
+          <header class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="text-lg font-semibold leading-7 tracking-tight">Receitas futuras</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">Todas as moedas</p></div><Link :href="route('expected-incomes.index')" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Ver todas</Link></header>
           <div v-if="expectedIncomes.length" class="mt-3 flex-1">
             <div v-for="income in expectedIncomes" :key="income.id" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-stone-100 py-3 last:border-0 dark:border-slate-800">
-              <span class="hidden h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"><ArrowDownLeft :size="17" /></span>
-              <div class="min-w-0"><p class="break-words text-sm font-semibold">{{ income.description }}</p><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">previsto {{ formatDate(income.expected_date) }}</p></div>
+              <div class="min-w-0">
+                <p class="break-words text-sm font-semibold">{{ income.description }}</p>
+                <p class="mt-1 break-words text-sm text-stone-600 dark:text-slate-400">{{ income.account_name || 'Conta indisponível' }} · {{ formatDate(income.expected_date) }}</p>
+              </div>
               <p class="financial-value text-right text-sm font-bold text-emerald-700 dark:text-emerald-400">{{ formatMoney(income.amount, income.currency) }}</p>
-              <button type="button" :disabled="receiving === income.id" class="col-span-2 justify-self-end grid h-11 w-11 place-items-center rounded-lg text-white disabled:opacity-50" :class="receiving === income.id ? 'bg-stone-300 dark:bg-slate-700' : 'bg-emerald-600 hover:bg-emerald-700'" title="Marcar como recebido" :aria-label="`Marcar ${income.description} como recebido`" @click="receiveIncome(income)"><CheckCircle2 :size="15" /></button>
+              <button type="button" class="col-span-2 inline-flex min-h-11 items-center gap-2 justify-self-end text-sm font-semibold text-brand-700 dark:text-brand-300" :aria-label="`Revisar recebimento de ${income.description}`" @click="reviewIncome(income)">
+                <CheckCircle2 :size="16" aria-hidden="true" />Revisar recebimento
+              </button>
             </div>
           </div>
-          <div v-else class="grid flex-1 place-items-center py-8 text-center text-sm text-stone-600 dark:text-slate-400">Nenhuma receita prevista<br /><Link :href="route('expected-incomes.index')" class="mt-2 inline-flex items-center justify-center gap-2 rounded-xl border border-brand-200 px-4 py-2 text-xs font-semibold text-brand-700 dark:border-brand-800 dark:text-brand-300"><Plus :size="15" />Planejar entradas</Link></div>
+          <p v-else class="py-8 text-center text-sm text-stone-600 dark:text-slate-400">Nenhuma receita prevista.</p>
           <button type="button" class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 sm:w-auto" @click="incomeModalOpen = true"><Plus :size="17" />Nova receita futura</button>
         </article>
       </section>
@@ -383,6 +409,25 @@ const currentMonthLabel = computed(() => {
       </Modal>
       <Modal :show="modalOpen" max-width="2xl" :gradient="modalTone" title="Novo lançamento" @close="closeModal">
         <TransactionForm v-if="modalOpen" :accounts="formAccounts" :categories="categories" from-dashboard embedded @cancel="closeModal" @saved="closeModal" @type-change="onTypeChange" />
+      </Modal>
+
+      <Modal :show="!!incomeToReceive" max-width="md" title="Confirmar recebimento" :closeable="!receiving" @close="incomeToReceive = null">
+        <div v-if="incomeToReceive" class="space-y-4 p-5 text-sm">
+          <div>
+            <p class="break-words font-semibold">{{ incomeToReceive.description }}</p>
+            <p class="financial-value mt-1 text-2xl font-bold">{{ formatMoney(incomeToReceive.amount, incomeToReceive.currency) }}</p>
+          </div>
+          <p class="break-words">Conta de destino · <strong>{{ incomeToReceive.account_name || 'Conta indisponível' }}</strong></p>
+          <p>Previsão original · {{ formatDate(incomeToReceive.expected_date) }}</p>
+          <p>Confirme apenas se o dinheiro já entrou. O lançamento será registrado com a data de hoje.</p>
+          <p v-if="receiptError" role="alert" class="text-rose-700 dark:text-rose-300">{{ receiptError }}</p>
+          <div class="flex flex-wrap justify-end gap-3">
+            <button type="button" class="min-h-11 px-3 font-semibold" :disabled="receiving" @click="incomeToReceive = null">Cancelar</button>
+            <button type="button" class="cp-button" :disabled="receiving || !incomeToReceive.account_name" @click="receiveIncome">
+              {{ receiving ? 'Registrando…' : 'Registrar recebimento' }}
+            </button>
+          </div>
+        </div>
       </Modal>
 
       <Modal :show="incomeModalOpen" max-width="2xl" title="Nova receita futura" @close="closeIncomeModal">
