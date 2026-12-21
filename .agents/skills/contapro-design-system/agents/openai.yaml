@@ -1,0 +1,4 @@
+interface:
+  display_name: "ContaPro Design System"
+  short_description: "Oriente e audite interfaces financeiras do ContaPro"
+  default_prompt: "Use $contapro-design-system para revisar a interface financeira do ContaPro."

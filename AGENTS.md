@@ -165,3 +165,10 @@ Vue components must have a single root element.
 - IMPORTANT: Activate `inertia-vue-development` when working with Inertia Vue client-side patterns.
 
 </laravel-boost-guidelines>
+
+## Interfaces do ContaPro
+
+- Antes de propor, implementar ou revisar UI, leia `.agents/skills/contapro-design-system/SKILL.md` e `docs/design-system.md`. Consulte `docs/visual-audit.md` e `docs/redesign-roadmap.md` para priorizar o trabalho autorizado. Em diagnóstico, preserve as telas.
+- Use `frontend-design` para composição e `ui-ux-pro-max` para padrões de interação. Revise com `impeccable` e `web-design-guidelines`. A identidade local, as regras financeiras e as instruções do usuário prevalecem sobre exemplos genéricos. Aplique também as orientações de Vue/Inertia e Tailwind do Boost conforme as versões instaladas.
+- Verifique fluxos com `webapp-testing` e `playwright` em ambiente isolado com dados sintéticos. Prefira capturas do navegador. Reserve `screenshot` para captura de sistema explicitamente solicitada e recortada. Não envie dados privados, arquivos de ambiente ou telas reais a serviços externos.
+- Reutilize Vue, Lucide, Tailwind, ECharts e componentes locais. Confirme antes de alterar dependências, integrar contas ou gerar custo. Preserve cálculos, permissões, moedas e configurações de módulos. Valide temas, teclado, toque, redução de movimento, valores extensos e estados de rede.
