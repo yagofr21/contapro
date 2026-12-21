@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SectionIcon from '@/Components/SectionIcon.vue';
+
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import type { Option } from '@/types/finance';
 import { Head } from '@inertiajs/vue3';
@@ -12,9 +14,14 @@ defineProps<{ goal: Goal; accounts: AccountOption[]; currencies: Option[] }>();
 <template>
   <Head title="Editar meta" />
   <AuthenticatedLayout>
-    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300">Planejamento</p>
-    <h1 class="mt-2 text-3xl font-bold tracking-tight">Editar meta</h1>
-    <p class="mt-2 text-sm text-stone-600 dark:text-slate-400">Ajuste o valor, prazo ou conta mantendo o histórico.</p>
-    <GoalForm :goal="goal" :accounts="accounts" :currencies="currencies" />
+    <div class="cp-editor">
+      <header class="cp-heading">
+        <SectionIcon />
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300">Planejamento</p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight">Editar meta</h1>
+        <p class="mt-2 text-sm text-stone-600 dark:text-slate-400">Ajuste o valor, prazo ou conta mantendo o histórico.</p>
+      </header>
+      <GoalForm :goal="goal" :accounts="accounts" :currencies="currencies" />
+    </div>
   </AuthenticatedLayout>
 </template>

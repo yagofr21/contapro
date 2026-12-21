@@ -184,21 +184,21 @@ onMounted(() => {
 <template>
   <div class="cp-app-shell relative min-h-screen text-slate-900 dark:text-slate-100">
     <a href="#main-content" class="fixed left-4 top-2 z-[70] -translate-y-24 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-brand-700 shadow focus:translate-y-0">Ir para o conteúdo</a>
-    <aside class="cp-sidebar fixed bottom-4 left-4 top-4 z-40 hidden flex-col overflow-hidden rounded-[26px] text-slate-300 transition-[width] duration-200 lg:flex" :class="collapsed ? 'w-20' : 'w-[248px]'">
-      <Link :href="route('dashboard')" aria-label="ContaPro — início" class="flex h-24 shrink-0 items-center" :class="collapsed ? 'justify-center' : 'gap-3 px-6'">
-        <AppLogo class="h-11 w-11 ring-1 ring-white/10 rounded-[14px]" />
-        <span v-if="!collapsed"><span class="block text-xl font-semibold tracking-tight text-white">conta<span class="text-[#20d5b0]">pro</span><span class="text-[#20d5b0]">.</span></span><span class="mt-0.5 block text-[9px] font-medium uppercase tracking-[0.2em] text-slate-400">Seu dinheiro, com direção</span></span>
+    <aside class="cp-sidebar fixed inset-y-0 left-0 z-40 hidden flex-col overflow-hidden text-slate-300 transition-[width] duration-200 lg:flex" :class="collapsed ? 'w-20' : 'w-[248px]'">
+      <Link :href="route('dashboard')" aria-label="ContaPro — início" class="flex h-20 shrink-0 items-center" :class="collapsed ? 'justify-center' : 'gap-3 px-6'">
+        <AppLogo class="size-10 rounded-xl ring-1 ring-white/15" />
+        <span v-if="!collapsed" class="text-2xl font-bold tracking-tight text-white">Conta<span class="text-teal-300">Pro</span></span>
       </Link>
       <nav aria-label="Menu principal" class="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
         <section v-for="section in sections" :key="section.key" class="mb-3">
-          <button v-if="!collapsed" class="flex w-full items-center justify-between px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 hover:text-white" :aria-expanded="isSectionOpen(section.key)" @click="toggleSection(section.key)"><span>{{ section.label }}</span><ChevronDown :size="11" class="transition" :class="isSectionOpen(section.key) ? '' : '-rotate-90'" /></button>
-          <Link v-for="item in sectionVisible(section.key) ? section.items : []" :key="item.route" :href="route(item.route)" :aria-current="route().current(item.pattern) ? 'page' : undefined" class="cp-nav-link mb-1 flex min-h-11 items-center rounded-[13px] text-[13px] font-medium transition" :class="[collapsed ? 'justify-center' : 'gap-3 px-3', route().current(item.pattern) ? 'cp-nav-active' : 'text-slate-300 hover:bg-white/5 hover:text-white']" :title="collapsed ? item.label : undefined" :aria-label="collapsed ? item.label : undefined"><component :is="item.icon" :size="18" class="shrink-0" aria-hidden="true" /><span v-if="!collapsed" class="truncate">{{ item.label }}</span><span v-if="!collapsed && route().current(item.pattern)" class="ml-auto h-1.5 w-1.5 rounded-full bg-[#101c35]" /></Link>
+          <button v-if="!collapsed" class="flex w-full items-center justify-between px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 hover:text-white" :aria-expanded="isSectionOpen(section.key)" @click="toggleSection(section.key)"><span>{{ section.label }}</span><ChevronDown :size="11" class="transition" :class="isSectionOpen(section.key) ? '' : '-rotate-90'" /></button>
+          <Link v-for="item in sectionVisible(section.key) ? section.items : []" :key="item.route" :href="route(item.route)" :aria-current="route().current(item.pattern) ? 'page' : undefined" class="cp-nav-link mb-1 flex min-h-11 items-center rounded-xl text-sm font-medium transition" :class="[collapsed ? 'justify-center' : 'gap-3 px-3', route().current(item.pattern) ? 'cp-nav-active' : 'text-slate-300 hover:bg-white/5 hover:text-white']" :title="collapsed ? item.label : undefined" :aria-label="collapsed ? item.label : undefined"><component :is="item.icon" :size="18" class="shrink-0" aria-hidden="true" /><span v-if="!collapsed" class="truncate">{{ item.label }}</span><span v-if="!collapsed && route().current(item.pattern)" class="ml-auto h-1.5 w-1.5 rounded-full bg-teal-300" /></Link>
         </section>
       </nav>
       <div class="m-3 rounded-2xl border border-white/10 bg-white/5 p-3" :class="collapsed ? 'grid place-items-center' : 'flex items-center gap-3'"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#20d5b0]/15 text-xs font-bold text-[#55e4c7]">{{ initial }}</span><div v-if="!collapsed" class="min-w-0"><p class="truncate text-xs font-semibold text-white">{{ privateMode ? 'Perfil' : user.name }}</p><p class="mt-1 truncate text-[10px] text-slate-400">{{ privateMode ? 'Privado' : user.email }}</p></div></div>
     </aside>
-    <div class="relative transition-[padding] duration-200" :class="collapsed ? 'lg:pl-[112px]' : 'lg:pl-[280px]'">
-      <header class="cp-app-header sticky top-0 z-30 flex h-20 items-center justify-between gap-3 px-4 sm:px-7 lg:px-9">
+    <div class="relative transition-[padding] duration-200" :class="collapsed ? 'lg:pl-20' : 'lg:pl-[248px]'">
+      <header class="cp-app-header sticky top-0 z-30 flex h-[68px] items-center justify-between gap-3 px-4 sm:px-7 lg:px-9">
         <div class="flex min-w-0 items-center gap-3">
           <button class="cp-header-control lg:hidden" aria-label="Abrir menu" @click="menuOpen = true"><Menu :size="19" /></button>
           <AppLogo class="hidden h-8 w-8 min-[400px]:block lg:hidden" />
@@ -206,7 +206,7 @@ onMounted(() => {
           <div v-if="currentContext" class="hidden min-w-0 items-center gap-2 text-xs sm:flex"><span v-if="currentContext.section !== currentContext.item" class="text-slate-500 dark:text-slate-400">{{ currentContext.section }} <span class="mx-1 text-slate-300">/</span></span><span class="truncate font-semibold text-slate-700 dark:text-slate-200">{{ currentContext.item }}</span></div>
         </div>
         <div class="flex items-center gap-2 sm:gap-4">
-          <button class="cp-header-control" aria-label="Buscar página" aria-keyshortcuts="Alt+K" title="Buscar página (Alt+K)" @click="openCommands"><Search :size="18" /></button>
+          <button class="cp-header-control cp-search" aria-label="Buscar página" aria-keyshortcuts="Alt+K" title="Buscar página (Alt+K)" @click="openCommands"><Search :size="17" /><span class="hidden xl:inline">Buscar página</span><kbd class="hidden rounded-md border border-current/20 px-1.5 py-1 text-[10px] xl:inline">Alt K</kbd></button>
           <button class="cp-header-control" :aria-label="privateMode ? 'Mostrar dados' : 'Ocultar dados'" aria-keyshortcuts="Alt+P" title="Privacidade (Alt+P)" @click="togglePrivacy"><EyeOff v-if="privateMode" :size="18" /><Eye v-else :size="18" /></button>
           <button class="cp-header-control" aria-label="Alternar tema" @click="applyTheme(!isDark)"><Sun v-if="isDark" :size="18" /><Moon v-else :size="18" /></button>
           <div class="hidden h-7 w-px bg-slate-200 dark:bg-slate-700 sm:block" />
@@ -224,7 +224,7 @@ onMounted(() => {
         <div v-show="!privateMode" class="min-w-0"><slot /></div>
       </main>
     </div>
-    <nav aria-label="Atalhos no celular" class="cp-mobile-nav fixed inset-x-3 bottom-3 z-30 grid grid-cols-5 rounded-[22px] border px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden">
+    <nav aria-label="Atalhos no celular" class="cp-mobile-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden">
       <Link v-for="item in [{ label: 'Início', route: 'dashboard', pattern: 'dashboard', icon: LayoutDashboard }, { label: 'Extrato', route: 'transactions.index', pattern: 'transactions.*', icon: ArrowLeftRight }, { label: 'Agenda', route: 'agenda.index', pattern: 'agenda.*', icon: CalendarClock }, { label: 'Contas', route: 'accounts.index', pattern: 'accounts.*', icon: WalletCards }]" :key="item.route" :href="route(item.route)" :aria-current="route().current(item.pattern) ? 'page' : undefined" class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-semibold" :class="route().current(item.pattern) ? 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400'"><component :is="item.icon" :size="19" aria-hidden="true" />{{ item.label }}</Link><button class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-semibold text-slate-500 dark:text-slate-400" @click="menuOpen = true"><Menu :size="19" aria-hidden="true" />Mais</button>
     </nav>
     <Modal :show="commandsOpen" title="Ir para" max-width="md" @close="commandsOpen = false">

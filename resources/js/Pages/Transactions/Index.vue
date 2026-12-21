@@ -160,7 +160,7 @@ const typePresentation = (transaction: Transaction) => {
     <div v-if="transactions.data.length" class="cp-list-panel mt-5 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 px-5 py-4 dark:border-slate-800">
         <div><h2 class="text-sm font-bold">Movimentações</h2><p class="mt-1 text-xs text-stone-600 dark:text-slate-400">Histórico detalhado das suas entradas e saídas</p></div>
-        <span class="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">{{ transactions.total }} lançamentos</span>
+        <span class="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">{{ transactions.total }} {{ transactions.total === 1 ? 'lançamento' : 'lançamentos' }}</span>
       </div>
       <div class="hidden grid-cols-[1fr_160px_130px_140px_80px] gap-4 border-b border-stone-100 px-5 py-3 text-[10px] font-bold uppercase tracking-[0.16em] text-stone-600 dark:text-slate-400 dark:border-slate-800 lg:grid">
         <span>Lançamento</span><span>Conta</span><span>Data</span><span class="text-right">Valor</span><span />
@@ -192,7 +192,7 @@ const typePresentation = (transaction: Transaction) => {
       <template #action><button type="button" class="cp-button" @click="openCreate"><Plus :size="17" />Novo lançamento</button></template>
     </EmptyState>
 
-    <p v-if="transactions.total" class="mt-5 text-center text-xs text-stone-600 dark:text-slate-400">Mostrando {{ transactions.from }} a {{ transactions.to }} de {{ transactions.total }} lançamentos</p>
+    <p v-if="transactions.total" class="mt-5 text-center text-xs text-stone-600 dark:text-slate-400">Mostrando {{ transactions.from }} a {{ transactions.to }} de {{ transactions.total }} {{ transactions.total === 1 ? 'lançamento' : 'lançamentos' }}</p>
 
     <nav v-if="transactions.links.length > 3" aria-label="Paginação de lançamentos" class="mt-3 flex flex-wrap items-center justify-center gap-1">
       <Link v-for="link in transactions.links" :key="link.label" :href="link.url ?? '#'" class="min-w-9 rounded-lg px-3 py-2 text-center text-xs font-semibold" :class="link.active ? 'bg-brand-600 text-white' : link.url ? 'bg-white text-stone-600 hover:bg-stone-100 dark:bg-slate-900 dark:text-slate-300' : 'pointer-events-none text-stone-600 dark:text-slate-400'" preserve-state>{{ paginationLabel(link.label) }}</Link>

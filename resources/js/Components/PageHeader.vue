@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SectionIcon from '@/Components/SectionIcon.vue';
+
 defineProps<{
     kicker?: string;
     title: string;
@@ -7,8 +9,9 @@ defineProps<{
 </script>
 
 <template>
-  <section class="cp-page-toolbar flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-    <div class="min-w-0">
+  <section class="cp-page-toolbar flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+    <div class="cp-heading min-w-0">
+      <SectionIcon />
       <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
         {{ title }}
         <slot name="title-suffix" />

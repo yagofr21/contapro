@@ -70,7 +70,7 @@ const remove = async (goal: Goal) => {
           <div class="mb-5 flex items-center justify-between gap-3"><span class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200">{{ goal.is_achieved ? 'Objetivo alcançado' : 'Construindo seu objetivo' }}</span><span class="text-3xl font-bold tracking-tight text-brand-600 dark:text-brand-300">{{ percentage(goal).toFixed(1) }}<span class="text-sm">%</span></span></div>
           <p v-if="goal.description" class="text-sm text-stone-600 dark:text-slate-400">{{ goal.description }}</p>
           <div class="mt-5 flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs text-stone-600 dark:text-slate-400">Guardado</p><p class="financial-value mt-1 text-3xl font-bold tracking-tight">{{ formatMoney(goal.saved_amount, goal.currency) }}</p></div><p class="text-sm font-semibold text-stone-600 dark:text-slate-400">de {{ formatMoney(goal.target_amount, goal.currency) }}</p></div>
-          <div class="mt-5 h-3 overflow-hidden rounded-full bg-stone-100 dark:bg-slate-800"><div class="h-full rounded-full transition-all" :class="goal.is_achieved ? 'bg-emerald-500' : 'bg-brand-500'" :style="{ width: `${percentage(goal)}%` }" /></div>
+          <div class="mt-5 h-2.5 overflow-hidden rounded-full bg-stone-100 dark:bg-slate-800"><div class="h-full rounded-full transition-[width]" :class="goal.is_achieved ? 'bg-emerald-500' : 'bg-brand-500'" :style="{ width: `${percentage(goal)}%` }" /></div>
           <div class="mt-2 flex items-center justify-between text-xs"><p class="font-semibold text-stone-600 dark:text-slate-400">{{ remainingLabel(goal) }}</p><p class="font-bold" :class="goal.is_achieved ? 'text-emerald-700 dark:text-emerald-300' : 'text-stone-600 dark:text-slate-400'">{{ percentage(goal).toFixed(1) }}%</p></div>
           <div v-if="!goal.is_achieved" class="mt-6 rounded-2xl border border-slate-100 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-950">
             <p class="text-sm font-semibold">Planeje seu aporte</p>
@@ -88,6 +88,4 @@ const remove = async (goal: Goal) => {
 
 <style scoped>
 .planning-banner { background: linear-gradient(115deg, #101c35, #263c77); }
-.cp-goal-card { overflow: hidden; border-top: 3px solid #465fff; }
-.cp-budget-card { overflow: hidden; border-top: 3px solid #20d5b0; }
 </style>

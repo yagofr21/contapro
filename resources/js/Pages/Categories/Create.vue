@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SectionIcon from '@/Components/SectionIcon.vue';
+
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import type { Category, Option } from '@/types/finance';
 import { Head } from '@inertiajs/vue3';
@@ -10,9 +12,14 @@ defineProps<{ types: Option[]; parentOptions: Category[] }>();
 <template>
   <Head title="Nova categoria" />
   <AuthenticatedLayout>
-    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300">Categorias</p>
-    <h1 class="mt-2 text-3xl font-bold tracking-tight">Nova categoria</h1>
-    <p class="mt-2 text-sm text-stone-600 dark:text-slate-400">Defina como este grupo aparecerá nos relatórios.</p>
-    <CategoryForm :types="types" :parent-options="parentOptions" />
+    <div class="cp-editor">
+      <header class="cp-heading">
+        <SectionIcon />
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300">Categorias</p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight">Nova categoria</h1>
+        <p class="mt-2 text-sm text-stone-600 dark:text-slate-400">Defina como este grupo aparecerá nos relatórios.</p>
+      </header>
+      <CategoryForm :types="types" :parent-options="parentOptions" />
+    </div>
   </AuthenticatedLayout>
 </template>

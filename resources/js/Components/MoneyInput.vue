@@ -16,7 +16,7 @@ const normalize = () => {
 </script>
 
 <template>
-  <div class="flex items-center rounded-xl border border-stone-200 bg-white shadow-sm focus-within:border-brand-500 dark:border-slate-700 dark:bg-slate-950">
+  <div class="cp-money flex items-center rounded-xl border border-stone-200 bg-white shadow-sm focus-within:border-brand-500 dark:border-slate-700 dark:bg-slate-950">
     <span class="pl-3 text-sm text-stone-600 dark:text-slate-400" aria-hidden="true">{{ symbol }}</span>
     <input v-model="model" v-bind="$attrs" type="text" inputmode="decimal" placeholder="0,00" class="min-w-0 w-full rounded-xl border-0 bg-transparent px-3 py-2.5 text-sm focus:ring-0" @blur="normalize" />
   </div>

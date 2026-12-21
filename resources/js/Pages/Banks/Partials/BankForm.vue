@@ -27,7 +27,7 @@ const submit = () => (props.bank
 
 <template>
   <FinanceHero :title="bank ? 'Uma identidade que você reconhece.' : 'Dê personalidade ao seu banco.'" description="Nome, cor e iniciais aparecem nas suas contas. Veja a prévia enquanto cadastra." kicker="Identificação visual" />
-  <div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+  <div class="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
     <form class="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8" @submit.prevent="submit">
       <label>
         <span class="mb-2 block text-sm font-semibold">Código de identificação</span>
@@ -40,15 +40,15 @@ const submit = () => (props.bank
         <input v-model="form.label" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950" placeholder="Ex.: Nubank" />
         <InputError class="mt-2" :message="form.errors.label" />
       </label>
-      <div class="mt-6 flex items-center gap-4">
+      <div class="mt-6 flex flex-wrap items-center gap-4">
         <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-sm font-extrabold text-white" :style="{ backgroundColor: form.color }">{{ previewInitials }}</span>
         <label class="block">
           <span class="mb-2 block text-sm font-semibold">Cor da marca</span>
-          <span class="flex items-center gap-2">
+          <span class="flex flex-wrap items-center gap-2">
             <input v-model="form.color" type="color" class="h-10 w-14 cursor-pointer rounded-lg border border-stone-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-950" aria-label="Cor do banco" />
             <input v-model="form.color" class="w-28 rounded-xl border border-stone-200 bg-white px-3 py-2.5 font-mono text-xs uppercase shadow-sm focus:border-brand-500 focus:ring-brand-500 dark:border-slate-700 dark:bg-slate-950" aria-label="Cor em hexadecimal" />
           </span>
-          <span class="mt-2 flex items-center gap-2">
+          <span class="mt-2 flex flex-wrap items-center gap-2">
             <button v-for="c in colorOptions" :key="c" type="button" class="h-5 w-5 rounded-full transition hover:scale-110" :style="{ backgroundColor: c }" :aria-label="`Cor ${c}`" :title="c" @click="form.color = c" />
           </span>
           <InputError class="mt-2" :message="form.errors.color" />
@@ -59,7 +59,7 @@ const submit = () => (props.bank
         <input v-model="form.initials" maxlength="4" autocomplete="off" class="w-28 rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-center text-sm font-extrabold uppercase tracking-widest dark:border-slate-700 dark:bg-slate-950" placeholder="NB" />
         <InputError class="mt-2" :message="form.errors.initials" />
       </label>
-      <label v-if="bank" class="mt-6 flex items-center gap-3">
+      <label v-if="bank" class="mt-6 flex flex-wrap items-center gap-3">
         <input v-model="form.is_active" type="checkbox" class="rounded border-stone-300 text-brand-700 dark:text-brand-300 focus:ring-brand-500" />
         <span>
           <span class="block text-sm font-semibold">Banco ativo</span>

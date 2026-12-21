@@ -199,10 +199,9 @@ const currentMonthLabel = computed(() => {
     <div class="cp-dashboard">
       <header class="cp-page-toolbar flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p class="text-sm font-medium text-stone-600 dark:text-slate-400">{{ greeting }}, {{ user?.split(' ')[0] }}</p>
+          <p class="text-sm font-semibold text-brand-700 dark:text-brand-300">{{ greeting }}, {{ user?.split(' ')[0] }}</p>
           <h1 class="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Visão geral</h1>
-          <p class="mt-2 text-sm text-stone-600 dark:text-slate-400">Suas finanças em <span class="font-medium">{{ currentMonthLabel }}</span> · {{ selectedCurrency }}</p>
-          <p class="mt-1 text-xs text-stone-600 dark:text-slate-400">Calculado em {{ updatedAt }} · {{ reference.timezone }}</p>
+          <p class="mt-2 text-sm text-stone-600 dark:text-slate-400"><span class="font-medium">{{ currentMonthLabel }}</span> · {{ selectedCurrency }} · Atualizado em {{ updatedAt }} ({{ reference.timezone }})</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
           <div class="flex rounded-lg border border-stone-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900" role="group" aria-label="Moeda dos indicadores">
@@ -215,23 +214,28 @@ const currentMonthLabel = computed(() => {
       <p v-if="forecastLoading" class="mt-2 text-sm" role="status">Atualizando projeção…</p>
       <EmptyState v-if="!accounts.length" class="mt-6" title="Comece pelas suas contas" description="Cadastre onde seu dinheiro está para acompanhar saldos e compromissos."><template #action><Link :href="route('accounts.create')" class="cp-button">Cadastrar conta</Link></template></EmptyState>
 
-      <section aria-label="Resumo financeiro do mês" class="cp-overview mt-6 grid grid-cols-1 gap-3 min-[600px]:grid-cols-2 sm:gap-4 min-[1420px]:grid-cols-4">
+      <section aria-label="Resumo financeiro do mês" class="cp-overview mt-6 grid gap-4">
         <StatCard class="cp-balance-highlight" compact label="Saldo disponível" :value="formatMoney(summary.available_balance, selectedCurrency)" :icon="Landmark" tone="brand">
-          <template #footer>Em 30 dias, previsão de {{ formatMoney(summary.scheduled_balance, selectedCurrency) }}.</template>
+          <template #footer>
+            <p class="mt-3">Projeção em 30 dias</p>
+            <p class="financial-value mt-1 text-lg font-semibold">{{ formatMoney(summary.scheduled_balance, selectedCurrency) }}</p>
+          </template>
           <template #action><button type="button" class="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-brand-700 dark:text-brand-300" @click="compositionOpen = true">Entenda este valor</button></template>
         </StatCard>
-        <StatCard compact label="Receitas do mês" :value="formatMoney(summary.income, selectedCurrency)" :icon="ArrowDownLeft" tone="positive">
-          <template #footer>Realizadas até {{ formatDate(reference.date) }}.</template>
-          <template #action><Link :href="realizedTransactions('income')" class="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-brand-700 dark:text-brand-300">Ver receitas</Link></template>
-        </StatCard>
-        <StatCard compact label="Despesas do mês" :value="formatMoney(summary.expenses, selectedCurrency)" :icon="ArrowUpRight" tone="negative">
-          <template #footer>Realizadas · compras no cartão incluídas.</template>
-          <template #action><Link :href="realizedTransactions('expense')" class="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-brand-700 dark:text-brand-300">Ver despesas</Link></template>
-        </StatCard>
-        <StatCard compact label="Faturas pendentes" :value="formatMoney(summary.open_invoices, selectedCurrency)" :icon="CalendarClock" tone="negative">
-          <template #footer>Vencidas, fechadas e em formação.</template>
-          <template #action><button type="button" class="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-brand-700 dark:text-brand-300" @click="commitmentsOpen = true">Conferir faturas</button></template>
-        </StatCard>
+        <div class="cp-ledger">
+          <StatCard compact label="Receitas do mês" :value="formatMoney(summary.income, selectedCurrency)" :icon="ArrowDownLeft" tone="positive">
+            <template #footer>Realizadas até {{ formatDate(reference.date) }}.</template>
+            <template #action><Link :href="realizedTransactions('income')" class="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-brand-700 dark:text-brand-300">Ver receitas</Link></template>
+          </StatCard>
+          <StatCard compact label="Despesas do mês" :value="formatMoney(summary.expenses, selectedCurrency)" :icon="ArrowUpRight" tone="negative">
+            <template #footer>Realizadas · compras no cartão incluídas.</template>
+            <template #action><Link :href="realizedTransactions('expense')" class="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-brand-700 dark:text-brand-300">Ver despesas</Link></template>
+          </StatCard>
+          <StatCard compact label="Faturas pendentes" :value="formatMoney(summary.open_invoices, selectedCurrency)" :icon="CalendarClock" tone="negative">
+            <template #footer>Vencidas, fechadas e em formação.</template>
+            <template #action><button type="button" class="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-brand-700 dark:text-brand-300" @click="commitmentsOpen = true">Conferir faturas</button></template>
+          </StatCard>
+        </div>
       </section>
 
       <section v-if="hasAttention" aria-labelledby="attention-heading" class="mt-5 rounded-xl border border-amber-200 bg-amber-50/60 p-4 dark:border-amber-900/50 dark:bg-amber-950/30">
@@ -454,7 +458,7 @@ const currentMonthLabel = computed(() => {
 </template>
 
 <style scoped>
-.cp-overview :deep(.cp-balance-highlight) { background: var(--color-secondary); border-color: var(--color-secondary); color: white; }
+.cp-overview :deep(.cp-balance-highlight) { background: var(--cp-hero); border-color: var(--color-secondary); color: white; }
 .cp-overview :deep(.cp-balance-highlight .financial-value) { color: white; }
 .cp-overview :deep(.cp-balance-highlight p), .cp-overview :deep(.cp-balance-highlight .text-slate-600) { color: #cfdaed; }
 .cp-overview :deep(.cp-balance-highlight button), .cp-overview :deep(.cp-balance-highlight svg) { color: #6ce5cf; }

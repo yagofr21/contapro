@@ -40,15 +40,15 @@ const focusDay = (event: KeyboardEvent, index: number) => {
 </template>
 
 <style scoped>
-.calendar-grid { gap: 0; border: 1px solid #e6eaf2; border-radius: 14px; overflow: hidden; }
-.calendar-grid > span { background: #f6f8fc; }
-.calendar-day { min-height: 78px; border-radius: 0; border-width: 0 1px 1px 0; border-color: #e6eaf2; align-items: flex-start; justify-content: space-between; padding: 10px; }
-.calendar-day[aria-pressed="true"] { background: #465fff; color: white; box-shadow: inset 0 0 0 2px #465fff; }
+.calendar-grid { gap: 4px; }
+.calendar-grid > span { background: transparent; }
+.calendar-day { min-height: 68px; border-radius: 12px; border-width: 1px; border-color: var(--color-border); align-items: flex-start; justify-content: space-between; padding: 10px; }
+.calendar-day[aria-pressed="true"] { background: var(--color-primary); color: white; box-shadow: 0 4px 12px #3549d126; }
 .calendar-day[aria-pressed="true"] > span { color: white; }
 .day-number { display: grid; place-items: center; width: 25px; height: 25px; font-weight: 600; }
 .calendar-day[aria-current="date"] .day-number { border-radius: 50%; background: #e8edff; color: #354bd6; }
 :global(.dark .calendar-grid) { border-color: #2b364a; }
 :global(.dark .calendar-grid > span) { background: #152138; }
 :global(.dark .calendar-day) { border-color: #2b364a; }
-@media (max-width: 480px) { .calendar-day { min-height: 65px; padding: 5px; } .calendar-day > span:last-child { font-size: 9px; } }
+@media (max-width: 480px) { .calendar-day { min-height: 54px; padding: 2px; } .calendar-day > span:last-child { font-size: 9px; } }
 </style>

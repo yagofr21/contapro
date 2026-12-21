@@ -24,7 +24,7 @@ import { Head } from '@inertiajs/vue3';
         </div>
       </div>
 
-      <div class="cp-list-panel cp-card h-fit p-5 sm:p-7">
+      <div class="cp-danger-panel cp-card h-fit p-5 sm:p-7">
         <DeleteUserForm />
       </div>
     </div>

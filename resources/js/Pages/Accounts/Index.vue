@@ -166,8 +166,8 @@ const remove = async (account: Account) => {
 .cp-account-balances { background:#101c35; border-color:#101c35; color:white; position:relative; overflow:hidden; }
 .cp-account-balances p { color:#b8c8df; }
 .cp-account-balances .financial-value { color:white; }
-.cp-account-balances > div { border-left:3px solid #20d5b0; padding-left:1rem; }
-.cp-account-card { border-color:#e1e7f1; border-top:4px solid var(--account-accent,#465fff); border-radius:1rem; box-shadow:0 4px 18px #101c3504; }
+.cp-account-balances > div { padding-inline:1rem; }
+.cp-account-card { border-color:#e1e7f1;  border-radius:1rem; box-shadow:0 4px 18px #101c3504; }
 .cp-account-card:hover { box-shadow:0 8px 24px #101c350b; }
 :global(.dark .cp-account-card) { border-left-color:#26334b; border-right-color:#26334b; border-bottom-color:#26334b; }
 </style>

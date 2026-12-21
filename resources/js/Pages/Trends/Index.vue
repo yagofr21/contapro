@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PageHeader from '@/Components/PageHeader.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { useChartPalette } from '@/lib/chartTheme';
 import { formatDate, formatMoney, formatMonth } from '@/lib/format';
@@ -85,12 +86,9 @@ const panel = 'rounded-2xl border border-stone-200 bg-white p-4 sm:p-6 dark:bord
 <template>
   <AuthenticatedLayout>
     <Head title="Tendências" />
-    <div class="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
-      <header>
-        <h1 class="text-2xl font-bold">Tendências</h1>
-        <p class="mt-1 text-sm text-stone-600 dark:text-slate-400">Acompanhe os compromissos, a margem e o encerramento de parcelas.</p>
-      </header>
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="space-y-5">
+      <PageHeader title="Tendências" subtitle="Acompanhe compromissos, margem mensal e parcelas a vencer." />
+      <div class="cp-card grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4">
         <label class="text-xs font-semibold">Moeda<select :disabled="loading" :value="forecast.currency" :class="control" @change="changeFilters(selected($event), forecast.history_window)"><option v-for="currency in currencies" :key="currency">{{ currency }}</option></select></label>
         <label class="text-xs font-semibold">Horizonte<select v-model.number="horizon" :class="control"><option v-for="value in [3, 6, 9, 12]" :key="value" :value="value">{{ value }} meses</option></select></label>
         <label class="text-xs font-semibold">Histórico<select :disabled="loading" :value="forecast.history_window" :class="control" @change="changeFilters(forecast.currency, Number(selected($event)))"><option v-for="value in [3, 6, 12]" :key="value" :value="value">{{ value }} meses</option></select></label>

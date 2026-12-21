@@ -68,7 +68,7 @@ const icon = (event: AgendaEvent) => isTransfer(event) ? ArrowLeftRight : event.
     </PageHeader>
     <p class="mt-3 text-sm text-stone-600 dark:text-slate-400">Posição em {{ formatDate(asOf) }} · projeção até {{ formatDate(horizonEnd) }}<span v-if="availableFrom < asOf"> · inclui pendências anteriores</span>.</p>
 
-    <form class="cp-card mt-6 flex flex-wrap gap-4 p-5" aria-label="Filtrar agenda" @submit.prevent>
+    <form class="cp-filter-bar mt-6 flex flex-wrap gap-4 p-5" aria-label="Filtrar agenda" @submit.prevent>
       <label class="min-w-0 flex-1 basis-40 text-xs font-semibold">Conta<SelectInput v-model="account" aria-label="Conta da agenda" class="mt-2"><option value="">Todas as contas</option><option v-for="option in accountOptions" :key="option.id" :value="String(option.id)">{{ option.name }}</option></SelectInput></label>
       <label class="min-w-0 flex-1 basis-32 text-xs font-semibold">Moeda<SelectInput v-model="currency" aria-label="Moeda da agenda" class="mt-2"><option value="">Todas, sem conversão</option><option v-for="code in currencies" :key="code" :value="code">{{ code }}</option><option v-if="unknownCurrency" value="unknown">Moeda indisponível</option></SelectInput></label>
       <label class="min-w-0 flex-1 basis-40 text-xs font-semibold">Tipo<SelectInput v-model="type" aria-label="Tipo de movimento" class="mt-2"><option value="">Todos os movimentos</option><option value="income">Entradas previstas</option><option value="expense">Saídas previstas</option><option value="transfer">Transferências</option></SelectInput></label>

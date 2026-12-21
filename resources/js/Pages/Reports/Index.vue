@@ -118,9 +118,9 @@ const sortedCategories = computed(() => [...props.categories].sort((a, b) => Num
 
       <p v-if="Object.keys(form.errors).length" role="alert" class="mt-3 text-rose-700 dark:text-rose-300">{{ Object.values(form.errors)[0] }}</p>
       <p v-if="form.from !== filters.from || form.to !== filters.to || form.currency !== filters.currency" role="status" class="mt-3 text-sm print:hidden">Aplique os filtros para atualizar o relatório e as exportações.</p>
-      <h2 class="mt-6 text-lg font-bold">ContaPro · {{ filters.currency }}</h2>
+      <h2 class="mt-6 text-xl font-semibold">Relatório financeiro · {{ filters.currency }}</h2>
       <p class="text-sm">De {{ formatDate(filters.from) }} a {{ formatDate(filters.to) }}</p>
-      <section class="cp-report-summary mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><article v-for="item in [{ label: 'Receitas', value: summary.income, tone: 'text-emerald-700 dark:text-emerald-300' }, { label: 'Despesas', value: summary.expenses, tone: 'text-rose-700 dark:text-rose-300' }, { label: 'Fluxo líquido', value: summary.net, tone: Number(summary.net) >= 0 ? 'text-brand-700 dark:text-brand-300' : 'text-rose-700 dark:text-rose-300' }]" :key="item.label" class="min-w-0 rounded-2xl border border-stone-200 bg-white p-3 shadow-sm sm:p-4 dark:border-slate-800 dark:bg-slate-900"><p class="text-xs text-stone-600 dark:text-slate-400">{{ item.label }}</p><p class="financial-value mt-2 text-xl font-bold" :class="item.tone">{{ formatMoney(item.value, filters.currency) }}</p></article><article class="min-w-0 rounded-2xl border border-stone-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900 sm:p-4"><p class="text-xs text-stone-600 dark:text-slate-400">Lançamentos</p><p class="mt-1 text-base font-bold sm:text-lg">{{ summary.transaction_count }}</p></article></section>
+      <section class="cp-report-summary mt-4 grid gap-3 sm:grid-cols-2 min-[1360px]:grid-cols-4"><article v-for="item in [{ label: 'Receitas', value: summary.income, tone: 'text-emerald-700 dark:text-emerald-300' }, { label: 'Despesas', value: summary.expenses, tone: 'text-rose-700 dark:text-rose-300' }, { label: 'Fluxo líquido', value: summary.net, tone: Number(summary.net) >= 0 ? 'text-brand-700 dark:text-brand-300' : 'text-rose-700 dark:text-rose-300' }]" :key="item.label" class="min-w-0 rounded-2xl border border-stone-200 bg-white p-3 shadow-sm sm:p-4 dark:border-slate-800 dark:bg-slate-900"><p class="text-xs text-stone-600 dark:text-slate-400">{{ item.label }}</p><p class="financial-value mt-2 text-xl font-bold" :class="item.tone">{{ formatMoney(item.value, filters.currency) }}</p></article><article class="min-w-0 rounded-2xl border border-stone-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900 sm:p-4"><p class="text-xs text-stone-600 dark:text-slate-400">Lançamentos</p><p class="mt-1 text-base font-bold sm:text-lg">{{ summary.transaction_count }}</p></article></section>
 
       <section v-if="flows.length" class="cp-card mt-5 p-5">
         <h2 class="text-lg font-bold">Origem e destino do dinheiro</h2>
@@ -155,9 +155,9 @@ const sortedCategories = computed(() => [...props.categories].sort((a, b) => Num
 .cp-report-filters { border-radius:1rem; box-shadow:0 4px 20px #101c3504; }
 .cp-report-summary article { padding:1.35rem; border-radius:1rem; border-color:#e4e9f2; box-shadow:none; }
 .cp-report-summary article p:first-child { font-weight:600; }
-.cp-report-summary article:last-child { background:#101c35; border-color:#101c35; color:white; }
-.cp-report-summary article:last-child p:first-child { color:#bdc9df; }
-.cp-report-summary article:last-child p:last-child { font-size:1.65rem; }
+.cp-report-summary article:nth-child(3) { background:#101c35; border-color:#101c35; color:white; }
+.cp-report-summary article:nth-child(3) p:first-child { color:#bdc9df; }
+.cp-report-summary article:nth-child(3) p:last-child { font-size:1.65rem; }
 .cp-report-charts :deep(.cp-card) { border-radius:1rem; }
 :global(.dark .cp-report-summary article) { border-color:#26334b; }
 </style>

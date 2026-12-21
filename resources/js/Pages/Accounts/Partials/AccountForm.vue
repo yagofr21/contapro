@@ -89,9 +89,9 @@ const cancel = () => {
 <template>
   <form :class="embedded ? '' : 'mt-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8'" @submit.prevent="submit">
     <FinanceHero v-if="!embedded" title="Sua próxima conta começa aqui." description="Escolha o banco e organize o saldo, o limite e as datas do cartão." />
-    <div class="px-6 py-5 sm:px-7">
+    <div class="py-5 sm:px-3">
       <div class="mb-6 flex items-center gap-4 rounded-2xl bg-stone-50 p-4 dark:bg-slate-950"><span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-lg font-bold text-white" :style="{ backgroundColor: form.color || selectedBank?.color || '#0f766e' }">{{ selectedBank?.initials ?? '#' }}</span><div><p class="font-semibold">{{ form.name || 'Sua conta' }}</p><p class="mt-1 text-xs text-stone-600 dark:text-slate-400">{{ selectedBank?.label ?? 'Selecione uma instituição' }} · {{ isCreditCard ? 'Cartão de crédito' : 'Conta financeira' }} · {{ form.currency }}</p></div></div>
-      <div class="grid gap-5 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <label class="sm:col-span-2">
           <span class="mb-2 block text-sm font-semibold">Nome da conta</span>
           <input v-model="form.name" autofocus class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500 dark:border-slate-700 dark:bg-slate-950" placeholder="Ex.: Conta principal" />
@@ -124,7 +124,7 @@ const cancel = () => {
               Limpar
             </button>
           </div>
-          <div class="mt-3 flex items-center gap-3">
+          <div class="mt-3 flex flex-wrap items-center gap-3">
             <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl text-sm font-extrabold" :style="{ backgroundColor: form.color || selectedBank?.color || '#1b6ef5', color: selectedBank?.text ?? '#fff' }">
               {{ selectedBank?.initials ?? '#' }}
             </span>
