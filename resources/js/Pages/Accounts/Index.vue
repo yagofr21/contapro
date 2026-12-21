@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmRemoval } from '@/lib/confirmation';
 import CardPaymentForm from '@/Components/CardPaymentForm.vue';
 import CreditCardLimit from '@/Components/CreditCardLimit.vue';
 import EmptyState from '@/Components/EmptyState.vue';
@@ -84,8 +85,8 @@ onMounted(() => {
     }
 });
 
-const remove = (account: Account) => {
-    if (confirm(`Remover a conta "${account.name}"? Os lançamentos serão preservados.`)) {
+const remove = async (account: Account) => {
+    if (await confirmRemoval(`Remover a conta "${account.name}"? Os lançamentos serão preservados.`)) {
         router.delete(route('accounts.destroy', account.id));
     }
 };

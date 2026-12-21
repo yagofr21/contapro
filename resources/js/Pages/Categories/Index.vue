@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmRemoval } from '@/lib/confirmation';
 import Card from '@/Components/Card.vue';
 import EmptyState from '@/Components/EmptyState.vue';
 import Modal from '@/Components/Modal.vue';
@@ -33,8 +34,8 @@ const closeModal = () => {
     editing.value = null;
 };
 
-const remove = (category: Category) => {
-    if (confirm(`Remover a categoria "${category.name}"?`)) {
+const remove = async (category: Category) => {
+    if (await confirmRemoval(`Remover a categoria "${category.name}"?`)) {
         router.delete(route('categories.destroy', category.id));
     }
 };

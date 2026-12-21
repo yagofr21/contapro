@@ -6,7 +6,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createApp, DefineComponent, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Conta Pro';
+const appName = import.meta.env.VITE_APP_NAME || 'ContaPro';
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
@@ -22,6 +22,6 @@ createInertiaApp({
             .mount(el);
     },
     progress: {
-        color: '#1b6ef5',
+        color: '#465fff',
     },
 });

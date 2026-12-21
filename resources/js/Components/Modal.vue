@@ -31,7 +31,10 @@ watch(
 
         if (open) {
             previouslyFocusedElement.value = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-            nextTick(() => dialogRef.value?.focus());
+            nextTick(() => {
+                const dialog = dialogRef.value;
+                (dialog?.querySelector<HTMLElement>('[data-initial-focus]') ?? dialog)?.focus();
+            });
         } else {
             previouslyFocusedElement.value?.focus();
             previouslyFocusedElement.value = null;

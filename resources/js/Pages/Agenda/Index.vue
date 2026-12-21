@@ -27,6 +27,14 @@ const accountOptions = computed(() => {
     return [...options].map(([id, name]) => ({ id, name }));
 });
 const filtered = computed(() => filterAgenda(props.events, { month: month.value, currency: currency.value, account: account.value, type: type.value }));
+const nextDate = computed(() => filterAgenda(props.events, {
+    month: '', currency: currency.value, account: account.value, type: type.value,
+}).map(event => event.date).filter(date => date >= props.asOf).sort()[0]);
+const jumpToNext = () => {
+    if (!nextDate.value) return;
+    month.value = nextDate.value.slice(0, 7);
+    selectedDate.value = nextDate.value;
+};
 const summaries = computed(() => summarizeAgenda(filtered.value));
 const counts = computed(() => filtered.value.reduce<Record<string, number>>((result, event) => { result[event.date] = (result[event.date] ?? 0) + 1; return result; }, {}));
 const groups = computed(() => {
@@ -43,7 +51,7 @@ const monthLabel = computed(() => new Intl.DateTimeFormat('pt-BR', { month: 'lon
 const moveMonth = (offset: number) => { month.value = shiftMonth(month.value, offset); selectedDate.value = null; };
 const showToday = () => { month.value = props.asOf.slice(0, 7); selectedDate.value = props.asOf; };
 const money = (amount: string, code: string | null) => code ? formatMoney(amount, code) : `${formatDecimal(amount, 2, 4)} · moeda indisponível`;
-const dayLabel = (date: string) => date === props.asOf ? `Hoje · ${formatDate(date)}` : `${formatDate(date)}${date < props.asOf ? ' · anterior a hoje' : ''}`;
+const dayLabel = (date: string) => date === props.asOf ? `Hoje · ${formatDate(date)}` : `${formatDate(date)}${date < props.asOf ? ' · pendência anterior' : ''}`;
 const kindLabel = (event: AgendaEvent) => event.kind === 'schedule' ? 'Recorrência' : event.kind === 'installment' ? 'Parcela' : event.kind === 'transaction' ? 'Lançamento futuro' : 'Receita futura';
 const direction = (event: AgendaEvent) => isTransfer(event) ? (event.type === 'transfer_in' ? 'Transferência recebida' : 'Transferência enviada') : event.type === 'income' ? 'Entrada prevista' : 'Saída prevista';
 const icon = (event: AgendaEvent) => isTransfer(event) ? ArrowLeftRight : event.type === 'income' ? ArrowDownLeft : ArrowUpRight;
@@ -64,6 +72,7 @@ const icon = (event: AgendaEvent) => isTransfer(event) ? ArrowLeftRight : event.
       <label class="min-w-0 flex-1 basis-40 text-xs font-semibold">Conta<SelectInput v-model="account" aria-label="Conta da agenda" class="mt-2"><option value="">Todas as contas</option><option v-for="option in accountOptions" :key="option.id" :value="String(option.id)">{{ option.name }}</option></SelectInput></label>
       <label class="min-w-0 flex-1 basis-32 text-xs font-semibold">Moeda<SelectInput v-model="currency" aria-label="Moeda da agenda" class="mt-2"><option value="">Todas, sem conversão</option><option v-for="code in currencies" :key="code" :value="code">{{ code }}</option><option v-if="unknownCurrency" value="unknown">Moeda indisponível</option></SelectInput></label>
       <label class="min-w-0 flex-1 basis-40 text-xs font-semibold">Tipo<SelectInput v-model="type" aria-label="Tipo de movimento" class="mt-2"><option value="">Todos os movimentos</option><option value="income">Entradas previstas</option><option value="expense">Saídas previstas</option><option value="transfer">Transferências</option></SelectInput></label>
+      <button v-if="nextDate" type="button" class="cp-button self-end" @click="jumpToNext">Próximo evento · {{ formatDate(nextDate) }}</button>
     </form>
 
     <section class="cp-agenda-summary mt-5 rounded-[20px] p-6" aria-label="Resumo do mês selecionado" aria-live="polite">

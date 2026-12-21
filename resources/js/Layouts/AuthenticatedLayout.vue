@@ -13,6 +13,9 @@ import {
     ChartNoAxesCombined,
     CheckCircle2,
     ChevronDown,
+    Eye,
+    EyeOff,
+    Search,
     Gauge,
     Landmark,
     LayoutDashboard,
@@ -29,6 +32,7 @@ import {
     WalletCards,
     X,
 } from '@lucide/vue';
+import { confirmationMessage, decide } from '@/lib/confirmation';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
@@ -94,6 +98,36 @@ const sections: NavSection[] = [
         { label: 'Bancos', route: 'banks.index', pattern: 'banks.*', icon: Landmark },
     ] },
 ];
+
+const privacyKey = `contapro:private:${page.props.auth.user.id}`;
+const privateMode = ref(sessionStorage.getItem(privacyKey) === '1');
+const commandsOpen = ref(false);
+const query = ref('');
+const destinations = computed(() => sections.flatMap(section => section.items)
+    .filter(item => item.label.toLocaleLowerCase('pt-BR').includes(query.value.trim().toLocaleLowerCase('pt-BR'))));
+function togglePrivacy() {
+    privateMode.value = !privateMode.value;
+    sessionStorage.setItem(privacyKey, privateMode.value ? '1' : '0');
+    dismissToast();
+}
+function openCommands() {
+    query.value = '';
+    commandsOpen.value = true;
+}
+function handleShortcut(event: KeyboardEvent) {
+    if (!event.altKey || event.ctrlKey || event.metaKey || event.repeat || event.isComposing
+        || document.querySelector('[role="dialog"]')
+        || (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]'))) return;
+    if (event.code === 'KeyK') openCommands();
+    else if (event.code === 'KeyP') togglePrivacy();
+    else return;
+    event.preventDefault();
+}
+onMounted(() => window.addEventListener('keydown', handleShortcut));
+onUnmounted(() => {
+    window.removeEventListener('keydown', handleShortcut);
+    decide(false);
+});
 
 const collapsed = ref(false);
 const openSections = ref<Record<string, boolean>>({});
@@ -161,28 +195,59 @@ onMounted(() => {
           <Link v-for="item in sectionVisible(section.key) ? section.items : []" :key="item.route" :href="route(item.route)" :aria-current="route().current(item.pattern) ? 'page' : undefined" class="cp-nav-link mb-1 flex min-h-11 items-center rounded-[13px] text-[13px] font-medium transition" :class="[collapsed ? 'justify-center' : 'gap-3 px-3', route().current(item.pattern) ? 'cp-nav-active' : 'text-slate-300 hover:bg-white/5 hover:text-white']" :title="collapsed ? item.label : undefined" :aria-label="collapsed ? item.label : undefined"><component :is="item.icon" :size="18" class="shrink-0" aria-hidden="true" /><span v-if="!collapsed" class="truncate">{{ item.label }}</span><span v-if="!collapsed && route().current(item.pattern)" class="ml-auto h-1.5 w-1.5 rounded-full bg-[#101c35]" /></Link>
         </section>
       </nav>
-      <div class="m-3 rounded-2xl border border-white/10 bg-white/5 p-3" :class="collapsed ? 'grid place-items-center' : 'flex items-center gap-3'"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#20d5b0]/15 text-xs font-bold text-[#55e4c7]">{{ initial }}</span><div v-if="!collapsed" class="min-w-0"><p class="truncate text-xs font-semibold text-white">{{ user.name }}</p><p class="mt-1 truncate text-[10px] text-slate-400">{{ user.email }}</p></div></div>
+      <div class="m-3 rounded-2xl border border-white/10 bg-white/5 p-3" :class="collapsed ? 'grid place-items-center' : 'flex items-center gap-3'"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#20d5b0]/15 text-xs font-bold text-[#55e4c7]">{{ initial }}</span><div v-if="!collapsed" class="min-w-0"><p class="truncate text-xs font-semibold text-white">{{ privateMode ? 'Perfil' : user.name }}</p><p class="mt-1 truncate text-[10px] text-slate-400">{{ privateMode ? 'Privado' : user.email }}</p></div></div>
     </aside>
     <div class="relative transition-[padding] duration-200" :class="collapsed ? 'lg:pl-[112px]' : 'lg:pl-[280px]'">
       <header class="cp-app-header sticky top-0 z-30 flex h-20 items-center justify-between gap-3 px-4 sm:px-7 lg:px-9">
         <div class="flex min-w-0 items-center gap-3">
           <button class="cp-header-control lg:hidden" aria-label="Abrir menu" @click="menuOpen = true"><Menu :size="19" /></button>
-          <AppLogo class="h-8 w-8 lg:hidden" />
+          <AppLogo class="hidden h-8 w-8 min-[400px]:block lg:hidden" />
           <button class="cp-header-control hidden lg:grid" aria-label="Alternar menu lateral" @click="toggleCollapsed"><PanelLeftClose v-if="!collapsed" :size="18" /><PanelLeft v-else :size="18" /></button>
           <div v-if="currentContext" class="hidden min-w-0 items-center gap-2 text-xs sm:flex"><span v-if="currentContext.section !== currentContext.item" class="text-slate-500 dark:text-slate-400">{{ currentContext.section }} <span class="mx-1 text-slate-300">/</span></span><span class="truncate font-semibold text-slate-700 dark:text-slate-200">{{ currentContext.item }}</span></div>
         </div>
         <div class="flex items-center gap-2 sm:gap-4">
+          <button class="cp-header-control" aria-label="Buscar página" aria-keyshortcuts="Alt+K" title="Buscar página (Alt+K)" @click="openCommands"><Search :size="18" /></button>
+          <button class="cp-header-control" :aria-label="privateMode ? 'Mostrar dados' : 'Ocultar dados'" aria-keyshortcuts="Alt+P" title="Privacidade (Alt+P)" @click="togglePrivacy"><EyeOff v-if="privateMode" :size="18" /><Eye v-else :size="18" /></button>
           <button class="cp-header-control" aria-label="Alternar tema" @click="applyTheme(!isDark)"><Sun v-if="isDark" :size="18" /><Moon v-else :size="18" /></button>
           <div class="hidden h-7 w-px bg-slate-200 dark:bg-slate-700 sm:block" />
-          <Dropdown align="right" width="48"><template #trigger><button class="flex min-h-11 items-center gap-2.5 rounded-xl px-1 text-sm font-semibold"><span class="grid h-10 w-10 place-items-center rounded-[14px] bg-[#e4eaf5] text-sm font-semibold text-[#273c62] dark:bg-slate-800 dark:text-slate-200">{{ initial }}</span><span class="hidden text-left sm:block"><span class="block text-xs font-semibold">{{ user.name }}</span><span class="mt-0.5 block text-[10px] font-normal text-slate-500 dark:text-slate-400">Minha conta</span></span><ChevronDown :size="13" class="text-slate-500" /></button></template><template #content><DropdownLink :href="route('profile.edit')">Meu perfil</DropdownLink><DropdownLink :href="route('logout')" method="post" as="button">Sair</DropdownLink></template></Dropdown>
+          <Dropdown align="right" width="48"><template #trigger><button class="flex min-h-11 items-center gap-2.5 rounded-xl px-1 text-sm font-semibold"><span class="grid h-10 w-10 place-items-center rounded-[14px] bg-[#e4eaf5] text-sm font-semibold text-[#273c62] dark:bg-slate-800 dark:text-slate-200">{{ initial }}</span><span class="hidden text-left sm:block"><span class="block text-xs font-semibold">{{ privateMode ? 'Perfil' : user.name }}</span><span class="mt-0.5 block text-[10px] font-normal text-slate-500 dark:text-slate-400">Minha conta</span></span><ChevronDown :size="13" class="text-slate-500" /></button></template><template #content><DropdownLink :href="route('profile.edit')">Meu perfil</DropdownLink><DropdownLink :href="route('logout')" method="post" as="button">Sair</DropdownLink></template></Dropdown>
         </div>
       </header>
-      <div v-if="toast" role="status" aria-live="polite" aria-atomic="true" class="fixed right-4 top-24 z-[60] flex w-[calc(100%-2rem)] max-w-sm gap-3 rounded-2xl border bg-white p-5 shadow-xl dark:bg-slate-900" :class="toast.tone === 'error' ? 'border-rose-200 dark:border-rose-900' : 'border-emerald-200 dark:border-emerald-900'"><span class="mt-0.5" :class="toast.tone === 'error' ? 'text-rose-600' : 'text-emerald-600'"><AlertCircle v-if="toast.tone === 'error'" :size="21" /><CheckCircle2 v-else :size="21" /></span><div class="min-w-0 flex-1"><p class="text-sm font-semibold">{{ toast.title }}</p><p v-if="toast.detail" class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">{{ toast.detail }}</p></div><button aria-label="Fechar notificação" class="grid h-11 w-11 shrink-0 place-items-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800" @click="dismissToast"><X :size="17" /></button></div>
-      <main id="main-content" tabindex="-1" class="mx-auto max-w-[1500px] px-4 pb-32 pt-5 sm:px-7 lg:px-9 lg:pb-10 lg:pt-7"><slot /></main>
+      <div v-if="toast && !privateMode" role="status" aria-live="polite" aria-atomic="true" class="fixed right-4 top-24 z-[60] flex w-[calc(100%-2rem)] max-w-sm gap-3 rounded-2xl border bg-white p-5 shadow-xl dark:bg-slate-900" :class="toast.tone === 'error' ? 'border-rose-200 dark:border-rose-900' : 'border-emerald-200 dark:border-emerald-900'"><span class="mt-0.5" :class="toast.tone === 'error' ? 'text-rose-600' : 'text-emerald-600'"><AlertCircle v-if="toast.tone === 'error'" :size="21" /><CheckCircle2 v-else :size="21" /></span><div class="min-w-0 flex-1"><p class="text-sm font-semibold">{{ toast.title }}</p><p v-if="toast.detail" class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">{{ toast.detail }}</p></div><button aria-label="Fechar notificação" class="grid h-11 w-11 shrink-0 place-items-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800" @click="dismissToast"><X :size="17" /></button></div>
+      <main id="main-content" tabindex="-1" class="mx-auto max-w-[1500px] px-4 pb-32 pt-5 sm:px-7 lg:px-9 lg:pb-10 lg:pt-7">
+        <section v-if="privateMode" class="mx-auto max-w-lg py-20 text-center">
+          <EyeOff class="mx-auto text-brand-600 dark:text-brand-300" :size="36" />
+          <h1 class="mt-5 text-2xl font-bold">Dados ocultos</h1>
+          <p class="my-4 text-sm">A área financeira está protegida nesta aba. Use Alt + P para voltar.</p>
+          <button class="cp-button" @click="togglePrivacy">Mostrar dados</button>
+        </section>
+        <div v-show="!privateMode" class="min-w-0"><slot /></div>
+      </main>
     </div>
     <nav aria-label="Atalhos no celular" class="cp-mobile-nav fixed inset-x-3 bottom-3 z-30 grid grid-cols-5 rounded-[22px] border px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden">
-      <Link v-for="item in [{ label: 'Início', route: 'dashboard', pattern: 'dashboard', icon: LayoutDashboard }, { label: 'Movimentos', route: 'transactions.index', pattern: 'transactions.*', icon: ArrowLeftRight }, { label: 'Agenda', route: 'agenda.index', pattern: 'agenda.*', icon: CalendarClock }, { label: 'Contas', route: 'accounts.index', pattern: 'accounts.*', icon: WalletCards }]" :key="item.route" :href="route(item.route)" :aria-current="route().current(item.pattern) ? 'page' : undefined" class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-semibold" :class="route().current(item.pattern) ? 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400'"><component :is="item.icon" :size="19" aria-hidden="true" />{{ item.label }}</Link><button class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-semibold text-slate-500 dark:text-slate-400" @click="menuOpen = true"><Menu :size="19" aria-hidden="true" />Mais</button>
+      <Link v-for="item in [{ label: 'Início', route: 'dashboard', pattern: 'dashboard', icon: LayoutDashboard }, { label: 'Extrato', route: 'transactions.index', pattern: 'transactions.*', icon: ArrowLeftRight }, { label: 'Agenda', route: 'agenda.index', pattern: 'agenda.*', icon: CalendarClock }, { label: 'Contas', route: 'accounts.index', pattern: 'accounts.*', icon: WalletCards }]" :key="item.route" :href="route(item.route)" :aria-current="route().current(item.pattern) ? 'page' : undefined" class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-semibold" :class="route().current(item.pattern) ? 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400'"><component :is="item.icon" :size="19" aria-hidden="true" />{{ item.label }}</Link><button class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-semibold text-slate-500 dark:text-slate-400" @click="menuOpen = true"><Menu :size="19" aria-hidden="true" />Mais</button>
     </nav>
+    <Modal :show="commandsOpen" title="Ir para" max-width="md" @close="commandsOpen = false">
+      <div class="p-5">
+        <input v-model="query" data-initial-focus type="search" class="form-control w-full" aria-label="Buscar destino" placeholder="Buscar página…" />
+        <nav class="mt-3 max-h-[45vh] overflow-auto" aria-label="Resultados">
+          <Link v-for="item in destinations" :key="item.route" :href="route(item.route)" class="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm hover:bg-brand-50 dark:hover:bg-slate-800" @click="commandsOpen = false">
+            <component :is="item.icon" :size="17" />{{ item.label }}
+          </Link>
+          <p v-if="!destinations.length" role="status">Nenhuma página encontrada.</p>
+        </nav>
+        <p class="mt-4 text-xs text-stone-600 dark:text-slate-300">Alt + K para buscar · Alt + P para privacidade · Esc para fechar</p>
+      </div>
+    </Modal>
+    <Modal :show="Boolean(confirmationMessage)" title="Confirmar ação" max-width="md" @close="decide(false)">
+      <div class="p-5">
+        <p class="break-words">{{ confirmationMessage }}</p>
+        <div class="mt-6 flex justify-end gap-3">
+          <button class="min-h-11 px-4" @click="decide(false)">Cancelar</button>
+          <button class="min-h-11 rounded-xl bg-rose-700 px-4 font-semibold text-white" @click="decide(true)">{{ confirmationMessage.startsWith('Descartar') ? 'Descartar' : 'Remover' }}</button>
+        </div>
+      </div>
+    </Modal>
     <Modal :show="menuOpen" max-width="sm" title="Seu espaço financeiro" @close="menuOpen = false"><nav aria-label="Menu principal no celular" class="px-4 pb-5"><section v-for="section in sections" :key="section.key"><h2 class="px-3 pb-2 pt-5 text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">{{ section.label }}</h2><Link v-for="item in section.items" :key="item.route" :href="route(item.route)" :aria-current="route().current(item.pattern) ? 'page' : undefined" class="flex min-h-12 items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium" :class="route().current(item.pattern) ? 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300' : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800'" @click="menuOpen = false"><component :is="item.icon" :size="18" aria-hidden="true" />{{ item.label }}</Link></section></nav></Modal>
   </div>
 </template>

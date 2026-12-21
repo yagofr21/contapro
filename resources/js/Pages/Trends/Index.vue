@@ -19,12 +19,14 @@ const ceiling = ref('');
 const palette = useChartPalette();
 const page = usePage();
 const ceilingKey = computed(() => `contapro:teto:${page.props.auth.user?.id}:${props.forecast.currency}`);
-watch(ceilingKey, key => { ceiling.value = localStorage.getItem(key) ?? ''; }, { immediate: true });
+watch(ceilingKey, key => { ceiling.value = sessionStorage.getItem(key) ?? ''; }, { immediate: true });
 const saveCeiling = () => {
-    if (ceiling.value === '') localStorage.removeItem(ceilingKey.value);
-    else if (validMoney(ceiling.value)) localStorage.setItem(ceilingKey.value, ceiling.value);
+    if (ceiling.value === '') sessionStorage.removeItem(ceilingKey.value);
+    else if (validMoney(ceiling.value)) sessionStorage.setItem(ceilingKey.value, ceiling.value);
 };
+const loading = ref(false);
 const changeFilters = (currency: string, history: number) => router.get(route('trends.index'), { currency, forecast_history: history }, {
+    onStart: () => { loading.value = true; }, onFinish: () => { loading.value = false; },
     only: ['forecast'], preserveState: true, preserveScroll: true, replace: true,
 });
 const selected = (event: Event) => (event.target as HTMLSelectElement).value;
@@ -61,6 +63,7 @@ const categories = computed(() => {
     }).sort((a, b) => a.total === b.total ? a.name.localeCompare(b.name) : a.total > b.total ? -1 : 1);
 });
 const chart = computed(() => ({
+    ...palette.value.motion,
     color: ['#d97706', '#2563eb', '#64748b', '#60a5fa', '#059669'],
     tooltip: { trigger: 'axis', confine: true, valueFormatter: (value: number) => money(String(value)) },
     legend: { bottom: 0, type: 'scroll', textStyle: { color: palette.value.text } },
@@ -88,10 +91,10 @@ const panel = 'rounded-2xl border border-stone-200 bg-white p-4 sm:p-6 dark:bord
         <p class="mt-1 text-sm text-stone-600 dark:text-slate-400">Acompanhe os compromissos, a margem e o encerramento de parcelas.</p>
       </header>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <label class="text-xs font-semibold">Moeda<select :value="forecast.currency" :class="control" @change="changeFilters(selected($event), forecast.history_window)"><option v-for="currency in currencies" :key="currency">{{ currency }}</option></select></label>
+        <label class="text-xs font-semibold">Moeda<select :disabled="loading" :value="forecast.currency" :class="control" @change="changeFilters(selected($event), forecast.history_window)"><option v-for="currency in currencies" :key="currency">{{ currency }}</option></select></label>
         <label class="text-xs font-semibold">Horizonte<select v-model.number="horizon" :class="control"><option v-for="value in [3, 6, 9, 12]" :key="value" :value="value">{{ value }} meses</option></select></label>
-        <label class="text-xs font-semibold">Histórico<select :value="forecast.history_window" :class="control" @change="changeFilters(forecast.currency, Number(selected($event)))"><option v-for="value in [3, 6, 12]" :key="value" :value="value">{{ value }} meses</option></select></label>
-        <label class="text-xs font-semibold">Teto mensal de despesas<input :value="ceiling" type="number" inputmode="decimal" min="0" step="0.01" :class="control" placeholder="Opcional" @input="ceiling = selected($event)" @change="saveCeiling" /></label>
+        <label class="text-xs font-semibold">Histórico<select :disabled="loading" :value="forecast.history_window" :class="control" @change="changeFilters(forecast.currency, Number(selected($event)))"><option v-for="value in [3, 6, 12]" :key="value" :value="value">{{ value }} meses</option></select></label>
+        <label class="text-xs font-semibold">Teto mensal nesta aba<input :value="ceiling" type="number" inputmode="decimal" min="0" step="0.01" :class="control" placeholder="Opcional" @input="ceiling = selected($event)" @change="saveCeiling" /></label>
       </div>
       <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div :class="panel"><dt class="text-xs text-stone-600 dark:text-slate-400">Receita média histórica</dt><dd class="mt-2 text-lg font-bold">{{ forecast.history_count ? money(forecast.average_income) : '—' }}</dd></div>
@@ -100,7 +103,8 @@ const panel = 'rounded-2xl border border-stone-200 bg-white p-4 sm:p-6 dark:bord
         <div :class="panel"><dt class="text-xs text-stone-600 dark:text-slate-400">Próximo alívio{{ reliefByMonth[0] ? ' · ' + formatMonth(reliefByMonth[0][0]) : '' }}</dt><dd class="mt-2 text-lg font-bold text-emerald-700 dark:text-emerald-300">{{ reliefByMonth[0] ? money(reliefByMonth[0][1]) : '—' }}</dd></div>
       </dl>
 
-      <section :class="panel">
+      <p v-if="loading" role="status">Atualizando projeção…</p>
+      <section :aria-busy="loading" :class="panel">
         <h2 class="font-bold">Linha do tempo financeira</h2>
         <p class="mt-1 text-sm text-stone-600 dark:text-slate-400">* Mês em andamento, a partir da posição de {{ formatDate(forecast.as_of) }}.<span v-if="moneyUnits(largest.committed) > 0n"> Maior compromisso previsto em {{ formatMonth(largest.month) }} · {{ money(largest.committed) }}.</span></p>
         <div class="mt-4 h-72 min-w-0">

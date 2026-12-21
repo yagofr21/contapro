@@ -13,6 +13,14 @@ import { ref } from 'vue';
 
 const props = defineProps<{ account: Account; paymentAccounts: { id: number; name: string; currency: string }[]; banks: BankOption[] }>();
 
+function tilt(event: PointerEvent) {
+    if (event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const card = event.currentTarget as HTMLElement;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--tilt-x', ((0.5 - (event.clientY - rect.top) / rect.height) * 12) + 'deg');
+    card.style.setProperty('--tilt-y', (((event.clientX - rect.left) / rect.width - 0.5) * 16) + 'deg');
+}
+
 const paymentOpen = ref(false);
 const selectedCycle = ref<string>();
 const openPayment = (cycle?: string) => { selectedCycle.value = cycle; paymentOpen.value = true; };
@@ -38,8 +46,9 @@ const statusLabels: Record<string, string> = {
     </PageHeader>
 
     <section v-if="account.credit_card" class="cp-card-overview mt-6 grid gap-4 lg:grid-cols-4">
-      <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">
-        <div class="flex items-start justify-between gap-4"><div><p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-500">Fatura em aberto</p><p class="financial-value mt-2 text-3xl font-bold text-rose-700 dark:text-rose-300 ">{{ formatMoney(account.credit_card.current_invoice, account.currency) }}</p></div><span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-stone-600 dark:bg-slate-800 dark:text-slate-300">{{ statusLabels[account.credit_card.status] }}</span></div>
+      <article class="cp-invoice min-w-0 rounded-2xl border p-5 lg:col-span-2" @pointermove="tilt">
+        <div class="mb-6 flex items-center justify-between gap-3 text-sm font-semibold"><span class="break-words">{{ meta?.label ?? account.name }}</span><CreditCard class="shrink-0 text-teal-300" aria-hidden="true" /></div>
+        <div class="flex flex-wrap items-start justify-between gap-4"><div><p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-500">Fatura em aberto</p><p class="financial-value mt-2 text-3xl font-bold text-rose-700 dark:text-rose-300 ">{{ formatMoney(account.credit_card.current_invoice, account.currency) }}</p></div><span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-stone-600 dark:bg-slate-800 dark:text-slate-300">{{ statusLabels[account.credit_card.status] }}</span></div>
         <p class="mt-3 text-sm text-stone-600 dark:text-slate-400">Ciclo {{ formatDate(account.credit_card.current_invoice_start) }} a {{ formatDate(account.credit_card.current_invoice_end) }} · vence em {{ formatDate(account.credit_card.next_due) }}</p>
       </article>
       <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"><p class="text-xs font-semibold uppercase tracking-[0.2em] text-stone-600 dark:text-slate-400">Saldo vencido</p><p class="mt-2 text-2xl font-bold" :class="Number(account.credit_card.overdue_balance) > 0 ? 'text-rose-700 dark:text-rose-300 ' : 'text-stone-900 dark:text-white'">{{ formatMoney(account.credit_card.overdue_balance, account.currency) }}</p></article>
@@ -83,7 +92,12 @@ const statusLabels: Record<string, string> = {
 
 <style scoped>
 .cp-card-overview > article { border-radius:1rem; border-color:#e3e8f1; box-shadow:none; }
-.cp-card-overview > article:first-child { background:#101c35; border-color:#101c35; color:white; border-top:4px solid #20d5b0; }
+.cp-card-overview > article:first-child { background:linear-gradient(118deg,#101c35 48%,#194060); border-color:#101c35; color:white; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .cp-invoice { transform-style:preserve-3d; transition: transform 180ms ease-out, box-shadow 180ms; }
+    .cp-invoice:hover { transform: perspective(950px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)); box-shadow:0 16px 28px #101c3520; }
+    .cp-invoice > div { transform:translateZ(12px); }
+ }
 .cp-card-overview > article:first-child p { color:#b8c8df; }
 .cp-card-overview > article:first-child .financial-value { color:white; }
 :global(.dark .cp-card-overview > article) { border-color:#26334b; }

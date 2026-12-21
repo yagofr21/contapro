@@ -1,6 +1,6 @@
 @layer theme, metronic, base, components, utilities;
 @import "./metronic/style.bundle.css" layer(metronic);
-@import "tailwindcss";
+@import "tailwindcss" source("../");
 
 @theme {
     --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -157,3 +157,24 @@ main { min-width: 0; }
 .dark .cp-app-shell main thead th { color: #a5b5cf; border-bottom-color: #25324a; }
 .dark .cp-app-shell main tbody td { border-bottom-color: #25324a; }
 .dark .cp-app-shell main tbody tr:hover { background-color: #17243d; }
+
+html { scroll-padding-block: 6rem 7rem; }
+.cp-app-shell :focus-visible { outline: 3px solid var(--color-brand-600); outline-offset: 3px; }
+.dark .cp-app-shell :focus-visible, .cp-app-shell aside :focus-visible { outline-color: #9baeff; }
+.cp-stat-card { container-type: inline-size; }
+.cp-stat-card .financial-value { font-size: clamp(1rem, 8.5cqi, 1.6rem); }
+.cp-mobile-nav :is(a,button) { min-width: 0; }
+@media (max-width: 639px) {
+    .cp-app-shell main :is(input:not([type="checkbox"],[type="radio"]),select,textarea) { font-size: 1rem; }
+}
+@media (max-width: 359px) {
+    .cp-mobile-nav { inset-inline: 4px; padding-inline: 2px; }
+    .cp-mobile-nav :is(a,button) { font-size: 10px; }
+}
+@media print {
+    .cp-app-shell :is(aside,header,nav,button,form,[role="status"]), .cp-reports a { display: none !important; }
+    .cp-app-shell > div { padding: 0 !important; }
+    .cp-reports { background: white; color: black; }
+    .cp-reports :is(article, li, tr) { break-inside: avoid; }
+    .cp-reports * { color: black !important; background-color: white !important; }
+}

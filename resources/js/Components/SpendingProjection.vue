@@ -49,14 +49,14 @@ const control = 'mt-1 block min-h-11 w-full rounded-lg border-stone-300 bg-white
       <h2 id="projection-title" class="flex items-center gap-2 text-lg font-bold"><TrendingUp :size="20" /> Olhe para a frente</h2>
       <Link :href="route('trends.index', { currency: forecast.currency, forecast_history: forecast.history_window })" class="text-sm font-semibold text-brand-700 dark:text-brand-300">Ver tendências</Link>
     </div>
-    <div class="mt-4 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
+    <div class="mt-4 grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
       <div>
         <p class="text-sm text-stone-600 dark:text-slate-400">Saldo disponível em {{ formatDate(forecast.as_of) }} · <strong>{{ money(forecast.opening_balance) }}</strong></p>
-        <dl class="mt-4 grid grid-cols-2 gap-3">
-          <div><dt class="text-xs text-stone-600 dark:text-slate-400">Ritmo atual</dt><dd class="mt-1 text-xl font-bold" :class="Number(final.month.balance) < 0 ? 'text-rose-700 dark:text-rose-300' : 'text-emerald-700 dark:text-emerald-300'">{{ money(final.month.balance) }}</dd></div>
-          <div><dt class="text-xs text-stone-600 dark:text-slate-400">Cenário simulado</dt><dd class="mt-1 text-xl font-bold" :class="final.balance < 0n ? 'text-rose-700 dark:text-rose-300' : 'text-emerald-700 dark:text-emerald-300'">{{ money(final.balance) }}</dd></div>
-          <div><dt class="text-xs text-stone-600 dark:text-slate-400">Diferença no saldo final</dt><dd class="font-semibold">{{ money(difference) }}</dd></div>
-          <div><dt class="text-xs text-stone-600 dark:text-slate-400">Economia em despesas</dt><dd class="font-semibold">{{ money(savings) }}</dd></div>
+        <dl class="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3">
+          <div><dt class="text-xs text-stone-600 dark:text-slate-400">Ritmo atual</dt><dd class="financial-value mt-1 text-xl font-bold" :class="Number(final.month.balance) < 0 ? 'text-rose-700 dark:text-rose-300' : 'text-emerald-700 dark:text-emerald-300'">{{ money(final.month.balance) }}</dd></div>
+          <div><dt class="text-xs text-stone-600 dark:text-slate-400">Cenário simulado</dt><dd class="financial-value mt-1 text-xl font-bold" :class="final.balance < 0n ? 'text-rose-700 dark:text-rose-300' : 'text-emerald-700 dark:text-emerald-300'">{{ money(final.balance) }}</dd></div>
+          <div><dt class="text-xs text-stone-600 dark:text-slate-400">Diferença no saldo final</dt><dd class="financial-value font-semibold">{{ money(difference) }}</dd></div>
+          <div><dt class="text-xs text-stone-600 dark:text-slate-400">Economia em despesas</dt><dd class="financial-value font-semibold">{{ money(savings) }}</dd></div>
         </dl>
         <svg class="mt-3 h-36 w-full" viewBox="0 0 400 155" role="img" aria-label="Evolução mensal do saldo. Os valores dos dois cenários estão na tabela abaixo.">
           <line x1="12" :y1="y(0)" x2="388" :y2="y(0)" stroke="currentColor" class="text-stone-200 dark:text-slate-700" />
@@ -80,11 +80,11 @@ const control = 'mt-1 block min-h-11 w-full rounded-lg border-stone-300 bg-white
     </div>
     <details class="mt-5 border-t border-stone-200 pt-4 text-sm dark:border-slate-700">
       <summary class="cursor-pointer font-semibold">Detalhamento mês a mês</summary>
-      <dl v-if="forecast.history_count" class="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
-        <div><dt class="text-stone-600 dark:text-slate-400">Recorrentes · média</dt><dd class="font-semibold">{{ money(forecast.expense_history.recurring) }}</dd></div>
-        <div><dt class="text-stone-600 dark:text-slate-400">Parcelas · média</dt><dd class="font-semibold">{{ money(forecast.expense_history.installments) }}</dd></div>
-        <div><dt class="text-stone-600 dark:text-slate-400">Variáveis · média</dt><dd class="font-semibold">{{ money(forecast.expense_history.variable) }}</dd></div>
-        <div><dt class="text-stone-600 dark:text-slate-400">Extraordinárias · média</dt><dd class="font-semibold">{{ money(forecast.expense_history.extraordinary) }}</dd></div>
+      <dl v-if="forecast.history_count" class="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3 text-xs">
+        <div><dt class="text-stone-600 dark:text-slate-400">Recorrentes · média</dt><dd class="financial-value font-semibold">{{ money(forecast.expense_history.recurring) }}</dd></div>
+        <div><dt class="text-stone-600 dark:text-slate-400">Parcelas · média</dt><dd class="financial-value font-semibold">{{ money(forecast.expense_history.installments) }}</dd></div>
+        <div><dt class="text-stone-600 dark:text-slate-400">Variáveis · média</dt><dd class="financial-value font-semibold">{{ money(forecast.expense_history.variable) }}</dd></div>
+        <div><dt class="text-stone-600 dark:text-slate-400">Extraordinárias · média</dt><dd class="financial-value font-semibold">{{ money(forecast.expense_history.extraordinary) }}</dd></div>
       </dl>
       <div class="mt-2 overflow-x-auto">
         <table class="w-full whitespace-nowrap text-left text-xs">

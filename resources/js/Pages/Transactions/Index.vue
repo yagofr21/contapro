@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmRemoval } from '@/lib/confirmation';
 import EmptyState from '@/Components/EmptyState.vue';
 import Modal from '@/Components/Modal.vue';
 import PageHeader from '@/Components/PageHeader.vue';
@@ -94,8 +95,8 @@ const clearFilters = () => {
     Object.assign(form, { currency: '', account_id: '', category_id: '', type: '', status: '', from: '', to: '', search: '' });
     applyFilters();
 };
-const remove = (transaction: Transaction) => {
-    if (confirm('Remover este lançamento?')) {
+const remove = async (transaction: Transaction) => {
+    if (await confirmRemoval('Remover este lançamento?')) {
         router.delete(route('transactions.destroy', transaction.id));
     }
 };
@@ -116,7 +117,10 @@ const typePresentation = (transaction: Transaction) => {
       </template>
     </PageHeader>
 
-    <QuickTransactions :templates="templates" :accounts="accounts" :categories="categories" :today="today" />
+    <details class="mt-4" :open="templates.length > 0">
+      <summary class="cursor-pointer py-3 text-sm font-semibold text-brand-700 dark:text-brand-300">Atalhos de lançamento ({{ templates.length }})</summary>
+      <QuickTransactions :templates="templates" :accounts="accounts" :categories="categories" :today="today" />
+    </details>
 
     <section v-if="summaries.length" class="mt-6 grid gap-3">
       <article v-for="summary in summaries" :key="summary.currency" class="cp-summary-card rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">

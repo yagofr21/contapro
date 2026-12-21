@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmRemoval } from '@/lib/confirmation';
 import FinanceHero from '@/Components/FinanceHero.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
@@ -11,8 +12,8 @@ import { Landmark, Pencil, Plus, Trash2 } from '@lucide/vue';
 
 defineProps<{ banks: Bank[] }>();
 
-const remove = (bank: Bank) => {
-    if (confirm(`Remover o banco "${bank.label}"?`)) {
+const remove = async (bank: Bank) => {
+    if (await confirmRemoval(`Remover o banco "${bank.label}"?`)) {
         router.delete(route('banks.destroy', bank.id));
     }
 };

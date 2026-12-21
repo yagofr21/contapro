@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmRemoval } from '@/lib/confirmation';
 import Card from '@/Components/Card.vue';
 import EmptyState from '@/Components/EmptyState.vue';
 import PageHeader from '@/Components/PageHeader.vue';
@@ -27,8 +28,8 @@ const periodLabel = (budget: Budget) => {
     if (budget.period === 'yearly') return `Ano iniciado em ${formatDate(budget.starts_on)}`;
     return `${formatDate(budget.starts_on)} a ${budget.ends_on ? formatDate(budget.ends_on) : ''}`;
 };
-const remove = (budget: Budget) => {
-    if (confirm(`Remover o orçamento de ${budget.category_name}?`)) {
+const remove = async (budget: Budget) => {
+    if (await confirmRemoval(`Remover o orçamento de ${budget.category_name}?`)) {
         router.delete(route('budgets.destroy', budget.id));
     }
 };

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmRemoval } from '@/lib/confirmation';
 import Card from '@/Components/Card.vue';
 import InputError from '@/Components/InputError.vue';
 import PageHeader from '@/Components/PageHeader.vue';
@@ -25,8 +26,8 @@ const confirmImport = () => {
     if (!props.batch) return;
     confirmation.post(route('imports.confirm', props.batch.id));
 };
-const discard = () => {
-    if (props.batch && window.confirm('Descartar esta prévia?')) router.delete(route('imports.destroy', props.batch.id));
+const discard = async () => {
+    if (props.batch && await confirmRemoval('Descartar esta prévia?')) router.delete(route('imports.destroy', props.batch.id));
 };
 </script>
 

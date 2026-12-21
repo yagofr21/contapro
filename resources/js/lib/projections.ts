@@ -45,3 +45,29 @@ export function simulateForecast(forecast: FinancialForecast, horizon: number, i
 }
 
 export const estimateGoal = (remaining: number, contribution: number): number | null => remaining <= 0 ? 0 : contribution > 0 ? Math.ceil(remaining / contribution) : null;
+
+/** Annual samples in fixed-point units. Round monthly interest to four decimal places. */
+export function projectWealth(position: string, deposit: string, monthlyBasisPoints: number, years: number) {
+    let balance = moneyUnits(position);
+    const contribution = moneyUnits(deposit);
+    const yearly = [balance];
+    for (let month = 1; month <= years * 12; month++) {
+        const interest = (nonnegative(balance) * BigInt(monthlyBasisPoints) + 5000n) / 10000n;
+        balance += contribution + interest;
+        if (month % 12 === 0) yearly.push(balance);
+    }
+    return yearly;
+}
+
+export function reportFlows(income: string, expenses: string, net: string) {
+    const incoming = moneyUnits(income);
+    const outgoing = moneyUnits(expenses);
+    const difference = moneyUnits(net);
+    if (incoming < 0n || outgoing < 0n || incoming - outgoing !== difference) return [];
+    return [
+        { source: 'Receitas', target: 'Fluxo', units: incoming },
+        { source: 'Déficit', target: 'Fluxo', units: -difference },
+        { source: 'Fluxo', target: 'Despesas', units: outgoing },
+        { source: 'Fluxo', target: 'Sobra', units: difference },
+    ].filter(item => item.units > 0n);
+}

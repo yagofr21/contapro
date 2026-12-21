@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmRemoval } from '@/lib/confirmation';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { formatDate, formatMoney } from '@/lib/format';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
@@ -63,8 +64,8 @@ const confirm = () => {
     if (props.reconciliation.status !== 'previewed') return;
     confirmation.post(route('reconciliations.confirm', props.reconciliation.id));
 };
-const discard = () => {
-    if (window.confirm('Descartar esta prévia?')) {
+const discard = async () => {
+    if (await confirmRemoval('Descartar esta prévia?')) {
         router.delete(route('reconciliations.destroy', props.reconciliation.id));
     }
 };
@@ -75,6 +76,7 @@ const discard = () => {
   <AuthenticatedLayout>
     <Link :href="route('reconciliations.index')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 dark:text-slate-400 hover:text-brand-600"><ArrowLeft :size="14" />Conciliações</Link>
 
+    <h1 class="mt-4 text-3xl font-semibold tracking-tight">Conciliação de extrato</h1>
     <section class="mt-3 overflow-hidden rounded-3xl bg-slate-950 text-white shadow-xl">
       <div class="flex flex-col gap-5 border-b border-slate-800 p-6 lg:flex-row lg:items-center lg:justify-between">
         <div>

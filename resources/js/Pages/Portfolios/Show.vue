@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmRemoval } from '@/lib/confirmation';
 import PageHeader from '@/Components/PageHeader.vue';
 import Card from '@/Components/Card.vue';
 import EmptyState from '@/Components/EmptyState.vue';
@@ -31,8 +32,8 @@ const operationMeta = {
     interest: { label: 'Juros', icon: Percent, tone: 'bg-amber-50 text-amber-600 dark:bg-amber-950/40' },
     split: { label: 'Desdobramento / grupamento', icon: RefreshCcw, tone: 'bg-violet-50 text-violet-600 dark:bg-violet-950/40' },
 };
-const removeOperation = (transaction: InvestmentTransaction) => {
-    if (confirm('Remover esta operação e recalcular todos os resultados posteriores?')) {
+const removeOperation = async (transaction: InvestmentTransaction) => {
+    if (await confirmRemoval('Remover esta operação e recalcular todos os resultados posteriores?')) {
         router.delete(route('investment-transactions.destroy', transaction.id));
     }
 };

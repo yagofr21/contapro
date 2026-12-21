@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmRemoval } from '@/lib/confirmation';
 import InputError from '@/Components/InputError.vue';
 import Modal from '@/Components/Modal.vue';
 import MoneyInput from '@/Components/MoneyInput.vue';
@@ -51,14 +52,14 @@ const submit = () => {
             preserveScroll: true, onSuccess: () => { selected.value = null; },
         });
 };
-const remove = (template: Template) => {
-    if (confirm(`Remover o atalho “${template.name}”? Os lançamentos existentes serão mantidos.`))
+const remove = async (template: Template) => {
+    if (await confirmRemoval(`Remover o atalho “${template.name}”? Os lançamentos existentes serão mantidos.`))
         router.delete(route('transaction-templates.destroy', template.id), { preserveScroll: true });
 };
 </script>
 
 <template>
-  <section class="mt-6 rounded-2xl border border-brand-200 bg-brand-50/40 p-5 dark:border-slate-700 dark:bg-slate-900">
+  <section class="mt-1 rounded-2xl border border-brand-200 bg-brand-50/40 p-5 dark:border-slate-700 dark:bg-slate-900">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div><h2 class="flex items-center gap-2 text-base font-bold"><Zap :size="18" class="text-brand-600" />Lançamentos rápidos</h2><p class="mt-1 text-sm text-stone-600 dark:text-slate-400">Configure uma vez. No dia a dia, informe apenas valor e data.</p></div>
       <button type="button" class="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50" :disabled="accounts.length === 0" @click="configure()"><Plus :size="16" />Novo atalho</button>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmRemoval } from '@/lib/confirmation';
 import Card from '@/Components/Card.vue';
 import EmptyState from '@/Components/EmptyState.vue';
 import PageHeader from '@/Components/PageHeader.vue';
@@ -28,8 +29,8 @@ type Schedule = {
 
 defineProps<{ schedules: Schedule[] }>();
 
-const remove = (schedule: Schedule) => {
-    if (confirm(`Remover a recorrência ${schedule.description ?? ''}?`)) {
+const remove = async (schedule: Schedule) => {
+    if (await confirmRemoval(`Remover a recorrência ${schedule.description ?? ''}?`)) {
         router.delete(route('recurring.destroy', schedule.id));
     }
 };

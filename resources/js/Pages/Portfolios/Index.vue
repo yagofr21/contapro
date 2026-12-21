@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmRemoval } from '@/lib/confirmation';
 import PageHeader from '@/Components/PageHeader.vue';
 import EmptyState from '@/Components/EmptyState.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
@@ -8,8 +9,8 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { ArrowRight, PieChart, Plus, Trash2, TrendingDown, TrendingUp } from '@lucide/vue';
 
 defineProps<{ portfolios: PortfolioSummary[] }>();
-const remove = (portfolio: PortfolioSummary) => {
-    if (confirm(`Remover a carteira "${portfolio.name}" e todo o histórico dela?`)) router.delete(route('portfolios.destroy', portfolio.id));
+const remove = async (portfolio: PortfolioSummary) => {
+    if (await confirmRemoval(`Remover a carteira "${portfolio.name}" e todo o histórico dela?`)) router.delete(route('portfolios.destroy', portfolio.id));
 };
 </script>
 

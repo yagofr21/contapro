@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmRemoval } from '@/lib/confirmation';
 import dayjs from 'dayjs';
 import { ref } from 'vue';
 import { estimateGoal } from '@/lib/projections';
@@ -42,8 +43,8 @@ const scope = (goal: Goal) =>
     goal.account_name ? `Conta: ${goal.account_name}` : 'Todas as contas na moeda';
 const remainingLabel = (goal: Goal) =>
     goal.is_achieved ? 'Meta atingida' : `Faltam ${formatMoney(goal.remaining, goal.currency)}`;
-const remove = (goal: Goal) => {
-    if (confirm(`Remover a meta "${goal.name}"?`)) {
+const remove = async (goal: Goal) => {
+    if (await confirmRemoval(`Remover a meta "${goal.name}"?`)) {
         router.delete(route('goals.destroy', goal.id));
     }
 };

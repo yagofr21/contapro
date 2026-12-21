@@ -35,7 +35,7 @@ const submit = () => {
   <GuestLayout>
     <header>
       <p class="text-xs font-semibold uppercase tracking-[0.22em] text-brand-700 dark:text-brand-300">Bem-vindo de volta</p>
-      <h2 class="mt-3 text-3xl font-bold tracking-tight">Acesse sua conta</h2>
+      <h1 class="mt-3 text-3xl font-bold tracking-tight">Acesse sua conta</h1>
       <p class="mt-2 text-sm leading-6 text-stone-600 dark:text-slate-400">Entre para acompanhar sua vida financeira.</p>
     </header>
 

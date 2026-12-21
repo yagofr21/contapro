@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmRemoval } from '@/lib/confirmation';
 import Card from '@/Components/Card.vue';
 import EmptyState from '@/Components/EmptyState.vue';
 import Modal from '@/Components/Modal.vue';
@@ -29,8 +30,8 @@ const receive = (income: ExpectedIncome) => router.post(route('expected-incomes.
     onStart: () => receiving.value = income.id,
     onFinish: () => receiving.value = null,
 });
-const remove = (income: ExpectedIncome) => {
-    if (confirm(`Remover a receita futura "${income.description}"?`)) {
+const remove = async (income: ExpectedIncome) => {
+    if (await confirmRemoval(`Remover a receita futura "${income.description}"?`)) {
         router.delete(route('expected-incomes.destroy', income.id));
     }
 };

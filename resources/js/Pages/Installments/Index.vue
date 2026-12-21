@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { confirmRemoval } from '@/lib/confirmation';
 import EmptyState from '@/Components/EmptyState.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
@@ -9,8 +10,8 @@ import { CalendarRange, Plus, Trash2 } from '@lucide/vue';
 
 defineProps<{ installments: Installment[] }>();
 
-const remove = (installment: Installment) => {
-    if (confirm(`Remover a série de parcelas ${installment.description ?? ''}?`)) {
+const remove = async (installment: Installment) => {
+    if (await confirmRemoval(`Remover a série de parcelas ${installment.description ?? ''}?`)) {
         router.delete(route('installments.destroy', installment.id));
     }
 };
