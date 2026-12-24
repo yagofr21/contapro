@@ -48,8 +48,8 @@ const remove = async (budget: Budget) => {
     <div v-if="budgets.length" class="mt-7 grid gap-6 lg:grid-cols-2">
       <Card v-for="budget in budgets" :key="budget.id" class="cp-budget-card" :title="budget.category_name" :subtitle="periodLabel(budget)">
         <template #actions>
-          <Link :href="route('budgets.edit', budget.id)" class="rounded-lg p-2 text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-brand-600 dark:hover:bg-slate-800" :aria-label="`Editar orçamento ${budget.category_name}`"><Pencil :size="15" /></Link>
-          <button class="rounded-lg p-2 text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-rose-600 dark:hover:bg-slate-800" :aria-label="`Remover orçamento ${budget.category_name}`" @click="remove(budget)"><Trash2 :size="15" /></button>
+          <Link :href="route('budgets.edit', budget.id)" class="grid h-11 w-11 place-items-center rounded-lg text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-brand-600 dark:hover:bg-slate-800" :aria-label="`Editar orçamento ${budget.category_name}`"><Pencil :size="15" /></Link>
+          <button class="grid h-11 w-11 place-items-center rounded-lg text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-rose-600 dark:hover:bg-slate-800" :aria-label="`Remover orçamento ${budget.category_name}`" @click="remove(budget)"><Trash2 :size="15" /></button>
         </template>
         <div class="p-6">
           <div class="mb-6 flex items-center justify-between gap-3 rounded-2xl bg-slate-50 p-4 dark:bg-slate-950"><span class="text-xs font-semibold" :class="percentage(budget) >= 100 ? 'text-rose-700 dark:text-rose-300' : percentage(budget) >= 80 ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-300'">{{ percentage(budget) >= 100 ? 'Limite atingido' : percentage(budget) >= 80 ? 'Atenção ao limite' : 'Dentro do planejado' }}</span><span class="text-2xl font-bold tracking-tight">{{ percentage(budget).toFixed(0) }}<span class="ml-1 text-xs font-medium text-stone-500">% utilizado</span></span></div>

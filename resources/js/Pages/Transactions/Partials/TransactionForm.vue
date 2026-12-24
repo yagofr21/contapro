@@ -105,12 +105,12 @@ const cancel = () => {
 </script>
 
 <template>
-  <form :class="embedded ? '' : 'mt-8 max-w-3xl rounded-2xl border border-stone-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8'" @submit.prevent="submit">
-    <div class="px-6 py-5 sm:px-8">
-      <fieldset class="grid gap-2 sm:grid-cols-3" :disabled="disableTypeToggle">
+  <form :class="embedded ? '' : 'mt-8 max-w-3xl rounded-2xl border border-stone-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8'" @submit.prevent="submit">
+    <div class="px-4 py-5 sm:px-8">
+      <fieldset class="grid grid-cols-3 gap-2" :disabled="disableTypeToggle">
         <label v-for="option in [{ value: 'expense', label: 'Despesa' }, { value: 'income', label: 'Receita' }, { value: 'transfer', label: 'Transferência' }]" :key="option.value" class="cursor-pointer">
           <input v-model="form.type" type="radio" :value="option.value" class="peer sr-only" />
-          <span class="flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-2 py-2.5 text-center text-xs font-semibold text-stone-600 dark:text-slate-400 transition dark:border-slate-700 dark:bg-slate-900" :class="typePalette(option.value, form.type === option.value, disableTypeToggle)">
+          <span class="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl sm:flex-row sm:gap-1.5 border border-stone-200 bg-white px-1 py-2 text-center text-xs font-semibold text-stone-600 dark:text-slate-400 transition sm:px-2 sm:py-2.5 dark:border-slate-700 dark:bg-slate-900" :class="typePalette(option.value, form.type === option.value, disableTypeToggle)">
             <component :is="typeIcon(option.value)" :size="14" />
             {{ option.label }}
           </span>
@@ -119,6 +119,12 @@ const cancel = () => {
       <InputError class="mt-2" :message="form.errors.type" />
 
       <div class="mt-5 grid gap-5 sm:grid-cols-2">
+        <label>
+          <span class="mb-2 block text-sm font-semibold">Valor</span>
+          <MoneyInput v-model="form.amount" :currency="selectedCurrency" />
+          <p class="mt-2 text-xs text-stone-600 dark:text-slate-400">Use vírgula para os centavos, por exemplo: 89,90.</p>
+          <InputError class="mt-2" :message="form.errors.amount" />
+        </label>
         <label>
           <span class="mb-2 block text-sm font-semibold">{{ isTransfer ? 'Conta de origem' : 'Conta' }}</span>
           <SelectInput v-model="form.account_id"><option value="" disabled>Selecione</option><option v-for="account in accounts" :key="account.id" :value="String(account.id)">{{ account.name }} · {{ account.currency }}</option></SelectInput>
@@ -133,12 +139,6 @@ const cancel = () => {
           <span class="mb-2 block text-sm font-semibold">Categoria <span class="font-normal text-stone-600 dark:text-slate-400">(opcional)</span></span>
           <SelectInput v-model="form.category_id"><option value="">Sem categoria</option><option v-for="category in availableCategories" :key="category.id" :value="String(category.id)">{{ category.name }}</option></SelectInput>
           <InputError class="mt-2" :message="form.errors.category_id" />
-        </label>
-        <label>
-          <span class="mb-2 block text-sm font-semibold">Valor</span>
-          <MoneyInput v-model="form.amount" :currency="selectedCurrency" />
-          <p class="mt-2 text-xs text-stone-600 dark:text-slate-400">Use vírgula para os centavos, por exemplo: 89,90.</p>
-          <InputError class="mt-2" :message="form.errors.amount" />
         </label>
         <label v-if="!form.install_in">
           <span class="mb-2 block text-sm font-semibold">Data</span>
@@ -189,7 +189,7 @@ const cancel = () => {
       </div>
     </div>
 
-    <div class="px-6 pb-6 sm:px-8">
+    <div class="px-4 pb-6 sm:px-8">
       <div class="flex flex-col-reverse gap-3 border-t border-stone-100 pt-5 dark:border-slate-800 sm:flex-row sm:justify-end">
         <button v-if="embedded" type="button" class="rounded-xl px-4 py-2.5 text-center text-sm font-semibold text-stone-600 dark:text-slate-400 hover:bg-stone-100 dark:hover:bg-slate-800" @click="cancel">Cancelar</button>
         <Link v-else :href="route('transactions.index')" class="rounded-xl px-4 py-2.5 text-center text-sm font-semibold text-stone-600 dark:text-slate-400 hover:bg-stone-100 dark:hover:bg-slate-800">Cancelar</Link>

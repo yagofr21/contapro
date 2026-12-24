@@ -61,8 +61,8 @@ const remove = async (schedule: Schedule) => {
               <p class="mt-0.5 text-xs text-stone-600 dark:text-slate-400">{{ schedule.frequency_label }} · próxima {{ formatDate(schedule.next_run_date) }}</p>
             </div>
             <div class="flex shrink-0 items-center gap-1">
-              <Link :href="route('recurring.edit', schedule.id)" class="rounded-lg p-2 text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-brand-600 dark:hover:bg-slate-800" :aria-label="`Editar recorrência ${schedule.description ?? ''}`"><Pencil :size="15" /></Link>
-              <button class="rounded-lg p-2 text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-rose-600 dark:hover:bg-slate-800" aria-label="Remover recorrência" @click="remove(schedule)"><Trash2 :size="15" /></button>
+              <Link :href="route('recurring.edit', schedule.id)" class="grid h-11 w-11 place-items-center rounded-lg text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-brand-600 dark:hover:bg-slate-800" :aria-label="`Editar recorrência ${schedule.description ?? ''}`"><Pencil :size="15" /></Link>
+              <button class="grid h-11 w-11 place-items-center rounded-lg text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-rose-600 dark:hover:bg-slate-800" aria-label="Remover recorrência" @click="remove(schedule)"><Trash2 :size="15" /></button>
             </div>
           </div>
         </li>
@@ -93,8 +93,8 @@ const remove = async (schedule: Schedule) => {
               <td class="px-5 py-4">{{ schedule.account_name }}</td>
               <td class="px-5 py-4">
                 <div class="flex justify-end gap-1">
-                  <Link :href="route('recurring.edit', schedule.id)" class="rounded-lg p-2 text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-brand-600 dark:hover:bg-slate-800" :aria-label="`Editar recorrência ${schedule.description ?? ''}`"><Pencil :size="15" /></Link>
-                  <button class="rounded-lg p-2 text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-rose-600 dark:hover:bg-slate-800" :aria-label="`Remover recorrência ${schedule.description ?? ''}`" @click="remove(schedule)"><Trash2 :size="15" /></button>
+                  <Link :href="route('recurring.edit', schedule.id)" class="grid h-11 w-11 place-items-center rounded-lg text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-brand-600 dark:hover:bg-slate-800" :aria-label="`Editar recorrência ${schedule.description ?? ''}`"><Pencil :size="15" /></Link>
+                  <button class="grid h-11 w-11 place-items-center rounded-lg text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-rose-600 dark:hover:bg-slate-800" :aria-label="`Remover recorrência ${schedule.description ?? ''}`" @click="remove(schedule)"><Trash2 :size="15" /></button>
                 </div>
               </td>
             </tr>

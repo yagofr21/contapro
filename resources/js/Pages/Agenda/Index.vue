@@ -76,7 +76,7 @@ const icon = (event: AgendaEvent) => isTransfer(event) ? ArrowLeftRight : event.
     </form>
 
     <section class="cp-agenda-summary mt-5 rounded-[20px] p-6" aria-label="Resumo do mês selecionado" aria-live="polite">
-      <p class="text-sm font-semibold capitalize">Resumo de {{ monthLabel }}</p>
+      <p class="text-sm font-semibold">Resumo de {{ monthLabel }}</p>
       <div v-for="summary in summaries" :key="summary.currency ?? 'unknown'" class="mt-4">
         <p class="text-xs font-semibold text-stone-600 dark:text-slate-400">{{ summary.currency ?? 'Moeda indisponível' }}</p>
         <dl class="mt-2 grid grid-cols-2 gap-4 sm:grid-cols-3">

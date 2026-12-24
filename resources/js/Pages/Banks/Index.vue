@@ -36,7 +36,7 @@ const usageCount = (bank: Bank) => bank.accounts_count ?? 0;
         <div class="flex items-start justify-between">
           <span class="grid h-11 w-11 place-items-center rounded-2xl text-sm font-extrabold text-white" :style="{ backgroundColor: bank.color }">{{ bank.initials }}</span>
           <div class="flex items-center gap-1">
-            <button v-if="bank.can_manage" class="rounded-lg p-2 text-stone-600 dark:text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/30" :disabled="usageCount(bank) > 0" :title="usageCount(bank) > 0 ? 'Banco vinculado a contas' : 'Remover banco'" @click="remove(bank)">
+            <button v-if="bank.can_manage" class="grid h-11 w-11 place-items-center rounded-lg text-stone-600 dark:text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/30" :disabled="usageCount(bank) > 0" :title="usageCount(bank) > 0 ? 'Banco vinculado a contas' : 'Remover banco'" @click="remove(bank)">
               <Trash2 :size="16" :class="{ 'opacity-30': usageCount(bank) > 0 }" />
             </button>
             <StatusBadge :tone="bank.is_active ? 'emerald' : 'slate'" :label="bank.is_active ? 'Ativa' : 'Inativa'" />

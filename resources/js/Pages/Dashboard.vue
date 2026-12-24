@@ -2,8 +2,6 @@
 import DashboardPanels from '@/Components/DashboardPanels.vue';
 import WealthScenario from '@/Components/WealthScenario.vue';
 import BalanceComposition from '@/Components/BalanceComposition.vue';
-import SpendingProjection from '@/Components/SpendingProjection.vue';
-import type { FinancialForecast } from '@/lib/projections';
 import StatCard from '@/Components/StatCard.vue';
 import CashFlowValues from '@/Components/CashFlowValues.vue';
 import EmptyState from '@/Components/EmptyState.vue';
@@ -19,7 +17,7 @@ import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/compon
 import { use } from 'echarts/core';
 import VChart from 'vue-echarts';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, BellRing, CalendarClock, CheckCircle2, Gauge, Landmark, Plus } from '@lucide/vue';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, BellRing, CalendarClock, CheckCircle2, Gauge, Landmark, PiggyBank, Plus } from '@lucide/vue';
 import { computed, onUnmounted, ref, watch } from 'vue';
 import ExpectedIncomeForm from './ExpectedIncomes/Partials/ExpectedIncomeForm.vue';
 import TransactionForm from './Transactions/Partials/TransactionForm.vue';
@@ -36,7 +34,7 @@ type NextEvent = { date: string; description: string; account_name: string | nul
 const chartPalette = useChartPalette();
 const props = defineProps<{
     reference: { date: string; calculated_at: string; timezone: string; month_start: string; month_end: string; horizon_end: string };
-    forecast: FinancialForecast;
+    currency: string;
     financialSummaries: Summary[];
     monthlyTrends: MonthlyTrend[];
     expectedIncomes: ExpectedIncome[];
@@ -49,17 +47,16 @@ const props = defineProps<{
     categories: Category[];
     attention: Attention;
 }>();
-const selectedCurrency = ref(props.forecast.currency);
-const forecastLoading = ref(false);
-const loadForecast = (history = props.forecast.history_window) => router.get(route('dashboard'), {
-    currency: selectedCurrency.value,
-    forecast_history: history,
-}, {
-    only: ['forecast'], preserveScroll: true, preserveState: true, replace: true,
-    onStart: () => { forecastLoading.value = true; },
-    onFinish: () => { forecastLoading.value = false; },
-});
-watch(selectedCurrency, () => loadForecast());
+const selectedCurrency = ref(props.currency);
+watch(selectedCurrency, (currency) => router.get(route('dashboard'), { currency }, {
+    only: ['currency'], preserveScroll: true, preserveState: true, replace: true,
+}));
+const fullPanelKey = `contapro:painel-completo:${usePage().props.auth.user.id}`;
+const fullPanel = ref(localStorage.getItem(fullPanelKey) === '1');
+const toggleFullPanel = () => {
+    fullPanel.value = !fullPanel.value;
+    localStorage.setItem(fullPanelKey, fullPanel.value ? '1' : '0');
+};
 const compositionOpen = ref(false);
 const commitmentsOpen = ref(false);
 const modalOpen = ref(false);
@@ -74,6 +71,7 @@ isDesktop.value = desktopQuery.matches;
 const onDesktopChange = (event: MediaQueryListEvent) => { isDesktop.value = event.matches; };
 if (typeof desktopQuery.addEventListener === 'function') desktopQuery.addEventListener('change', onDesktopChange);
 else desktopQuery.addListener(onDesktopChange);
+const showSecondary = computed(() => isDesktop.value || fullPanel.value);
 onUnmounted(() => {
     if (typeof desktopQuery.removeEventListener === 'function') desktopQuery.removeEventListener('change', onDesktopChange);
     else desktopQuery.removeListener(onDesktopChange);
@@ -205,13 +203,13 @@ const currentMonthLabel = computed(() => {
         </div>
         <div class="flex flex-wrap items-center gap-3">
           <div class="flex rounded-lg border border-stone-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900" role="group" aria-label="Moeda dos indicadores">
-            <button v-for="item in financialSummaries" :key="item.currency" type="button" :disabled="forecastLoading" :aria-pressed="selectedCurrency === item.currency" class="min-h-11 rounded-md px-2 text-xs font-semibold transition sm:px-3" :class="selectedCurrency === item.currency ? 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300' : 'text-stone-600 dark:text-slate-400'" @click="selectedCurrency = item.currency">{{ item.currency }}</button>
+            <button v-for="item in financialSummaries" :key="item.currency" type="button" :aria-pressed="selectedCurrency === item.currency" class="min-h-11 rounded-md px-2 text-xs font-semibold transition sm:px-3" :class="selectedCurrency === item.currency ? 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300' : 'text-stone-600 dark:text-slate-400'" @click="selectedCurrency = item.currency">{{ item.currency }}</button>
           </div>
           <button type="button" class="cp-button" @click="openCreate"><Plus :size="18" aria-hidden="true" />Novo lançamento</button>
+          <Link :href="route('savings-pots.index')" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 text-sm font-semibold text-brand-700 hover:bg-brand-50 sm:order-first sm:w-auto dark:border-slate-700 dark:bg-slate-900 dark:text-brand-300 dark:hover:bg-slate-800"><PiggyBank :size="18" aria-hidden="true" />Conferir caixinhas</Link>
         </div>
       </header>
 
-      <p v-if="forecastLoading" class="mt-2 text-sm" role="status">Atualizando projeção…</p>
       <EmptyState v-if="!accounts.length" class="mt-6" title="Comece pelas suas contas" description="Cadastre onde seu dinheiro está para acompanhar saldos e compromissos."><template #action><Link :href="route('accounts.create')" class="cp-button">Cadastrar conta</Link></template></EmptyState>
 
       <section aria-label="Resumo financeiro do mês" class="cp-overview mt-6 grid gap-4">
@@ -248,7 +246,7 @@ const currentMonthLabel = computed(() => {
       <DashboardPanels>
         <template #activity>
           <section aria-label="Fluxo de caixa e próximos lançamentos" class="mt-5 grid items-stretch gap-5 xl:grid-cols-2">
-            <article class="cp-chart-panel cp-dashboard-widget min-w-0 rounded-xl border border-slate-100 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+            <article v-if="showSecondary" class="cp-chart-panel cp-dashboard-widget min-w-0 rounded-xl border border-slate-100 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
               <header class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="text-lg font-semibold leading-7 tracking-tight">Evolução mensal</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">Últimos {{ monthCount }} meses · {{ selectedCurrency }}</p></div><Link :href="route('reports.index', { currency: selectedCurrency })" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Ver relatório</Link></header>
               <div v-if="hasMonthlyData && isDesktop" class="mt-4 h-72 min-w-0"><VChart aria-label="Comparação de receitas e despesas dos últimos seis meses" :option="monthlyChartOption" autoresize style="width: 100%; height: 100%;" /></div>
               <div v-else-if="hasMonthlyData" class="mt-4 space-y-3">
@@ -297,7 +295,7 @@ const currentMonthLabel = computed(() => {
               </div>
               <div v-else class="px-6 py-14 text-center text-sm text-stone-600 dark:text-slate-400">Seus primeiros lançamentos aparecerão aqui</div>
             </article>
-            <article class="cp-chart-panel cp-dashboard-widget min-w-0 rounded-xl border border-slate-100 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+            <article v-if="showSecondary" class="cp-chart-panel cp-dashboard-widget min-w-0 rounded-xl border border-slate-100 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
               <header><h2 class="text-lg font-semibold leading-7 tracking-tight">Despesas por categoria</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">Distribuição no mês atual</p></header>
               <div v-if="sortedCategoryExpenses.length" class="mt-3">
                 <div class="h-48 sm:h-56"><VChart aria-label="Despesas por categoria. Valores na lista abaixo." :option="chartOption" autoresize style="width: 100%; height: 100%;" /></div>
@@ -315,7 +313,7 @@ const currentMonthLabel = computed(() => {
           </section>
         </template>
         <template #accounts>
-          <section class="cp-chart-panel cp-dashboard-widget mt-6 rounded-xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <section v-if="showSecondary" class="cp-chart-panel cp-dashboard-widget mt-6 rounded-xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <header class="mb-4 flex items-center justify-between"><div><h2 class="text-lg font-semibold leading-7 tracking-tight">Contas</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">Saldos atualizados por movimentação</p></div><Link :href="route('accounts.index')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Gerenciar</Link></header>
             <div v-if="selectedAccounts.length" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               <div v-for="account in selectedAccounts" :key="account.id" class="min-w-0 rounded-2xl bg-stone-50 p-4 transition hover:bg-stone-100 dark:bg-slate-950">
@@ -346,7 +344,7 @@ const currentMonthLabel = computed(() => {
           </section>
         </template>
         <template #commitments>
-          <section class="mt-6 grid items-stretch gap-5 xl:grid-cols-2">
+          <section v-if="showSecondary" class="mt-6 grid items-stretch gap-5 xl:grid-cols-2">
             <article class="cp-chart-panel cp-dashboard-widget min-w-0 rounded-xl border border-slate-100 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
               <header class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="text-lg font-semibold leading-7 tracking-tight">Cartões de crédito</h2><p class="mt-1 text-sm leading-6 text-stone-600 dark:text-slate-400">Fatura, vencimento e limite disponível</p></div><Link :href="route('accounts.index')" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 transition hover:bg-brand-50 dark:hover:bg-brand-950/40">Gerenciar</Link></header>
               <div v-if="selectedCreditCards.length" class="mt-4 grid gap-3 md:grid-cols-2">
@@ -380,16 +378,14 @@ const currentMonthLabel = computed(() => {
             </article>
           </section>
         </template>
-        <template #forecast>
-          <SpendingProjection v-if="forecast.currency === selectedCurrency" :forecast="forecast" :aria-busy="forecastLoading" @history="loadForecast" />
-          <p v-else class="mt-6 text-sm text-stone-600 dark:text-slate-400" role="status">{{ forecastLoading ? 'Carregando projeção…' : 'Projeção indisponível para esta moeda.' }}</p>
-        </template>
         <template #wealth>
-          <WealthScenario :key="selectedCurrency" :position="summary.financial_position" :currency="selectedCurrency" />
+          <WealthScenario v-if="showSecondary" :key="selectedCurrency" :position="summary.financial_position" :currency="selectedCurrency" />
         </template>
       </DashboardPanels>
 
-      <details class="cp-card mt-6">
+      <button v-if="!isDesktop" type="button" class="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-stone-200 bg-white text-sm font-semibold text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-brand-300" :aria-expanded="fullPanel" @click="toggleFullPanel">{{ fullPanel ? 'Mostrar só o essencial' : 'Ver painel completo' }}</button>
+
+      <details v-if="showSecondary" class="cp-card mt-6">
         <summary class="cursor-pointer rounded-xl px-5 py-5 text-sm font-semibold focus-visible:outline-brand-600">Reservas, posição financeira e projeções <span class="ml-2 text-xs font-normal text-stone-600 dark:text-slate-400">Ver resumo complementar</span></summary>
         <div class="border-t border-stone-100 p-5 dark:border-slate-800">
           <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">

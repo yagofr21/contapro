@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SpendingProjection from '@/Components/SpendingProjection.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { useChartPalette } from '@/lib/chartTheme';
@@ -79,7 +80,7 @@ const chart = computed(() => ({
         { name: 'Margem', type: 'line', data: months.value.map(row => ({ value: Number(row.margin), itemStyle: { color: Number(row.margin) < 0 ? '#dc2626' : '#059669' } })) },
     ],
 }));
-const control = 'mt-1 block min-h-11 w-full rounded-lg border-stone-300 bg-white text-sm dark:border-slate-700 dark:bg-slate-900';
+const control = 'form-control mt-1';
 const panel = 'rounded-2xl border border-stone-200 bg-white p-4 sm:p-6 dark:border-slate-800 dark:bg-slate-900';
 </script>
 
@@ -120,6 +121,8 @@ const panel = 'rounded-2xl border border-stone-200 bg-white p-4 sm:p-6 dark:bord
         </div>
         <p v-if="ceilingAmount" class="mt-3 text-xs text-stone-600 dark:text-slate-400">O percentual da receita divide os compromissos pela receita prevista. O percentual do teto divide os mesmos compromissos pelo limite de {{ money(ceilingAmount) }}.</p>
       </section>
+
+      <SpendingProjection :forecast="forecast" :aria-busy="loading" @history="changeFilters(forecast.currency, $event)" />
 
       <section :class="panel">
         <h2 class="font-bold">Próximos alívios</h2>

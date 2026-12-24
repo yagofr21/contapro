@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { Link } from '@inertiajs/vue3';
-import { formatDate, formatMoney, formatMonth } from '@/lib/format';
+import MoneyInput from '@/Components/MoneyInput.vue';
+import { formatDate, formatDecimal, formatMoney, formatMonth, parseDecimalInput } from '@/lib/format';
 import { decimalMoney, moneyUnits, simulateForecast, type FinancialForecast } from '@/lib/projections';
 import { TrendingUp } from '@lucide/vue';
 
@@ -11,13 +11,21 @@ const income = ref('');
 const expenses = ref('');
 const reduction = ref('');
 const horizon = ref(6);
+const shown = (average: string) => props.forecast.history_count ? formatDecimal(Number(average).toFixed(2), 2, 2) : '';
+/** Untouched fields keep the exact average, so rounding for display never changes the scenario. */
+const amount = (typed: string, average: string) => typed === shown(average) ? average : parseDecimalInput(typed);
 watch(() => props.forecast, () => {
-    income.value = props.forecast.history_count ? props.forecast.average_income : '';
-    expenses.value = props.forecast.history_count ? props.forecast.average_expenses : '';
+    income.value = shown(props.forecast.average_income);
+    expenses.value = shown(props.forecast.average_expenses);
     reduction.value = '';
 }, { immediate: true });
 
-const scenario = computed(() => simulateForecast(props.forecast, horizon.value, income.value, expenses.value, reduction.value));
+const scenario = computed(() => simulateForecast(
+    props.forecast, horizon.value,
+    amount(income.value, props.forecast.average_income),
+    amount(expenses.value, props.forecast.average_expenses),
+    parseDecimalInput(reduction.value),
+));
 const final = computed(() => scenario.value.at(-1)!);
 const difference = computed(() => final.value.balance - moneyUnits(final.value.month.balance));
 const savings = computed(() => scenario.value.reduce((sum, row) => sum + row.savings, 0n));
@@ -39,16 +47,12 @@ const line = (simulated: boolean) => [
     `12,${y(Number(props.forecast.opening_balance))}`,
     ...scenario.value.map((row, index) => `${12 + (index + 1) * 376 / scenario.value.length},${y(Number(simulated ? decimalMoney(row.balance) : row.month.balance))}`),
 ].join(' ');
-const entered = (event: Event) => (event.target as HTMLInputElement).value;
-const control = 'mt-1 block min-h-11 w-full rounded-lg border-stone-300 bg-white text-sm dark:border-slate-700 dark:bg-slate-900';
+const control = 'form-control mt-1';
 </script>
 
 <template>
-  <section class="mt-6 scroll-mt-20 rounded-2xl border border-brand-200 bg-white p-5 sm:p-6 dark:border-brand-900 dark:bg-slate-900" aria-labelledby="projection-title">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 id="projection-title" class="flex items-center gap-2 text-lg font-bold"><TrendingUp :size="20" /> Olhe para a frente</h2>
-      <Link :href="route('trends.index', { currency: forecast.currency, forecast_history: forecast.history_window })" class="text-sm font-semibold text-brand-700 dark:text-brand-300">Ver tendências</Link>
-    </div>
+  <section class="scroll-mt-20 rounded-2xl border border-brand-200 bg-white p-5 sm:p-6 dark:border-brand-900 dark:bg-slate-900" aria-labelledby="projection-title">
+    <h2 id="projection-title" class="flex items-center gap-2 text-lg font-bold"><TrendingUp :size="20" /> Olhe para a frente</h2>
     <div class="mt-4 grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
       <div>
         <p class="text-sm text-stone-600 dark:text-slate-400">Saldo disponível em {{ formatDate(forecast.as_of) }} · <strong>{{ money(forecast.opening_balance) }}</strong></p>
@@ -69,9 +73,9 @@ const control = 'mt-1 block min-h-11 w-full rounded-lg border-stone-300 bg-white
       </div>
       <div class="rounded-xl bg-stone-50 p-4 dark:bg-slate-950">
         <div class="grid gap-3 sm:grid-cols-2">
-          <label class="text-xs font-semibold">Receita mensal<input :value="income" inputmode="decimal" type="number" min="0" step="0.0001" :class="control" @input="income = entered($event)" /></label>
-          <label class="text-xs font-semibold">Despesa mensal<input :value="expenses" inputmode="decimal" type="number" min="0" step="0.0001" :class="control" @input="expenses = entered($event)" /></label>
-          <label class="text-xs font-semibold">Redução mensal de gastos<input :value="reduction" inputmode="decimal" type="number" min="0" step="0.01" placeholder="0,00" :class="control" @input="reduction = entered($event)" /></label>
+          <label class="text-xs font-semibold">Receita mensal<MoneyInput v-model="income" :currency="forecast.currency" class="mt-1" /></label>
+          <label class="text-xs font-semibold">Despesa mensal<MoneyInput v-model="expenses" :currency="forecast.currency" class="mt-1" /></label>
+          <label class="text-xs font-semibold">Redução mensal de gastos<MoneyInput v-model="reduction" :currency="forecast.currency" class="mt-1" /></label>
           <label class="text-xs font-semibold">Horizonte<select v-model.number="horizon" :class="control"><option v-for="value in [3, 6, 9, 12, 24]" :key="value" :value="value">{{ value }} meses</option></select></label>
           <label class="text-xs font-semibold">Histórico<select :value="forecast.history_window" :class="control" @change="emit('history', Number(($event.target as HTMLSelectElement).value))"><option v-for="value in [3, 6, 12]" :key="value" :value="value">{{ value }} meses</option></select></label>
         </div>

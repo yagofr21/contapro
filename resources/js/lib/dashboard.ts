@@ -3,7 +3,6 @@ export const panels = {
     details: 'Movimentações e categorias',
     accounts: 'Contas',
     commitments: 'Cartões e receitas futuras',
-    forecast: 'Projeção de despesas',
     wealth: 'Evolução patrimonial simulada',
 };
 

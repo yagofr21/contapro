@@ -63,8 +63,8 @@ const remove = async (goal: Goal) => {
     <div v-if="goals.length" class="mt-7 grid gap-6 lg:grid-cols-2">
       <Card v-for="goal in goals" :key="goal.id" class="cp-goal-card" :title="goal.name" :subtitle="`${scope(goal)} · prazo ${formatDate(goal.target_date)}`">
         <template #actions>
-          <Link :href="route('goals.edit', goal.id)" class="rounded-lg p-2 text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-brand-600 dark:hover:bg-slate-800" :aria-label="`Editar meta ${goal.name}`"><Pencil :size="15" /></Link>
-          <button class="rounded-lg p-2 text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-rose-600 dark:hover:bg-slate-800" :aria-label="`Remover meta ${goal.name}`" @click="remove(goal)"><Trash2 :size="15" /></button>
+          <Link :href="route('goals.edit', goal.id)" class="grid h-11 w-11 place-items-center rounded-lg text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-brand-600 dark:hover:bg-slate-800" :aria-label="`Editar meta ${goal.name}`"><Pencil :size="15" /></Link>
+          <button class="grid h-11 w-11 place-items-center rounded-lg text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-rose-600 dark:hover:bg-slate-800" :aria-label="`Remover meta ${goal.name}`" @click="remove(goal)"><Trash2 :size="15" /></button>
         </template>
         <div class="p-6">
           <div class="mb-5 flex items-center justify-between gap-3"><span class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200">{{ goal.is_achieved ? 'Objetivo alcançado' : 'Construindo seu objetivo' }}</span><span class="text-3xl font-bold tracking-tight text-brand-600 dark:text-brand-300">{{ percentage(goal).toFixed(1) }}<span class="text-sm">%</span></span></div>

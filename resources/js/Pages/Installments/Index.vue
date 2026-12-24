@@ -39,7 +39,7 @@ const shortDate = (value: string) => value.slice(0, 10);
               <p class="mt-0.5 text-xs text-stone-600 dark:text-slate-400">{{ installment.category_name ?? 'Sem categoria' }} · {{ installment.account_name }}</p>
             </div>
           </div>
-          <button class="rounded-lg p-2 text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-rose-600 dark:hover:bg-slate-800" :title="`Remover ${installment.description ?? 'série'}`" :aria-label="`Remover ${installment.description ?? 'série de parcelas'}`" @click="remove(installment)"><Trash2 :size="15" /></button>
+          <button class="grid h-11 w-11 place-items-center rounded-lg text-stone-600 dark:text-slate-400 hover:bg-stone-100 hover:text-rose-600 dark:hover:bg-slate-800" :title="`Remover ${installment.description ?? 'série'}`" :aria-label="`Remover ${installment.description ?? 'série de parcelas'}`" @click="remove(installment)"><Trash2 :size="15" /></button>
         </div>
 
         <div class="mt-4 flex items-center justify-between gap-3">

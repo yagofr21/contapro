@@ -382,4 +382,14 @@ class DashboardTest extends TestCase
                 ->where('financialSummaries.0.income', '200.0000')
                 ->where('financialSummaries.0.expenses', '100.0000'));
     }
+
+    public function test_dashboard_keeps_the_requested_currency_and_falls_back_to_reais(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        foreach (['USD' => 'USD', 'invalida' => 'BRL'] as $requested => $expected) {
+            $this->get(route('dashboard', ['currency' => $requested]))
+                ->assertInertia(fn ($page) => $page->where('currency', $expected));
+        }
+    }
 }

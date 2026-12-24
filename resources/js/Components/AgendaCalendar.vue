@@ -19,7 +19,7 @@ const focusDay = (event: KeyboardEvent, index: number) => {
 <template>
   <section class="cp-card cp-agenda-calendar min-w-0 p-4 sm:p-6" aria-label="Calendário de eventos previstos">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-lg font-bold capitalize">{{ title }}</h2>
+      <h2 class="text-lg font-bold first-letter:uppercase">{{ title }}</h2>
       <div class="flex items-center gap-1">
         <button type="button" aria-label="Mês anterior" :disabled="month <= from.slice(0, 7)" class="grid h-11 w-11 place-items-center rounded-lg text-stone-700 hover:bg-stone-100 disabled:opacity-30 dark:text-slate-300 dark:hover:bg-slate-800" @click="emit('month', -1)"><ChevronLeft :size="18" /></button>
         <button type="button" class="min-h-11 rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950" @click="emit('today')">Hoje</button>

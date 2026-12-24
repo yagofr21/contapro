@@ -9,7 +9,7 @@ import { formatDate, formatMoney } from '@/lib/format';
 import type { Category, Paginated, Transaction } from '@/types/finance';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Filter, Pencil, Plus, ReceiptText, Search, Trash2 } from '@lucide/vue';
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import TransactionForm from './Partials/TransactionForm.vue';
 import QuickTransactions from './Partials/QuickTransactions.vue';
 
@@ -75,6 +75,9 @@ const form = reactive({
     search: props.filters.search ?? '',
 });
 
+const filtersOpen = ref(false);
+const activeFilters = computed(() => Object.entries(props.filters).filter(([key, value]) => key !== 'search' && value).length);
+
 const parseBrazilianDate = (value: string) => {
     const match = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
 
@@ -85,7 +88,7 @@ const applyFilters = () => router.get(route('transactions.index'), {
     ...form,
     from: form.from ? parseBrazilianDate(form.from) : '',
     to: form.to ? parseBrazilianDate(form.to) : '',
-}, { preserveState: true, replace: true });
+}, { preserveState: true, replace: true, onSuccess: () => { filtersOpen.value = false; } });
 const paginationLabel = (label: string) => label
     .replace('&laquo; Previous', 'Anterior')
     .replace('Next &raquo;', 'Próxima')
@@ -117,12 +120,12 @@ const typePresentation = (transaction: Transaction) => {
       </template>
     </PageHeader>
 
-    <details class="mt-4" :open="templates.length > 0">
+    <details class="mt-1 sm:mt-4" :open="templates.length > 0">
       <summary class="cursor-pointer py-3 text-sm font-semibold text-brand-700 dark:text-brand-300">Atalhos de lançamento ({{ templates.length }})</summary>
       <QuickTransactions :templates="templates" :accounts="accounts" :categories="categories" :today="today" />
     </details>
 
-    <section v-if="summaries.length" class="mt-6 grid gap-3">
+    <section v-if="summaries.length" class="mt-2 grid sm:mt-6 gap-3">
       <article v-for="summary in summaries" :key="summary.currency" class="cp-summary-card rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div class="flex items-start justify-between gap-3"><div><p class="text-xs font-semibold uppercase tracking-[0.18em] text-stone-600 dark:text-slate-400">{{ summary.currency }}</p><h2 class="mt-1 text-sm font-bold">Totais filtrados</h2></div><span class="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-bold text-stone-600 dark:text-slate-400 dark:bg-slate-800 ">{{ summary.transaction_count }}</span></div>
         <div class="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
@@ -134,9 +137,13 @@ const typePresentation = (transaction: Transaction) => {
       </article>
     </section>
 
-    <form class="cp-filter-bar mt-5 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" @submit.prevent="applyFilters">
-      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <label class="relative xl:col-span-2"><Search :size="16" class="absolute left-3 top-3 text-stone-600 dark:text-slate-400" /><input v-model="form.search" class="w-full rounded-xl border border-stone-200 bg-white py-2.5 pl-9 pr-3 text-sm dark:border-slate-700 dark:bg-slate-950" placeholder="Buscar lançamento..." aria-label="Buscar lançamento por descrição" /></label>
+    <form class="cp-filter-bar mt-3 sm:mt-5 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" @submit.prevent="applyFilters">
+      <div class="flex gap-2 sm:hidden">
+        <label class="relative min-w-0 flex-1"><Search :size="16" class="absolute left-3 top-[15px] text-stone-600 dark:text-slate-400" /><input v-model="form.search" enterkeyhint="search" class="w-full py-2.5 pl-9 pr-3" placeholder="Buscar..." aria-label="Buscar lançamento por descrição" /></label>
+        <button type="button" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-stone-200 px-3 text-sm font-semibold dark:border-slate-700" :aria-expanded="filtersOpen" aria-controls="transaction-filters" @click="filtersOpen = !filtersOpen"><Filter :size="16" />Filtros<span v-if="activeFilters" class="grid h-5 min-w-5 place-items-center rounded-full bg-brand-600 px-1 text-xs text-white">{{ activeFilters }}<span class="sr-only"> ativos</span></span></button>
+      </div>
+      <div id="transaction-filters" class="gap-3 sm:grid sm:grid-cols-2 xl:grid-cols-4" :class="filtersOpen ? 'mt-3 grid' : 'hidden'">
+        <label class="relative hidden sm:block xl:col-span-2"><Search :size="16" class="absolute left-3 top-3 text-stone-600 dark:text-slate-400" /><input v-model="form.search" class="w-full rounded-xl border border-stone-200 bg-white py-2.5 pl-9 pr-3 text-sm dark:border-slate-700 dark:bg-slate-950" placeholder="Buscar lançamento..." aria-label="Buscar lançamento por descrição" /></label>
         <SelectInput v-model="form.account_id" aria-label="Conta"><option value="">Todas as contas</option><option v-for="account in accounts" :key="account.id" :value="String(account.id)">{{ account.name }}</option></SelectInput>
         <SelectInput v-model="form.category_id" aria-label="Categoria"><option value="">Todas as categorias</option><option v-for="category in categories" :key="category.id" :value="String(category.id)">{{ category.name }}</option></SelectInput>
         <SelectInput v-model="form.type" aria-label="Tipo do lançamento"><option value="">Todos os tipos</option><option value="expense">Despesas</option><option value="income">Receitas</option><option value="transfer">Transferências</option></SelectInput>
@@ -144,22 +151,22 @@ const typePresentation = (transaction: Transaction) => {
         <input v-model="form.from" type="text" inputmode="numeric" pattern="\d{2}/\d{2}/\d{4}" class="rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950" placeholder="dd/mm/aaaa" aria-label="Data inicial no formato dia mês ano" />
         <input v-model="form.to" type="text" inputmode="numeric" pattern="\d{2}/\d{2}/\d{4}" class="rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950" placeholder="dd/mm/aaaa" aria-label="Data final no formato dia mês ano" />
       </div>
-      <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="mt-3 flex-wrap items-center justify-between gap-3 sm:flex" :class="filtersOpen ? 'flex' : 'hidden'">
         <label class="flex items-center gap-3 text-sm font-semibold">Moeda
           <SelectInput v-model="form.currency" aria-label="Moeda"><option value="">Todas as moedas</option><option v-for="currency in currencies" :key="currency" :value="currency">{{ currency }}</option></SelectInput>
         </label>
         <div class="flex items-center gap-2">
-          <button type="button" class="rounded-xl px-3 py-2 text-xs font-semibold text-stone-600 dark:text-slate-400 hover:bg-stone-100 dark:hover:bg-slate-800" @click="clearFilters">Limpar</button>
-          <button class="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white dark:bg-brand-600"><Filter :size="14" />Filtrar</button>
+          <button type="button" class="min-h-11 rounded-xl px-3 py-2 text-xs font-semibold text-stone-600 dark:text-slate-400 hover:bg-stone-100 dark:hover:bg-slate-800" @click="clearFilters">Limpar</button>
+          <button class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white dark:bg-brand-600"><Filter :size="14" />Filtrar</button>
         </div>
       </div>
     </form>
 
 
 
-    <div v-if="transactions.data.length" class="cp-list-panel mt-5 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 px-5 py-4 dark:border-slate-800">
-        <div><h2 class="text-sm font-bold">Movimentações</h2><p class="mt-1 text-xs text-stone-600 dark:text-slate-400">Histórico detalhado das suas entradas e saídas</p></div>
+    <div v-if="transactions.data.length" class="cp-list-panel mt-3 sm:mt-5 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 px-5 py-3 dark:border-slate-800 sm:py-4">
+        <div><h2 class="text-sm font-bold">Movimentações</h2><p class="mt-1 hidden text-xs text-stone-600 dark:text-slate-400 sm:block">Histórico detalhado das suas entradas e saídas</p></div>
         <span class="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">{{ transactions.total }} {{ transactions.total === 1 ? 'lançamento' : 'lançamentos' }}</span>
       </div>
       <div class="hidden grid-cols-[1fr_160px_130px_140px_80px] gap-4 border-b border-stone-100 px-5 py-3 text-[10px] font-bold uppercase tracking-[0.16em] text-stone-600 dark:text-slate-400 dark:border-slate-800 lg:grid">
