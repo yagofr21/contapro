@@ -22,6 +22,13 @@ description: Oriente, implemente ou audite páginas e componentes Vue do ContaPr
 - Em relatórios, mantenha filtros, período e unidade visíveis no resumo e na exportação. Use ECharts modular, `useChartPalette` e uma alternativa em lista ou tabela como `CashFlowValues`. Explique o que entra e sai do Sankey. Garanta equivalência entre texto e gráfico.
 - Preveja vazio inicial, filtro sem resultados, carregamento, erro recuperável, sucesso e permissão restrita. Use `InputError`, associe mensagem ao campo, preserve a digitação e impeça envio duplo. Em modo privado, substitua valores antes da renderização inclusive em texto acessível, dicas, gráficos e notificações. Reavalie exportações explicitamente.
 
+## Movimento e acabamento
+
+- Ao criar movimento, siga [animate](../animate/SKILL.md). Ao revisar, use [review-animations](../review-animations/SKILL.md) e seu STANDARDS.md. Consulte [emil-design-eng](../emil-design-eng/SKILL.md) para estados e acabamento, [animation-performance](../animation-performance/SKILL.md) para quadros perdidos e [mobile-native](../mobile-native/SKILL.md) para toque e celular.
+- Decida primeiro se algo deve se mover. Não anime valores, saldos, gráficos por estilo nem ações iniciadas pelo teclado, como Alt+K e Alt+P.
+- Traduza exemplos de React e Motion para `<Transition>` do Vue e CSS. Não instale bibliotecas de animação sem aprovação.
+- Em conflito, valem `docs/design-system.md`, os requisitos financeiros e a acessibilidade. As durações do ContaPro são 120–180 ms para seleção e 180–240 ms para painéis, mais curtas que o limite das skills.
+
 ## Verificar
 
 Teste os dois temas com dados sintéticos e fonte de reserva. Inclua saldo negativo longo, zero e ausência. Se o valor quebrar, amplie a coluna ou empilhe. Confira 320, 360, 390, 768 e 1440 px, zoom de 200%, Tab, Escape, leitor de tela e redução de movimento. Faça o mesmo percurso com toque. Impeça que barras fixas cubram foco e ações. Carregue visualizações caras sob demanda e compare tamanhos e tempo de interação com a linha de base.
