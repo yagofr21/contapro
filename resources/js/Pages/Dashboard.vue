@@ -331,7 +331,7 @@ const currentMonthLabel = computed(() => {
                     <span :class="account.credit_card.over_limit ? 'font-bold text-rose-700 dark:text-rose-300 ' : ''">{{ account.credit_card.utilization }}%</span>
                   </div>
                   <div class="h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-slate-700">
-                    <div class="h-full rounded-full transition-all duration-300" :class="account.credit_card.over_limit ? 'bg-rose-500' : account.credit_card.utilization && account.credit_card.utilization > 75 ? 'bg-amber-400' : 'bg-brand-500'" :style="{ width: Math.min(account.credit_card.utilization ?? 0, 100) + '%' }" />
+                    <div class="h-full rounded-full" :class="account.credit_card.over_limit ? 'bg-rose-500' : account.credit_card.utilization && account.credit_card.utilization > 75 ? 'bg-amber-400' : 'bg-brand-500'" :style="{ width: Math.min(account.credit_card.utilization ?? 0, 100) + '%' }" />
                   </div>
                   <div class="mt-1.5 flex items-center justify-between text-[11px] text-stone-600 dark:text-slate-400">
                     <span>Fatura: {{ formatMoney(account.credit_card.current_invoice, account.currency) }}</span>

@@ -104,6 +104,7 @@ const sections: NavSection[] = [
 const privacyKey = `contapro:private:${page.props.auth.user.id}`;
 const privateMode = ref(sessionStorage.getItem(privacyKey) === '1');
 const commandsOpen = ref(false);
+const commandsInstant = ref(false);
 const query = ref('');
 const destinations = computed(() => sections.flatMap(section => section.items)
     .filter(item => item.label.toLocaleLowerCase('pt-BR').includes(query.value.trim().toLocaleLowerCase('pt-BR'))));
@@ -112,15 +113,16 @@ function togglePrivacy() {
     sessionStorage.setItem(privacyKey, privateMode.value ? '1' : '0');
     dismissToast();
 }
-function openCommands() {
+function openCommands(instant = false) {
     query.value = '';
+    commandsInstant.value = instant;
     commandsOpen.value = true;
 }
 function handleShortcut(event: KeyboardEvent) {
     if (!event.altKey || event.ctrlKey || event.metaKey || event.repeat || event.isComposing
         || document.querySelector('[role="dialog"]')
         || (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]'))) return;
-    if (event.code === 'KeyK') openCommands();
+    if (event.code === 'KeyK') openCommands(true);
     else if (event.code === 'KeyP') togglePrivacy();
     else return;
     event.preventDefault();
@@ -186,7 +188,7 @@ onMounted(() => {
 <template>
   <div class="cp-app-shell relative min-h-screen text-slate-900 dark:text-slate-100">
     <a href="#main-content" class="fixed left-4 top-2 z-[70] -translate-y-24 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-brand-700 shadow focus:translate-y-0">Ir para o conteúdo</a>
-    <aside class="cp-sidebar fixed inset-y-0 left-0 z-40 hidden flex-col overflow-hidden text-slate-300 transition-[width] duration-200 lg:flex" :class="collapsed ? 'w-20' : 'w-[248px]'">
+    <aside class="cp-sidebar fixed inset-y-0 left-0 z-40 hidden flex-col overflow-hidden text-slate-300 lg:flex" :class="collapsed ? 'w-20' : 'w-[248px]'">
       <Link :href="route('dashboard')" aria-label="ContaPro — início" class="flex h-20 shrink-0 items-center" :class="collapsed ? 'justify-center' : 'gap-3 px-6'">
         <AppLogo class="size-10 rounded-xl ring-1 ring-white/15" />
         <span v-if="!collapsed" class="text-2xl font-bold tracking-tight text-white">Conta<span class="text-teal-300">Pro</span></span>
@@ -199,7 +201,7 @@ onMounted(() => {
       </nav>
       <div class="m-3 rounded-2xl border border-white/10 bg-white/5 p-3" :class="collapsed ? 'grid place-items-center' : 'flex items-center gap-3'"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#20d5b0]/15 text-xs font-bold text-[#55e4c7]">{{ initial }}</span><div v-if="!collapsed" class="min-w-0"><p class="truncate text-xs font-semibold text-white">{{ privateMode ? 'Perfil' : user.name }}</p><p class="mt-1 truncate text-[10px] text-slate-400">{{ privateMode ? 'Privado' : user.email }}</p></div></div>
     </aside>
-    <div class="relative transition-[padding] duration-200" :class="collapsed ? 'lg:pl-20' : 'lg:pl-[248px]'">
+    <div class="relative" :class="collapsed ? 'lg:pl-20' : 'lg:pl-[248px]'">
       <header class="cp-app-header sticky top-0 z-30 flex h-[68px] items-center justify-between gap-3 px-4 sm:px-7 lg:px-9">
         <div class="flex min-w-0 items-center gap-3">
           <button class="cp-header-control lg:hidden" aria-label="Abrir menu" @click="menuOpen = true"><Menu :size="19" /></button>
@@ -208,7 +210,7 @@ onMounted(() => {
           <div v-if="currentContext" class="hidden min-w-0 items-center gap-2 text-xs sm:flex"><span v-if="currentContext.section !== currentContext.item" class="text-slate-500 dark:text-slate-400">{{ currentContext.section }} <span class="mx-1 text-slate-300">/</span></span><span class="truncate font-semibold text-slate-700 dark:text-slate-200">{{ currentContext.item }}</span></div>
         </div>
         <div class="flex items-center gap-2 sm:gap-4">
-          <button class="cp-header-control cp-search" aria-label="Buscar página" aria-keyshortcuts="Alt+K" title="Buscar página (Alt+K)" @click="openCommands"><Search :size="17" /><span class="hidden xl:inline">Buscar página</span><kbd class="hidden rounded-md border border-current/20 px-1.5 py-1 text-[10px] xl:inline">Alt K</kbd></button>
+          <button class="cp-header-control cp-search" aria-label="Buscar página" aria-keyshortcuts="Alt+K" title="Buscar página (Alt+K)" @click="openCommands()"><Search :size="17" /><span class="hidden xl:inline">Buscar página</span><kbd class="hidden rounded-md border border-current/20 px-1.5 py-1 text-[10px] xl:inline">Alt K</kbd></button>
           <button class="cp-header-control" :aria-label="privateMode ? 'Mostrar dados' : 'Ocultar dados'" aria-keyshortcuts="Alt+P" title="Privacidade (Alt+P)" @click="togglePrivacy"><EyeOff v-if="privateMode" :size="18" /><Eye v-else :size="18" /></button>
           <button class="cp-header-control" aria-label="Alternar tema" @click="applyTheme(!isDark)"><Sun v-if="isDark" :size="18" /><Moon v-else :size="18" /></button>
           <div class="hidden h-7 w-px bg-slate-200 dark:bg-slate-700 sm:block" />
@@ -229,7 +231,7 @@ onMounted(() => {
     <nav aria-label="Atalhos no celular" class="cp-mobile-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden">
       <Link v-for="item in [{ label: 'Início', route: 'dashboard', pattern: 'dashboard', icon: LayoutDashboard }, { label: 'Extrato', route: 'transactions.index', pattern: 'transactions.*', icon: ArrowLeftRight }, { label: 'Agenda', route: 'agenda.index', pattern: 'agenda.*', icon: CalendarClock }, { label: 'Contas', route: 'accounts.index', pattern: 'accounts.*', icon: WalletCards }]" :key="item.route" :href="route(item.route)" :aria-current="route().current(item.pattern) ? 'page' : undefined" class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-semibold" :class="route().current(item.pattern) ? 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400'"><component :is="item.icon" :size="19" aria-hidden="true" />{{ item.label }}</Link><button class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-semibold text-slate-500 dark:text-slate-400" @click="menuOpen = true"><Menu :size="19" aria-hidden="true" />Mais</button>
     </nav>
-    <Modal :show="commandsOpen" title="Ir para" max-width="md" @close="commandsOpen = false">
+    <Modal :show="commandsOpen" :instant="commandsInstant" title="Ir para" max-width="md" @close="commandsOpen = false">
       <div class="p-5">
         <input v-model="query" data-initial-focus type="search" class="form-control w-full" aria-label="Buscar destino" placeholder="Buscar página…" />
         <nav class="mt-3 max-h-[45vh] overflow-auto" aria-label="Resultados">

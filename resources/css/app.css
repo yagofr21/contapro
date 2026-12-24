@@ -4,6 +4,7 @@
 
 @theme {
     --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --text-xs: 0.8125rem;
     --text-xs--line-height: 1.5;
     --color-brand-50: #eef1ff;
@@ -169,8 +170,9 @@ html { scroll-padding-block: 6rem 7rem; }
 .cp-stat-card { container-type: inline-size; }
 .cp-stat-card .financial-value { font-size: clamp(1rem, 8.5cqi, 1.6rem); }
 .cp-mobile-nav :is(a,button) { min-width: 0; }
-@media (max-width: 639px) {
-    .cp-app-shell main :is(input:not([type="checkbox"],[type="radio"]),select,textarea) { font-size: 1rem; }
+/* Abaixo de 16 px, o iOS amplia a página ao focar o campo. */
+@media (max-width: 639px), (pointer: coarse) {
+    :is(.cp-app-shell main, .cp-access, [role="dialog"]) :is(input:not([type="checkbox"],[type="radio"]),select,textarea) { font-size: 1rem; }
 }
 @media (max-width: 359px) {
     .cp-mobile-nav { inset-inline: 4px; padding-inline: 2px; }
@@ -198,7 +200,6 @@ html { scroll-padding-block: 6rem 7rem; }
 }
 .cp-app-shell .cp-sidebar { background: linear-gradient(168deg,#101f3b,#0b162b 80%); }
 .cp-sidebar .cp-nav-active { background: #173d4c; color: #7bf5dc; font-weight: 600; }
-.cp-sidebar .cp-nav-link:hover { transform: translateX(2px); }
 .cp-app-shell .cp-app-header { background: var(--color-surface); }
 .cp-app-header .cp-header-control { background: transparent; border: 0; border-radius: 50%; }
 .cp-app-header .cp-header-control:hover { background: var(--cp-tint); }
@@ -300,6 +301,16 @@ html { scroll-padding-block: 6rem 7rem; }
     .cp-editor form.p-6 { padding:16px; }
     .cp-editor .cp-heading > p:first-of-type { grid-column:2; }
 }
-@media (prefers-reduced-motion: reduce) {
-    .cp-sidebar .cp-nav-link:hover { transform:none; }
+/* Movimento: resposta ao toque e janelas. */
+.cp-press, .cp-button, .cp-header-control, .cp-app-shell a.bg-brand-600 {
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, scale 150ms var(--ease-out);
+}
+.cp-modal-enter-active { transition: opacity 200ms var(--ease-out); }
+.cp-modal-leave-active { transition: opacity 150ms var(--ease-out); }
+.cp-modal-enter-from, .cp-modal-leave-to { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+    :is(.cp-press, .cp-button, .cp-header-control, .cp-app-shell a.bg-brand-600):active:not(:disabled) { scale: 0.97; }
+    .cp-modal-enter-active .cp-modal-panel { transition: scale 200ms var(--ease-out); }
+    .cp-modal-leave-active .cp-modal-panel { transition: scale 150ms var(--ease-out); }
+    .cp-modal-enter-from .cp-modal-panel, .cp-modal-leave-to .cp-modal-panel { scale: 0.96; }
 }

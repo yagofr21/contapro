@@ -9,6 +9,8 @@ const props = withDefaults(
         title?: string;
         closeable?: boolean;
         gradient?: boolean | 'brand' | 'green' | 'rose';
+        /** Abre e fecha sem animação, para janelas acionadas por atalho de teclado. */
+        instant?: boolean;
     }>(),
     {
         show: false,
@@ -16,6 +18,7 @@ const props = withDefaults(
         title: '',
         closeable: true,
         gradient: false,
+        instant: false,
     },
 );
 
@@ -85,20 +88,13 @@ const maxWidthClass = computed(() => {
 
 <template>
   <Teleport to="body">
-    <Transition
-      enter-active-class="ease-out duration-200"
-      enter-from-class="opacity-0"
-      enter-to-class="opacity-100"
-      leave-active-class="ease-in duration-150"
-      leave-from-class="opacity-100"
-      leave-to-class="opacity-0"
-    >
+    <Transition name="cp-modal" :css="!instant">
       <div v-if="show" class="fixed inset-0 z-50 overflow-y-auto">
         <div class="fixed inset-0 bg-stone-900/40" @click="close" />
         <div class="relative flex min-h-full items-center justify-center p-4 sm:p-6">
           <div
             ref="dialogRef"
-            class="relative w-full overflow-hidden rounded-[26px] bg-white shadow-2xl shadow-stone-900/10 ring-1 ring-stone-900/5 dark:bg-slate-900 dark:ring-white/5"
+            class="cp-modal-panel relative w-full overflow-hidden rounded-[26px] bg-white shadow-2xl shadow-stone-900/10 ring-1 ring-stone-900/5 dark:bg-slate-900 dark:ring-white/5"
             :class="maxWidthClass"
             role="dialog"
             aria-modal="true"
