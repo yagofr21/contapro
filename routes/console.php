@@ -1,9 +1,11 @@
 <?php
 
+use App\Modules\Finance\Actions\AccrueSavingsYields;
 use App\Modules\Finance\Actions\GenerateScheduledTransactions;
 use App\Modules\Finance\Actions\ProcessInstallments;
 use App\Modules\Investment\Enums\Market;
 use App\Modules\Investment\Models\Asset;
+use App\Modules\MarketData\Exceptions\MarketDataException;
 use App\Modules\MarketData\Jobs\SyncQuote;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -49,6 +51,20 @@ Artisan::command('installments:process', function (): void {
     $this->info("Parcelas processadas: {$created}");
 })->purpose('Materializa transacoes de parcelas vencidas');
 
+Artisan::command('savings:accrue', function (): int {
+    try {
+        $created = app(AccrueSavingsYields::class)->handle();
+    } catch (MarketDataException $exception) {
+        report($exception);
+        $this->error($exception->getMessage());
+
+        return 1;
+    }
+    $this->info("Rendimentos lancados: {$created}");
+
+    return 0;
+})->purpose('Lanca o rendimento estimado das caixinhas pelo CDI');
+
 if (config('investment.operations_enabled')) {
     Schedule::command('market-data:sync')
         ->cron('0 7,12,18 * * *')
@@ -65,6 +81,12 @@ Schedule::command('recurring:generate')
 
 Schedule::command('installments:process')
     ->dailyAt('02:40')
+    ->timezone('America/Sao_Paulo')
+    ->onOneServer()
+    ->withoutOverlapping();
+
+Schedule::command('savings:accrue')
+    ->cron('15 7,10,14,20 * * *')
     ->timezone('America/Sao_Paulo')
     ->onOneServer()
     ->withoutOverlapping();

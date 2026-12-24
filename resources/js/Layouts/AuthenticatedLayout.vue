@@ -23,6 +23,7 @@ import {
     Moon,
     PanelLeft,
     PanelLeftClose,
+    PiggyBank,
     Repeat,
     Scale,
     Sun,
@@ -78,6 +79,7 @@ const sections: NavSection[] = [
     { key: 'finance', label: 'Financeiro', items: [
         { label: 'Lançamentos', route: 'transactions.index', pattern: 'transactions.*', icon: ArrowLeftRight },
         { label: 'Contas e cartões', route: 'accounts.index', pattern: 'accounts.*', icon: WalletCards },
+        { label: 'Caixinhas', route: 'savings-pots.index', pattern: 'savings-pots.*', icon: PiggyBank },
     ] },
     { key: 'planning', label: 'Planejamento', items: [
         { label: 'Agenda', route: 'agenda.index', pattern: 'agenda.*', icon: CalendarClock },

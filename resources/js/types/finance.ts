@@ -63,6 +63,18 @@ export type Account = {
     is_archived: boolean;
 };
 
+export type SavingsPot = {
+    id: number;
+    account_id: number;
+    category_id: number | null;
+    name: string;
+    balance: string;
+    cdi_percentage: string | null;
+    tax_rate: string;
+    is_automatic: boolean;
+    accrued_through: string;
+};
+
 export type Category = {
     id: number;
     name: string;

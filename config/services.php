@@ -43,4 +43,10 @@ return [
         'requests_per_minute' => (int) env('BRAPI_REQUESTS_PER_MINUTE', 10),
     ],
 
+    'bcb' => [
+        'cdi_url' => env('BCB_CDI_URL', 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados'),
+        'timeout' => (int) env('BCB_TIMEOUT', 10),
+        'connect_timeout' => (int) env('BCB_CONNECT_TIMEOUT', 3),
+    ],
+
 ];
