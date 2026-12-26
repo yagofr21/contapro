@@ -5,28 +5,40 @@ import SelectInput from '@/Components/SelectInput.vue';
 import { formatDecimal, parseDecimalInput } from '@/lib/format';
 import type { Option } from '@/types/finance';
 import { Link, useForm } from '@inertiajs/vue3';
+import { computed, watch } from 'vue';
 import { Save } from '@lucide/vue';
 
 type AccountOption = { id: number; name: string; currency: string };
-type Goal = { id: number; name: string; description: string | null; target_amount: string; currency: string; account_id: number | null; target_date: string };
+type Goal = { id: number; name: string; description: string | null; target_amount: string; currency: string; account_ids: number[]; target_date: string };
 
 const props = defineProps<{ goal?: Goal; accounts: AccountOption[]; currencies: Option[] }>();
 const today = new Date().toISOString().slice(0, 10);
+
+const linkedIds = props.goal?.account_ids ?? [];
+const selectedIds = linkedIds.filter(id => props.accounts.some(account => account.id === id && account.currency === props.goal?.currency));
 
 const form = useForm({
     name: props.goal?.name ?? '',
     description: props.goal?.description ?? '',
     target_amount: formatDecimal(props.goal?.target_amount ?? '', 2, 4),
     currency: props.goal?.currency ?? 'BRL',
-    account_id: props.goal?.account_id ? String(props.goal.account_id) : '',
+    account_ids: selectedIds,
     target_date: props.goal?.target_date ?? today,
+});
+
+const availableAccounts = computed(() => props.accounts.filter(account => account.currency === form.currency));
+const accountError = computed(() => Object.keys(form.errors).some(key => key === 'account_ids' || key.startsWith('account_ids.'))
+    ? 'Confira se as contas selecionadas estão disponíveis na moeda da meta.'
+    : undefined);
+
+watch(() => form.currency, () => {
+    form.account_ids = [];
 });
 
 const submit = () => {
     form.transform((data) => ({
         ...data,
         target_amount: parseDecimalInput(data.target_amount),
-        account_id: data.account_id ? Number(data.account_id) : null,
     }));
 
     if (props.goal) form.put(route('goals.update', props.goal.id));
@@ -60,15 +72,22 @@ const submit = () => {
         </SelectInput>
         <InputError class="mt-2" :message="form.errors.currency" />
       </label>
-      <label>
-        <span class="mb-2 block text-sm font-semibold">Conta vinculada</span>
-        <SelectInput v-model="form.account_id">
-          <option value="">Todas as contas na moeda</option>
-          <option v-for="account in accounts" :key="account.id" :value="String(account.id)">{{ account.name }} ({{ account.currency }})</option>
-        </SelectInput>
-        <p class="mt-2 text-xs text-stone-600 dark:text-slate-400">Sem vínculo, o progresso soma o saldo de todas as contas na moeda da meta.</p>
-        <InputError class="mt-2" :message="form.errors.account_id" />
-      </label>
+      <fieldset class="min-w-0 sm:col-span-2" aria-describedby="accounts-hint accounts-error">
+        <legend class="text-sm font-semibold">Contas da meta ({{ form.currency }})</legend>
+        <p id="accounts-hint" class="mt-1 text-sm text-stone-600 dark:text-slate-400">
+          {{ availableAccounts.length ? 'Marque as contas que deseja somar. Se deixar todas desmarcadas, a meta inclui todas as contas nessa moeda.' : 'Nenhuma conta disponível nessa moeda.' }}
+        </p>
+        <p v-if="selectedIds.length !== linkedIds.length" class="mt-2 text-sm text-amber-800 dark:text-amber-300">
+          Algumas contas vinculadas não estão mais disponíveis nessa moeda. Confira a seleção antes de salvar.
+        </p>
+        <div v-if="availableAccounts.length" class="mt-3 divide-y divide-stone-200 rounded-xl border border-stone-200 dark:divide-slate-700 dark:border-slate-700">
+          <label v-for="account in availableAccounts" :key="account.id" class="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 text-sm">
+            <input v-model="form.account_ids" type="checkbox" :value="account.id" class="size-5 shrink-0 rounded border-stone-500 text-brand-600 focus:ring-brand-500 dark:border-slate-400 dark:bg-slate-950 dark:checked:bg-brand-500" />
+            <span class="wrap-anywhere">{{ account.name }}</span>
+          </label>
+        </div>
+        <InputError id="accounts-error" class="mt-2" :message="accountError" />
+      </fieldset>
       <label>
         <span class="mb-2 block text-sm font-semibold">Prazo</span>
         <input v-model="form.target_date" type="date" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500 dark:border-slate-700 dark:bg-slate-950" />

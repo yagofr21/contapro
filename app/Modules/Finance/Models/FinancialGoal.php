@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -39,6 +40,18 @@ class FinancialGoal extends Model
     public function account(): BelongsTo
     {
         return $this->belongsTo(FinancialAccount::class)->withTrashed();
+    }
+
+    /** @return BelongsToMany<FinancialAccount, $this> */
+    public function additionalAccounts(): BelongsToMany
+    {
+        return $this->belongsToMany(FinancialAccount::class, 'financial_goal_additional_accounts')->withTrashed();
+    }
+
+    /** @return list<int> */
+    public function linkedAccountIds(): array
+    {
+        return $this->account_id === null ? [] : [$this->account_id, ...$this->additionalAccounts->modelKeys()];
     }
 
     protected function casts(): array

@@ -17,8 +17,7 @@ type Goal = {
     description: string | null;
     target_amount: string;
     currency: string;
-    account_id: number | null;
-    account_name: string | null;
+    account_names: string[] | null;
     target_date: string;
     saved_amount: string;
     progress: string;
@@ -39,8 +38,12 @@ const estimatedDate = (goal: Goal) => {
 };
 
 const percentage = (goal: Goal) => Number(goal.progress);
-const scope = (goal: Goal) =>
-    goal.account_name ? `Conta: ${goal.account_name}` : 'Todas as contas na moeda';
+const scope = (goal: Goal) => {
+    if (!goal.account_names) return 'Todas as contas na moeda';
+    if (!goal.account_names.length) return 'Sem contas disponíveis';
+    return `${goal.account_names.length === 1 ? 'Conta' : 'Contas'}: ${goal.account_names.join(', ')}`;
+};
+
 const remainingLabel = (goal: Goal) =>
     goal.is_achieved ? 'Meta atingida' : `Faltam ${formatMoney(goal.remaining, goal.currency)}`;
 const remove = async (goal: Goal) => {

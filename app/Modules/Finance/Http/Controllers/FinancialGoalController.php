@@ -35,7 +35,7 @@ class FinancialGoalController extends Controller
 
     public function store(FinancialGoalRequest $request, CreateFinancialGoal $action): RedirectResponse
     {
-        $action->handle($request->user(), $request->validated());
+        $action->handle($request->user(), $request->goalData());
 
         return to_route('goals.index')->with('success', 'Meta criada com sucesso.');
     }
@@ -52,7 +52,7 @@ class FinancialGoalController extends Controller
                 'description' => $goal->description,
                 'target_amount' => $goal->target_amount,
                 'currency' => $goal->currency->value,
-                'account_id' => $goal->account_id,
+                'account_ids' => $goal->linkedAccountIds(),
                 'target_date' => $goal->target_date->format('Y-m-d'),
             ],
         ]);
@@ -60,7 +60,7 @@ class FinancialGoalController extends Controller
 
     public function update(FinancialGoalRequest $request, FinancialGoal $goal, UpdateFinancialGoal $action): RedirectResponse
     {
-        $action->handle($goal, $request->validated());
+        $action->handle($goal, $request->goalData());
 
         return to_route('goals.index')->with('success', 'Meta atualizada com sucesso.');
     }

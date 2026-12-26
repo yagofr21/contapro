@@ -15,8 +15,7 @@ class FinancialGoalQuery
      *     description: string|null,
      *     target_amount: string,
      *     currency: string,
-     *     account_id: int|null,
-     *     account_name: string|null,
+     *     account_names: list<string>|null,
      *     target_date: string,
      *     saved_amount: string,
      *     progress: string,
@@ -45,13 +44,13 @@ class FinancialGoalQuery
 
         $rows = [];
 
-        foreach ($user->financialGoals()->with('account:id,name')->orderBy('target_date')->orderBy('name')->get() as $goal) {
-            $tracked = $goal->account_id !== null
-                ? ($account = $accounts->get($goal->account_id)) !== null ? [$account] : []
-                : $accounts->where('currency', $goal->currency->value)->all();
+        foreach ($user->financialGoals()->with('additionalAccounts:financial_accounts.id')->orderBy('target_date')->orderBy('name')->get() as $goal) {
+            $linkedIds = $goal->linkedAccountIds();
+            $eligible = $accounts->where('currency', $goal->currency);
+            $tracked = $linkedIds ? $eligible->only($linkedIds) : $eligible;
 
             $saved = array_reduce(
-                $tracked,
+                $tracked->all(),
                 fn (string $carry, FinancialAccount $account) => bcadd($carry, $this->balance($account), 4),
                 '0',
             );
@@ -75,8 +74,7 @@ class FinancialGoalQuery
                 'description' => $goal->description,
                 'target_amount' => $this->stringify($goal->target_amount),
                 'currency' => $this->stringify($goal->currency->value),
-                'account_id' => $goal->account_id,
-                'account_name' => $goal->account->name ?? null,
+                'account_names' => $linkedIds ? $tracked->pluck('name')->all() : null,
                 'target_date' => $this->stringify($goal->target_date->format('Y-m-d')),
                 'saved_amount' => $this->stringify($saved),
                 'progress' => $this->stringify($progress),
