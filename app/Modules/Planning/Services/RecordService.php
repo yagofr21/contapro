@@ -38,7 +38,7 @@ final class RecordService
             if ($occurrence->completed_at === null) {
                 $occurrence->update(['completed_at' => now()]);
             }
-        });
+        }, 3);
     }
 
     public function undo(Goal $goal, CarbonImmutable $date): void

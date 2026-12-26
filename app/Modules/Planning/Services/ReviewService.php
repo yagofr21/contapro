@@ -105,7 +105,7 @@ final class ReviewService
             }
 
             return $locked;
-        });
+        }, 3);
     }
 
     /**
@@ -131,7 +131,7 @@ final class ReviewService
             $this->applyDecisions($user, $week, $decisions);
 
             return $review;
-        });
+        }, 3);
     }
 
     /** Data em que as decisões passam a valer. */

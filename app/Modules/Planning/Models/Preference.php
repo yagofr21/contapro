@@ -41,6 +41,6 @@ class Preference extends Model
             }
 
             return $preference;
-        });
+        }, 3);
     }
 }

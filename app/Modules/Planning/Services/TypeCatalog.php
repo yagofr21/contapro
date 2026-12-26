@@ -57,7 +57,7 @@ final class TypeCatalog
         DB::transaction(function () use ($type, $data): void {
             $locked = GoalType::query()->lockForUpdate()->findOrFail($type->id);
             $locked->update($data + ['version' => $locked->version + 1]);
-        });
+        }, 3);
     }
 
     /** @param list<array<string, mixed>> $templates */

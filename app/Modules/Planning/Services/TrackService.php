@@ -34,19 +34,21 @@ final class TrackService
             'name' => $name,
             'color' => $color,
             'slot' => $this->freeSlot($cycle),
-        ]));
+        ]), 3);
     }
 
     public function activate(Track $track): void
     {
-        DB::transaction(function () use ($track): void {
-            $slot = $this->freeSlot($track->cycle);
+        $cycle = $track->cycle;
+
+        DB::transaction(function () use ($track, $cycle): void {
+            $slot = $this->freeSlot($cycle);
             $locked = Track::query()->lockForUpdate()->findOrFail($track->id);
 
             if (! $locked->isActive()) {
                 $locked->update(['slot' => $slot, 'archived_at' => null]);
             }
-        });
+        }, 3);
     }
 
     public function archive(Track $track): void
@@ -72,7 +74,7 @@ final class TrackService
             Track::query()->whereKey([$current->id, $neighbor->id])->update([
                 'slot' => DB::raw('CASE WHEN id = '.$current->id.' THEN '.(int) $neighbor->slot.' ELSE '.(int) $current->slot.' END'),
             ]);
-        });
+        }, 3);
     }
 
     /** Define a prioridade a partir de uma data, sem apagar a anterior. */
@@ -83,13 +85,17 @@ final class TrackService
         }
 
         DB::transaction(function () use ($track, $goalId, $from): void {
-            TrackPriority::query()->where('track_id', $track->id)->where('effective_from', '>', $from)->delete();
+            // Apaga por chave: no MySQL, um filtro sem resultado bloquearia o intervalo inteiro.
+            $future = TrackPriority::query()->where('track_id', $track->id)->where('effective_from', '>', $from)->pluck('id');
+            if ($future->isNotEmpty()) {
+                TrackPriority::query()->whereKey($future)->delete();
+            }
             TrackPriority::query()->upsert(
                 [['track_id' => $track->id, 'goal_id' => $goalId, 'effective_from' => $from->toDateString()]],
                 ['track_id', 'effective_from'],
                 ['goal_id'],
             );
-        });
+        }, 3);
     }
 
     /** Leva os nomes das trilhas ativas do ano anterior. Metas e histórico ficam no ciclo de origem. */
@@ -101,12 +107,18 @@ final class TrackService
             ->whereHas('cycle', fn ($query) => $query->where('year', $year))->pluck('name');
         $new = $names->reject(fn (Track $track): bool => $existing->contains($track->name));
 
-        DB::transaction(fn () => $new->each(fn (Track $track) => $this->create($user, $year, $track->name, $track->color)));
+        $cycle = $this->cycle($user, $year);
+
+        DB::transaction(function () use ($user, $year, $new, $cycle): void {
+            // O bloqueio vem antes de qualquer leitura, para enxergar o que outra requisição acabou de gravar.
+            Cycle::query()->lockForUpdate()->findOrFail($cycle->id);
+            $new->each(fn (Track $track) => $this->create($user, $year, $track->name, $track->color));
+        }, 3);
 
         return $new->count();
     }
 
-    /** Deve rodar dentro de uma transação: o bloqueio do ciclo serializa ativações simultâneas. */
+    /** Deve ser a primeira leitura da transação: o bloqueio do ciclo serializa ativações simultâneas. */
     private function freeSlot(Cycle $cycle): int
     {
         Cycle::query()->lockForUpdate()->findOrFail($cycle->id);

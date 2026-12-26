@@ -87,7 +87,7 @@ final class GoalService
             }
 
             return $goal;
-        });
+        }, 3);
     }
 
     /** @param list<int> $weekdays */
@@ -112,8 +112,12 @@ final class GoalService
 
         DB::transaction(function () use ($goal, $paused, $from): void {
             $this->writeVersion($goal, $from, ['is_paused' => $paused]);
-            $goal->versions()->where('effective_from', '>', $from)->update(['is_paused' => $paused]);
-        });
+            $future = $goal->versions->where('effective_from', '>', $from)->modelKeys();
+            if ($future !== []) {
+                GoalVersion::query()->whereKey($future)->update(['is_paused' => $paused]);
+                $goal->load('versions');
+            }
+        }, 3);
     }
 
     /** @param array<string, mixed> $values target, initial, range_min, range_max, distribution ou monthly_plan */
@@ -133,15 +137,17 @@ final class GoalService
             $merged = array_merge($kpi->only(['method', 'name', 'is_primary']), $current->only(['target', 'initial', 'range_min', 'range_max', 'monthly_plan']), ['distribution' => $current->distribution->value], $values);
             $merged['method'] = $kpi->method->value;
             KpiVersion::query()->updateOrCreate(['kpi_id' => $kpi->id, 'effective_from' => $from], $this->targets($merged, $goal->starts_on, $goal->ends_on));
-        });
+        }, 3);
         $kpi->load('versions');
     }
 
     public function setStatus(Goal $goal, GoalStatus $status, CarbonImmutable $today): void
     {
-        DB::transaction(function () use ($goal, $status, $today): void {
-            $wasRunning = $goal->status->isRunning();
-            $goal->update(['status' => $status]);
+        $wasRunning = $goal->status->isRunning();
+
+        DB::transaction(function () use ($goal, $status, $today, $wasRunning): void {
+            Goal::query()->whereKey($goal->id)->update(['status' => $status]);
+            $goal->setAttribute('status', $status)->syncOriginalAttribute('status');
 
             // Meta encerrada para de gerar dias previstos amanhã; reaberta, volta a gerar.
             if ($wasRunning && ! $status->isRunning() && $today < $goal->ends_on) {
@@ -156,7 +162,7 @@ final class GoalService
             if ($status !== GoalStatus::Active && $track->priorityGoalIdOn($from) === $goal->id) {
                 $this->tracks->setPriority($track, null, $from);
             }
-        });
+        }, 3);
     }
 
     /** Hoje, ou a próxima segunda quando a revisão desta semana já foi fechada. */
@@ -187,7 +193,7 @@ final class GoalService
                 ['goal_id' => $goal->id, 'effective_from' => $from],
                 $changes + $current->only(['schedule', 'weekdays', 'times_per_week', 'is_paused']),
             );
-        });
+        }, 3);
         $goal->load('versions');
     }
 

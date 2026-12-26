@@ -3,9 +3,11 @@
 namespace Tests\Feature\Planning;
 
 use App\Models\User;
+use App\Modules\Planning\Enums\GoalStatus;
 use App\Modules\Planning\Models\Measurement;
 use App\Modules\Planning\Models\Occurrence;
 use App\Modules\Planning\Models\Track;
+use App\Modules\Planning\Services\GoalService;
 use App\Modules\Planning\Services\RecordService;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +16,7 @@ use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
- * Exige PostgreSQL e processos reais; no SQLite em memória cada conexão veria um banco diferente.
+ * Exige PostgreSQL ou MySQL e processos reais; no SQLite em memória cada conexão veria um banco diferente.
  */
 class ConcurrentWritesTest extends PlanningTestCase
 {
@@ -29,8 +31,8 @@ class ConcurrentWritesTest extends PlanningTestCase
     {
         parent::setUp();
 
-        if (DB::getDriverName() !== 'pgsql' || ! function_exists('pcntl_fork')) {
-            $this->markTestSkipped('Requer PostgreSQL e pcntl.');
+        if (DB::getDriverName() === 'sqlite' || ! function_exists('pcntl_fork')) {
+            $this->markTestSkipped('Requer PostgreSQL ou MySQL e pcntl.');
         }
 
         $this->beforeApplicationDestroyed(fn () => User::query()->delete());
@@ -62,6 +64,21 @@ class ConcurrentWritesTest extends PlanningTestCase
         });
 
         $this->assertSame([1, 1], [Occurrence::query()->count(), Measurement::query()->count()]);
+    }
+
+    public function test_pessoas_diferentes_gravam_ao_mesmo_tempo_sem_erro(): void
+    {
+        $users = array_map(fn (): User => $this->planner(), range(1, 6));
+
+        $finished = $this->race(6, function (int $index) use ($users): void {
+            foreach (['Finanças', 'Saúde', 'Vida'] as $name) {
+                $goal = $this->flexibleGoal($this->track($users[$index], $name));
+                app(RecordService::class)->complete($this->reload($goal), $this->day('2027-01-13'));
+                app(GoalService::class)->setStatus($this->reload($goal), GoalStatus::Maintenance, $this->day('2027-01-13'));
+            }
+        });
+
+        $this->assertSame([6, 18, 18], [$finished, Track::query()->whereNotNull('slot')->count(), Occurrence::query()->count()]);
     }
 
     /**
