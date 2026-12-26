@@ -15,6 +15,7 @@ use App\Modules\ImportExport\Models\Reconciliation;
 use App\Modules\Investment\Models\AssetPreference;
 use App\Modules\Investment\Models\Broker;
 use App\Modules\Investment\Models\Portfolio;
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -106,6 +107,23 @@ class User extends Authenticatable
     public function assetPreferences(): HasMany
     {
         return $this->hasMany(AssetPreference::class);
+    }
+
+    /** Fuso escolhido pela pessoa ou o padrão da aplicação. */
+    public function localTimezone(): string
+    {
+        return $this->timezone ?? config('app.timezone');
+    }
+
+    public function localNow(): CarbonImmutable
+    {
+        return CarbonImmutable::now($this->localTimezone());
+    }
+
+    /** Data de hoje no fuso da pessoa, sem hora, comparável às colunas de data. */
+    public function today(): CarbonImmutable
+    {
+        return CarbonImmutable::parse($this->localNow()->toDateString());
     }
 
     /**

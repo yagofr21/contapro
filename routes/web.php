@@ -28,6 +28,15 @@ use App\Modules\Investment\Http\Controllers\AssetTransactionController;
 use App\Modules\Investment\Http\Controllers\BrokerController;
 use App\Modules\Investment\Http\Controllers\PortfolioController;
 use App\Modules\MarketData\Http\Controllers\AssetQuoteController;
+use App\Modules\Planning\Http\Controllers\GoalController as PlanningGoalController;
+use App\Modules\Planning\Http\Controllers\GoalItemController;
+use App\Modules\Planning\Http\Controllers\GoalTypeController;
+use App\Modules\Planning\Http\Controllers\InboxController;
+use App\Modules\Planning\Http\Controllers\PreferenceController;
+use App\Modules\Planning\Http\Controllers\RecordController;
+use App\Modules\Planning\Http\Controllers\ReviewController;
+use App\Modules\Planning\Http\Controllers\TodayController;
+use App\Modules\Planning\Http\Controllers\TrackController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -106,6 +115,60 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware('auth')->prefix('metas-evolucao')->name('planning.')->group(function () {
+    Route::get('/', TodayController::class)->name('today');
+
+    Route::get('/trilhas', [TrackController::class, 'index'])->name('tracks.index');
+    Route::post('/trilhas', [TrackController::class, 'store'])->name('tracks.store');
+    Route::post('/trilhas/copiar', [TrackController::class, 'copy'])->name('tracks.copy');
+    Route::get('/trilhas/{track}', [TrackController::class, 'show'])->whereNumber('track')->name('tracks.show');
+    Route::patch('/trilhas/{track}', [TrackController::class, 'update'])->whereNumber('track')->name('tracks.update');
+    Route::post('/trilhas/{track}/mover', [TrackController::class, 'move'])->whereNumber('track')->name('tracks.move');
+    Route::post('/trilhas/{track}/arquivar', [TrackController::class, 'archive'])->whereNumber('track')->name('tracks.archive');
+    Route::post('/trilhas/{track}/reativar', [TrackController::class, 'activate'])->whereNumber('track')->name('tracks.activate');
+
+    Route::get('/metas/nova', [PlanningGoalController::class, 'create'])->name('goals.create');
+    Route::post('/metas', [PlanningGoalController::class, 'store'])->name('goals.store');
+    Route::get('/metas/{goal}', [PlanningGoalController::class, 'show'])->whereNumber('goal')->name('goals.show');
+    Route::patch('/metas/{goal}', [PlanningGoalController::class, 'update'])->whereNumber('goal')->name('goals.update');
+    Route::put('/metas/{goal}/agenda', [PlanningGoalController::class, 'schedule'])->whereNumber('goal')->name('goals.schedule');
+    Route::put('/metas/{goal}/alvo', [PlanningGoalController::class, 'limits'])->whereNumber('goal')->name('goals.limits');
+    Route::put('/metas/{goal}/pausa', [PlanningGoalController::class, 'pause'])->whereNumber('goal')->name('goals.pause');
+    Route::put('/metas/{goal}/situacao', [PlanningGoalController::class, 'status'])->whereNumber('goal')->name('goals.status');
+    Route::post('/metas/{goal}/prioridade', [PlanningGoalController::class, 'prioritize'])->whereNumber('goal')->name('goals.prioritize');
+
+    Route::post('/metas/{goal}/conclusoes', [RecordController::class, 'complete'])->whereNumber('goal')->name('occurrences.store');
+    Route::delete('/metas/{goal}/conclusoes/{date}', [RecordController::class, 'undo'])->whereNumber('goal')->name('occurrences.destroy');
+    Route::post('/indicadores/{kpi}/registros', [RecordController::class, 'measure'])->whereNumber('kpi')->name('measurements.store');
+    Route::patch('/registros/{measurement}', [RecordController::class, 'correct'])->whereNumber('measurement')->name('measurements.update');
+    Route::delete('/registros/{measurement}', [RecordController::class, 'void'])->whereNumber('measurement')->name('measurements.destroy');
+    Route::post('/registros/{measurement}/restaurar', [RecordController::class, 'restore'])->whereNumber('measurement')->name('measurements.restore');
+
+    Route::post('/metas/{goal}/etapas', [GoalItemController::class, 'storeMilestone'])->whereNumber('goal')->name('milestones.store');
+    Route::patch('/etapas/{milestone}', [GoalItemController::class, 'toggleMilestone'])->whereNumber('milestone')->name('milestones.update');
+    Route::delete('/etapas/{milestone}', [GoalItemController::class, 'destroyMilestone'])->whereNumber('milestone')->name('milestones.destroy');
+    Route::post('/metas/{goal}/passos', [GoalItemController::class, 'storeStep'])->whereNumber('goal')->name('steps.store');
+    Route::patch('/passos/{step}', [GoalItemController::class, 'toggleStep'])->whereNumber('step')->name('steps.update');
+    Route::delete('/passos/{step}', [GoalItemController::class, 'destroyStep'])->whereNumber('step')->name('steps.destroy');
+    Route::patch('/indicadores/{kpi}', [GoalItemController::class, 'pin'])->whereNumber('kpi')->name('kpis.pin');
+
+    Route::get('/revisao/{week?}', [ReviewController::class, 'show'])->name('review');
+    Route::put('/revisao/{week}', [ReviewController::class, 'draft'])->name('review.draft');
+    Route::post('/revisao/{week}/fechar', [ReviewController::class, 'close'])->name('review.close');
+
+    Route::get('/ideias', [InboxController::class, 'index'])->name('inbox.index');
+    Route::post('/ideias', [InboxController::class, 'store'])->name('inbox.store');
+    Route::patch('/ideias/{item}', [InboxController::class, 'update'])->whereNumber('item')->name('inbox.update');
+
+    Route::get('/tipos', [GoalTypeController::class, 'index'])->name('types.index');
+    Route::put('/tipos/{type}', [GoalTypeController::class, 'update'])->whereNumber('type')->name('types.update');
+    Route::post('/tipos/{type}/duplicar', [GoalTypeController::class, 'duplicate'])->whereNumber('type')->name('types.duplicate');
+    Route::patch('/tipos/{type}', [GoalTypeController::class, 'toggle'])->whereNumber('type')->name('types.toggle');
+
+    Route::get('/preferencias', [PreferenceController::class, 'edit'])->name('preferences.edit');
+    Route::put('/preferencias', [PreferenceController::class, 'update'])->name('preferences.update');
 });
 
 require __DIR__.'/auth.php';

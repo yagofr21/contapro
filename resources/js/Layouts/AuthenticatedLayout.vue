@@ -25,6 +25,7 @@ import {
     PanelLeftClose,
     PiggyBank,
     Repeat,
+    Route as RouteIcon,
     Scale,
     Sun,
     Tags,
@@ -88,6 +89,7 @@ const sections: NavSection[] = [
         { label: 'Parcelas', route: 'installments.index', pattern: 'installments.*', icon: CalendarRange },
         { label: 'Orçamentos', route: 'budgets.index', pattern: 'budgets.*', icon: Gauge },
         { label: 'Metas', route: 'goals.index', pattern: 'goals.*', icon: Target },
+        { label: 'Metas & Evolução', route: 'planning.today', pattern: 'planning.*', icon: RouteIcon },
     ] },
     { key: 'data', label: 'Análises e dados', items: [
         { label: 'Tendências', route: 'trends.index', pattern: 'trends.*', icon: ChartNoAxesCombined },

@@ -34,6 +34,11 @@ use App\Modules\Investment\Policies\BrokerPolicy;
 use App\Modules\Investment\Policies\PortfolioPolicy;
 use App\Modules\MarketData\Contracts\MarketDataProvider;
 use App\Modules\MarketData\Providers\BrapiProvider;
+use App\Modules\Planning\Models\Goal as PlanningGoal;
+use App\Modules\Planning\Models\GoalType;
+use App\Modules\Planning\Models\InboxItem;
+use App\Modules\Planning\Models\Track as PlanningTrack;
+use App\Modules\Planning\Policies\OwnedPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -72,6 +77,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Broker::class, BrokerPolicy::class);
         Gate::policy(ImportBatch::class, ImportBatchPolicy::class);
         Gate::policy(Reconciliation::class, ReconciliationPolicy::class);
+
+        foreach ([PlanningTrack::class, PlanningGoal::class, GoalType::class, InboxItem::class] as $model) {
+            Gate::policy($model, OwnedPolicy::class);
+        }
 
         RateLimiter::for('brapi', fn (): Limit => Limit::perMinute(
             (int) config('services.brapi.requests_per_minute'),

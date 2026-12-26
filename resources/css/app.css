@@ -314,3 +314,31 @@ html { scroll-padding-block: 6rem 7rem; }
     .cp-modal-leave-active .cp-modal-panel { transition: scale 150ms var(--ease-out); }
     .cp-modal-enter-from .cp-modal-panel, .cp-modal-leave-to .cp-modal-panel { scale: 0.96; }
 }
+
+/* Metas & Evolução: cor de cada trilha e controles secundários. */
+:root {
+    --tone-mata: #1f7a4d; --tone-rio: #1d6fa5; --tone-ipe: #8f6100; --tone-amora: #96366f; --tone-barro: #a8481f;
+    --tone: var(--color-brand-600);
+}
+:root.dark { --tone-mata: #7fd6a4; --tone-rio: #86c5ee; --tone-ipe: #ebc05a; --tone-amora: #eda3cd; --tone-barro: #f3a98a; --tone: var(--color-brand-300); }
+.cp-tone-mata { --tone: var(--tone-mata); }
+.cp-tone-rio { --tone: var(--tone-rio); }
+.cp-tone-ipe { --tone: var(--tone-ipe); }
+.cp-tone-amora { --tone: var(--tone-amora); }
+.cp-tone-barro { --tone: var(--tone-barro); }
+.cp-app-shell .cp-button-tone { background: var(--tone); color: var(--color-surface); box-shadow: none; }
+.cp-app-shell .cp-button-tone:hover { background: color-mix(in srgb, var(--tone) 88%, var(--color-text-primary)); }
+@layer components {
+    .cp-button-quiet { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 1rem; border: 1px solid var(--color-border-strong); border-radius: 12px; background: var(--color-surface); color: var(--color-text-primary); font-size: 0.875rem; font-weight: 600; text-align: center; transition: background 150ms ease; }
+    .cp-button-quiet:hover { background: var(--cp-tint); }
+    .cp-button-quiet:disabled { opacity: 0.5; }
+    .cp-button-quiet[aria-pressed="true"] { border-color: var(--color-brand-600); background: var(--color-brand-600); color: white; }
+    .cp-button-text { display: inline-flex; min-height: 44px; align-items: center; gap: 0.375rem; padding-inline: 0.5rem; border-radius: 10px; color: var(--color-brand-700); font-size: 0.875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+    .cp-button-text:hover { text-decoration: none; }
+    .dark .cp-button-text { color: var(--color-brand-300); }
+    .cp-hint { color: var(--color-text-secondary); font-size: 0.875rem; line-height: 1.5; }
+    .cp-choice { display: flex; min-height: 44px; align-items: center; gap: 0.75rem; padding: 0.625rem 0.75rem; border: 1px solid var(--color-border-strong); border-radius: 12px; background: var(--color-surface); font-size: 0.875rem; cursor: pointer; }
+    .cp-choice:has(input:checked) { border-color: var(--color-brand-600); box-shadow: 0 0 0 1px var(--color-brand-600); }
+    .dark .cp-choice:has(input:checked) { border-color: var(--color-brand-300); box-shadow: 0 0 0 1px var(--color-brand-300); }
+    .cp-check { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: var(--color-brand-600); }
+}

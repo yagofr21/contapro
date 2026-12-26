@@ -9,6 +9,8 @@ use App\Modules\Finance\Models\FinancialAccount;
 class FinancialGoalQuery
 {
     /**
+     * @param  string|null  $through  data limite dos lançamentos; hoje, no fuso do usuário, quando nula
+     * @param  list<int>|null  $ids  restringe às metas informadas
      * @return list<array{
      *     id: int,
      *     name: string,
@@ -23,9 +25,9 @@ class FinancialGoalQuery
      *     is_achieved: bool
      * }>
      */
-    public function forUser(User $user): array
+    public function forUser(User $user, ?string $through = null, ?array $ids = null): array
     {
-        $today = now($user->timezone ?? config('app.timezone'))->toDateString();
+        $today = $through ?? now($user->timezone ?? config('app.timezone'))->toDateString();
         $accounts = $user->financialAccounts()
             ->withSum([
                 'transactions as credits' => fn ($query) => $query->whereDate('transaction_date', '<=', $today)->whereIn('type', [
@@ -44,7 +46,7 @@ class FinancialGoalQuery
 
         $rows = [];
 
-        foreach ($user->financialGoals()->with('additionalAccounts:financial_accounts.id')->orderBy('target_date')->orderBy('name')->get() as $goal) {
+        foreach ($user->financialGoals()->when($ids !== null, fn ($query) => $query->whereKey($ids))->with('additionalAccounts:financial_accounts.id')->orderBy('target_date')->orderBy('name')->get() as $goal) {
             $linkedIds = $goal->linkedAccountIds();
             $eligible = $accounts->where('currency', $goal->currency);
             $tracked = $linkedIds ? $eligible->only($linkedIds) : $eligible;
