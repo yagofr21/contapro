@@ -8,6 +8,11 @@
 	auto_https disable_redirects
 
 	frankenphp {
+		# Mesmos limites de envio de docker/php/php.ini.
+		php_ini {
+			upload_max_filesize 20M
+			post_max_size 20M
+		}
 		worker {
 			file /var/www/public/frankenphp-worker.php
 			num 0

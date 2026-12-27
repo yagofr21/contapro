@@ -7,6 +7,7 @@ import type { Component } from 'vue';
 import {
     AlertCircle,
     ArrowLeftRight,
+    BookOpen,
     CalendarClock,
     CalendarCheck2,
     CalendarRange,
@@ -90,6 +91,9 @@ const sections: NavSection[] = [
         { label: 'Orçamentos', route: 'budgets.index', pattern: 'budgets.*', icon: Gauge },
         { label: 'Metas', route: 'goals.index', pattern: 'goals.*', icon: Target },
         { label: 'Metas & Evolução', route: 'planning.today', pattern: 'planning.*', icon: RouteIcon },
+    ] },
+    { key: 'reading', label: 'Leitura', items: [
+        { label: 'Leitura', route: 'reading.today', pattern: 'reading.*', icon: BookOpen },
     ] },
     { key: 'data', label: 'Análises e dados', items: [
         { label: 'Tendências', route: 'trends.index', pattern: 'trends.*', icon: ChartNoAxesCombined },

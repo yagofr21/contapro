@@ -41,6 +41,7 @@ use App\Modules\Planning\Models\GoalType;
 use App\Modules\Planning\Models\InboxItem;
 use App\Modules\Planning\Models\Track as PlanningTrack;
 use App\Modules\Planning\Policies\OwnedPolicy;
+use App\Modules\Reading\Models\Book as ReadingBook;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -81,7 +82,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Reconciliation::class, ReconciliationPolicy::class);
         Gate::policy(WidgetDevice::class, WidgetDevicePolicy::class);
 
-        foreach ([PlanningTrack::class, PlanningGoal::class, GoalType::class, InboxItem::class] as $model) {
+        foreach ([PlanningTrack::class, PlanningGoal::class, GoalType::class, InboxItem::class, ReadingBook::class] as $model) {
             Gate::policy($model, OwnedPolicy::class);
         }
 

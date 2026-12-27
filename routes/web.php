@@ -38,6 +38,14 @@ use App\Modules\Planning\Http\Controllers\RecordController;
 use App\Modules\Planning\Http\Controllers\ReviewController;
 use App\Modules\Planning\Http\Controllers\TodayController;
 use App\Modules\Planning\Http\Controllers\TrackController;
+use App\Modules\Reading\Http\Controllers\BookController;
+use App\Modules\Reading\Http\Controllers\CoverController;
+use App\Modules\Reading\Http\Controllers\FinishController;
+use App\Modules\Reading\Http\Controllers\GoalController as ReadingGoalController;
+use App\Modules\Reading\Http\Controllers\HistoryController;
+use App\Modules\Reading\Http\Controllers\ImportController as ReadingImportController;
+use App\Modules\Reading\Http\Controllers\ReviewController as ReadingReviewController;
+use App\Modules\Reading\Http\Controllers\TodayController as ReadingTodayController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -177,6 +185,40 @@ Route::middleware('auth')->prefix('metas-evolucao')->name('planning.')->group(fu
 
     Route::get('/preferencias', [PreferenceController::class, 'edit'])->name('preferences.edit');
     Route::put('/preferencias', [PreferenceController::class, 'update'])->name('preferences.update');
+});
+
+Route::middleware('auth')->prefix('leitura')->name('reading.')->group(function () {
+    Route::get('/', ReadingTodayController::class)->name('today');
+
+    Route::get('/livros', [BookController::class, 'index'])->name('books.index');
+    Route::post('/livros', [BookController::class, 'store'])->name('books.store');
+    Route::get('/livros/{book}', [BookController::class, 'show'])->whereNumber('book')->name('books.show');
+    Route::patch('/livros/{book}', [BookController::class, 'update'])->whereNumber('book')->name('books.update');
+    Route::delete('/livros/{book}', [BookController::class, 'destroy'])->whereNumber('book')->name('books.destroy');
+    Route::post('/livros/{book}/sessoes', [BookController::class, 'read'])->whereNumber('book')->name('sessions.store');
+    Route::delete('/sessoes/{session}', [BookController::class, 'forget'])->whereNumber('session')->name('sessions.destroy');
+    Route::get('/livros/{book}/capa', [CoverController::class, 'show'])->whereNumber('book')->name('covers.show');
+    Route::post('/livros/{book}/capa', [CoverController::class, 'store'])->whereNumber('book')->name('covers.store');
+    Route::post('/livros/{book}/conclusoes', [FinishController::class, 'store'])->whereNumber('book')->name('finishes.store');
+    Route::delete('/conclusoes/{finish}', [FinishController::class, 'destroy'])->whereNumber('finish')->name('finishes.destroy');
+
+    Route::get('/historico', HistoryController::class)->name('history');
+
+    Route::get('/revisao', [ReadingReviewController::class, 'index'])->name('review');
+    Route::post('/revisao/{highlight}', [ReadingReviewController::class, 'store'])->whereNumber('highlight')->name('review.store');
+
+    Route::get('/metas', [ReadingGoalController::class, 'index'])->name('goals');
+    Route::put('/metas', [ReadingGoalController::class, 'update'])->name('goals.update');
+
+    Route::get('/importar', [ReadingImportController::class, 'index'])->name('imports');
+    Route::delete('/importar/amazon', [ReadingImportController::class, 'discardAmazon'])->name('imports.amazon.discard');
+    Route::delete('/importar/amazon/{batch}', [ReadingImportController::class, 'undoAmazon'])->whereUuid('batch')->name('imports.amazon.undo');
+    Route::middleware('throttle:10,1')->group(function () {
+        Route::post('/importar/marcacoes', [ReadingImportController::class, 'clippings'])->name('imports.clippings');
+        Route::post('/importar/readflow', [ReadingImportController::class, 'readflow'])->name('imports.readflow');
+        Route::post('/importar/amazon', [ReadingImportController::class, 'amazon'])->name('imports.amazon');
+        Route::post('/importar/amazon/confirmar', [ReadingImportController::class, 'confirmAmazon'])->name('imports.amazon.confirm');
+    });
 });
 
 require __DIR__.'/auth.php';

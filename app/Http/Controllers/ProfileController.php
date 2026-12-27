@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Modules\Reading\Services\CoverStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,7 +36,7 @@ class ProfileController extends Controller
     /**
      * Delete the user's account.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, CoverStorage $covers): RedirectResponse
     {
         $request->validate([
             'password' => ['required', 'current_password'],
@@ -46,6 +47,7 @@ class ProfileController extends Controller
         Auth::logout();
 
         $user->delete();
+        $covers->deleteAll($user);
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
