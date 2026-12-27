@@ -5,6 +5,7 @@ use App\Http\Controllers\ReadinessController;
 use App\Http\Middleware\EnsureInvestmentOperationsEnabled;
 use App\Modules\Dashboard\Http\Controllers\DashboardController;
 use App\Modules\Dashboard\Http\Controllers\ReportController;
+use App\Modules\Dashboard\Http\Controllers\WidgetDeviceController;
 use App\Modules\Finance\Http\Controllers\AgendaController;
 use App\Modules\Finance\Http\Controllers\BankController;
 use App\Modules\Finance\Http\Controllers\BudgetController;
@@ -115,6 +116,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::get('/profile/widgets', [WidgetDeviceController::class, 'index'])->name('widgets.index');
+    Route::post('/profile/widgets', [WidgetDeviceController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('widgets.store');
+    Route::patch('/profile/widgets/{device}', [WidgetDeviceController::class, 'update'])->name('widgets.update');
+    Route::delete('/profile/widgets/{device}', [WidgetDeviceController::class, 'destroy'])->name('widgets.destroy');
 });
 
 Route::middleware('auth')->prefix('metas-evolucao')->name('planning.')->group(function () {
