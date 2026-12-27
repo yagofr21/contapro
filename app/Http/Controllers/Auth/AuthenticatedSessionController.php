@@ -20,6 +20,8 @@ class AuthenticatedSessionController extends Controller
     {
         return Inertia::render('Auth/Login', [
             'canResetPassword' => Route::has('password.request'),
+            'canRegister' => config('auth.registration_enabled') === true,
+            'showDemoAccess' => ! app()->isProduction(),
             'status' => session('status'),
         ]);
     }
