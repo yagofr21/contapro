@@ -11,6 +11,7 @@
 - HTTPS forçado em produção (`APP_URL` https + middleware trust proxies conforme
   proxy do Laravel Cloud).
 - Bloqueio de brute-force em login via throttle nativo.
+- Cadastro publico fechado em producao por padrao (`REGISTRATION_ENABLED`).
 - Registro, recuperacao e confirmacao de senha possuem throttles dedicados.
 
 ## Dados sensíveis

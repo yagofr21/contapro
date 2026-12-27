@@ -6,6 +6,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Public Registration
+    |--------------------------------------------------------------------------
+    |
+    | Fechado em producao por padrao. Abra com REGISTRATION_ENABLED=true apenas
+    | enquanto cria uma conta.
+    |
+    */
+
+    'registration_enabled' => (bool) env('REGISTRATION_ENABLED', env('APP_ENV', 'production') !== 'production'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Authentication Defaults
     |--------------------------------------------------------------------------
     |

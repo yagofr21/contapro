@@ -8,6 +8,8 @@ import { ref } from 'vue';
 
 defineProps<{
     canResetPassword?: boolean;
+    canRegister?: boolean;
+    showDemoAccess?: boolean;
     status?: string;
 }>();
 
@@ -62,9 +64,9 @@ const submit = () => {
       <button :disabled="form.processing" class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-50">{{ form.processing ? 'Entrando…' : 'Entrar' }} <ArrowRight :size="17" /></button>
     </form>
 
-    <div class="my-6 flex items-center gap-3 text-xs text-stone-600 dark:text-slate-400"><span class="h-px flex-1 bg-stone-200 dark:bg-slate-800" />acesso de demonstração<span class="h-px flex-1 bg-stone-200 dark:bg-slate-800" /></div>
-    <button type="button" class="w-full rounded-xl border border-stone-200 px-4 py-2.5 text-sm font-semibold text-stone-600 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-brand-950/30" @click="useDemoAccount">Preencher conta demo</button>
+    <div v-if="showDemoAccess" class="my-6 flex items-center gap-3 text-xs text-stone-600 dark:text-slate-400"><span class="h-px flex-1 bg-stone-200 dark:bg-slate-800" />acesso de demonstração<span class="h-px flex-1 bg-stone-200 dark:bg-slate-800" /></div>
+    <button v-if="showDemoAccess" type="button" class="w-full rounded-xl border border-stone-200 px-4 py-2.5 text-sm font-semibold text-stone-600 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-brand-950/30" @click="useDemoAccount">Preencher conta demo</button>
 
-    <p class="mt-7 text-center text-sm text-stone-600 dark:text-slate-400">Ainda não tem uma conta? <Link :href="route('register')" class="font-semibold text-brand-700 dark:text-brand-300 hover:text-brand-700">Criar cadastro</Link></p>
+    <p v-if="canRegister" class="mt-7 text-center text-sm text-stone-600 dark:text-slate-400">Ainda não tem uma conta? <Link :href="route('register')" class="font-semibold text-brand-700 dark:text-brand-300 hover:text-brand-700">Criar cadastro</Link></p>
   </GuestLayout>
 </template>

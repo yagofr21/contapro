@@ -1,128 +1,145 @@
 # Deploy no Laravel Cloud — Conta Pro
 
-Guia operacional de deploy quando o projeto for para produção (Fase 6).
+Guia operacional para publicar o projeto. Conferido com a documentação do Laravel Cloud
+em 27/12/2026; preços, regiões e nomes de telas podem mudar.
 
-## Pré-requisitos
+## 1. Antes de começar
 
-- Projeto já versionado no GitHub.
-- Conta no Laravel Cloud com billing habilitado.
-- Provedor de banco/valstate configurado (Postgres e Valkey/Redis) — ver seção
-  "Recursos".
+- Conta no Laravel Cloud com cobrança ativa e o repositório no GitHub.
+- Workflow `CI` aprovado na `master`, que é a branch de produção.
+- Se já existem lançamentos reais em outro banco, faça um backup e planeje a importação
+  antes de usar o ambiente novo: a publicação começa com o banco vazio.
 
-## 1. Repositório e conexão
+## 2. Ambiente
 
-1. Publicar o repositorio no GitHub somente apos o workflow `CI` passar.
-2. No Laravel Cloud, "New project" → conectar o repo.
-3. Selecionar a branch de produção (ex.: `main`).
+| Item | Escolha |
+|---|---|
+| Branch | `master` |
+| Região | `us-east-1`. São Paulo não aparece na lista de regiões do Cloud |
+| PHP | 8.5, a versão usada no CI. O padrão de novos ambientes é 8.6 |
+| Octane | Ligar "Use Octane as runtime". Não é preciso definir `OCTANE_SERVER` |
+| Banco | Serverless Postgres |
+| Scheduler | Ligar. Gera recorrências, parcelas e rendimentos das caixinhas |
+| Push to deploy | Desligar, porque a publicação automática não espera o CI |
 
-## 2. Recursos e variáveis
+Não é necessário worker de fila: só a atualização de cotações usa a fila, e ela está
+desativada em `config/investment.php`. Valkey também é opcional, pois sessão e cache
+podem usar as tabelas já criadas no Postgres.
 
-Criar:
+O disco do ambiente é temporário. Qualquer recurso que grave arquivos precisa de um
+bucket de Object Storage e do pacote `league/flysystem-aws-s3-v3`, ainda não instalado.
 
-- **Postgres** (recurso padrão do Laravel Cloud) — driver `pgsql`.
-- **Valkey/Redis** — driver `redis` para cache/queues/sessions.
+## 3. Variáveis
 
-Preencher variáveis de ambiente (valores iguais aos de produção):
+Ao anexar o Postgres, o Cloud injeta `DB_CONNECTION`, `DB_HOST`, `DB_PORT`,
+`DB_DATABASE`, `DB_USERNAME` e `DB_PASSWORD`. Não as defina manualmente, porque
+variáveis próprias substituem as injetadas.
 
-```
+```dotenv
+APP_NAME="Conta Pro"
 APP_ENV=production
-APP_KEY=<gerada>
+APP_KEY=<gerada com php artisan key:generate --show>
 APP_DEBUG=false
-APP_URL=<https://seu-dominio>
+APP_URL=https://<endereço do ambiente>
 APP_LOCALE=pt_BR
 APP_FALLBACK_LOCALE=pt_BR
-APP_FAKER_LOCALE=pt_BR
 APP_TIMEZONE=America/Sao_Paulo
-
-DB_CONNECTION=pgsql
-DB_HOST=<host do recurso>
-DB_DATABASE=<db>
-DB_USERNAME=<user>
-DB_PASSWORD=<senha>
-
-SESSION_DRIVER=redis
-SESSION_SECURE_COOKIE=true
-QUEUE_CONNECTION=redis
-CACHE_STORE=redis
 APP_MAINTENANCE_DRIVER=cache
-APP_MAINTENANCE_STORE=redis
-REDIS_HOST=<host valkey>
-REDIS_PORT=6379
+APP_MAINTENANCE_STORE=database
 
-LOG_CHANNEL=stack
+SESSION_DRIVER=database
+SESSION_SECURE_COOKIE=true
+CACHE_STORE=database
+QUEUE_CONNECTION=sync
+OCTANE_HTTPS=true
 LOG_LEVEL=warning
 
-BRAPI_TOKEN=<token para painel de investimentos>
-
-MAIL_MAILER=resend
-RESEND_API_KEY=<secret>
-MAIL_FROM_ADDRESS=<remetente verificado>
-MAIL_FROM_NAME="Conta Pro"
+REGISTRATION_ENABLED=false
 ```
 
-> Não é necessário configurar `OCTANE_SERVER` — o Laravel Cloud usa o Cloud Runtime,
-> equivalente ao FrankenPHP/Octane upstream (workers persistentes, HTTP/2/3, TLS).
+Guarde a `APP_KEY` em local seguro. Trocá-la encerra as sessões e desconecta os widgets
+do iPhone, que precisarão ser ativados de novo.
 
-## 3. Build e deploy
+### E-mail
 
-Comando de build:
+A recuperação de senha depende de e-mail. O pacote `resend/resend-php` já está instalado.
+Anexe a integração do Resend no Cloud, que injeta `MAIL_MAILER`, `RESEND_API_KEY`,
+`MAIL_FROM_ADDRESS` e `MAIL_FROM_NAME`, ou defina essas variáveis manualmente. O domínio
+do remetente precisa estar verificado no Resend.
+
+## 4. Build e deploy
+
+Comandos de build:
 
 ```bash
-composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction && npm ci && npm run build && php artisan optimize
+composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+npm ci
+npm run build
+php artisan optimize
 ```
 
 Comando de deploy:
 
 ```bash
-php artisan migrate --force && php artisan investments:rebuild-accounting && php artisan market-data:sync
+php artisan migrate --force
 ```
 
-`market-data:sync` no deploy popula as cotações iniciais (backfill) na fila assim que o
-banco sobe, para a produção não ficar com os ativos "zerados". Sem um `BRAPI_TOKEN`
-válido o brapi.dev limita a ~1 requisição/min por IP (HTTP 401) e o backfill de ~128
-ativos leva horas; com token válido, configure também `BRAPI_REQUESTS_PER_MINUTE`
-(ex.: `50`) para o backfill terminar em poucos minutos.
+Não inclua `market-data:sync`: com as cotações desativadas, ele termina com erro.
 
-`APP_KEY`, `BRAPI_TOKEN` e credenciais de e-mail devem viver no Secrets Manager e
-nunca no repositorio ou no comando de build.
+## 5. Primeira publicação
 
-## 4. Assets
+1. Publique e confira `/up` (aplicação) e `/ready` (banco e cache).
+2. Cadastre o catálogo de bancos:
 
-O Cloud Runtime compila Vite se o processo de build estiver habilitado no console
-("Build" passo ativo). Alternativamente, eject o build no commit. Em ambos os casos
-`npm ci && npm run build` deve ser executado em ambiente node.
+   ```bash
+   php artisan db:seed --class=BankSeeder --force
+   ```
 
-## 5. Health check
+   Nunca rode `db:seed` sem `--class` em produção: ele cria uma conta de demonstração
+   com senha conhecida.
+3. Defina `REGISTRATION_ENABLED=true`, publique, crie sua conta em `/register`, volte para
+   `false` e publique de novo. Confirme que `/register` responde 404.
+4. Teste a recuperação de senha com um e-mail real.
+5. No Safari do iPhone, entre no endereço publicado e ative o widget em
+   **Perfil > Widgets do iPhone**.
 
-Use `/up` como liveness check barato. Use `/ready` para verificar banco e cache durante
-smoke tests e diagnosticos, sem expor mensagens internas.
-
-## 6. Pós-deploy
-
-- Confirmar sessões/cache via Valkey (não usar drivers `array`/`file` em produção).
-- Criar um worker Redis explicito com
-  `php artisan queue:work redis --queue=default --sleep=3 --tries=25 --timeout=60`.
-- Habilitar o Scheduler no painel e confirmar `market-data:sync` em
-  `php artisan schedule:list`.
-- Confirmar que a fila drena e revisar `failed_jobs`/logs apos uma atualizacao manual.
-- Nao selecionar Managed Queue sem antes adicionar/configurar o AWS SDK exigido por
-  esse produto. Este projeto usa worker Redis.
-
-## 7. Rollback
-
-Reverter um deploy pelo console ("Deployments" → rollback para revisão anterior).
-Migrações destrutivas devem ser revisadas antes do rollback.
-
-## 8. Validacao pos-deploy
+## 6. Validação
 
 ```bash
 php artisan about
 php artisan migrate:status
 php artisan schedule:list
-php artisan config:show session
-php artisan config:show queue
+php artisan config:show auth.registration_enabled
 ```
 
-Confirmar envio real de verificacao de e-mail e recuperacao de senha, cookies com
-`Secure`/`HttpOnly`/`SameSite=Lax`, headers de seguranca, backup/PITR do Postgres,
-alertas de erro e um rollback ensaiado em staging.
+Confira também cookies com `Secure`, `HttpOnly` e `SameSite=Lax`, os headers de segurança
+e o período de recuperação (PITR) escolhido para o Postgres.
+
+## 7. Custos
+
+O plano Starter custa US$ 5 por mês e inclui US$ 5 em créditos de uso. Computação e banco
+são cobrados pelo consumo. O ambiente pode hibernar sem acessos, mas o widget, o
+Scheduler e as consultas ao cache no banco o acordam ao longo do dia. Acompanhe o uso nas
+primeiras semanas.
+
+## 8. Rollback
+
+Volte para uma publicação anterior pelo console. Isso não desfaz migrations: revise as
+destrutivas e confirme o ponto de recuperação do banco antes de publicar.
+
+## 9. Se as cotações forem reativadas
+
+Anexe Valkey, use `QUEUE_CONNECTION=redis`, configure `BRAPI_TOKEN` e
+`BRAPI_REQUESTS_PER_MINUTE` e crie um worker que não hiberne:
+
+```bash
+php artisan queue:work redis --queue=default --sleep=3 --tries=25 --timeout=60
+```
+
+## Referências
+
+- [Guia para Laravel](https://laravel.com/cloud/docs/deploy-guides/laravel)
+- [Ambientes](https://laravel.com/cloud/docs/environments)
+- [Scheduler](https://laravel.com/cloud/docs/scheduled-tasks)
+- [Preços](https://laravel.com/cloud/docs/pricing)
+- [E-mail](https://laravel.com/cloud/docs/resources/email)
