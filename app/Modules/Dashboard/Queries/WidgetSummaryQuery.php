@@ -9,12 +9,13 @@ use App\Modules\Finance\Enums\BudgetPeriod;
 use App\Modules\Finance\Enums\FinancialAccountType;
 use App\Modules\Finance\Enums\TransactionType;
 use App\Modules\Finance\Models\Budget;
+use App\Modules\Finance\Models\SavingsPot;
 use App\Modules\Finance\Queries\AccountSummaryQuery;
 use App\Modules\Finance\Queries\CreditCardSummaryQuery;
 use App\Modules\Finance\Queries\FinancialGoalQuery;
 use Carbon\CarbonImmutable;
 
-/** Resumo em reais para o widget, com as mesmas definições do painel. */
+/** Resumo em reais para o widget, com as definições do painel, exceto o patrimônio: só a soma das caixinhas. */
 class WidgetSummaryQuery
 {
     public function __construct(
@@ -63,21 +64,23 @@ class WidgetSummaryQuery
     private function balances(User $user, CarbonImmutable $today): array
     {
         $cards = $this->creditCards->forUser($user);
-        $available = $reserves = $invoices = $debt = '0.0000';
+        $potAccountIds = SavingsPot::query()->whereBelongsTo($user)->pluck('account_id')->all();
+        $available = $invoices = $position = '0.0000';
 
         foreach ($this->accounts->forUser($user, $today->toDateString())->where('currency', Currency::BRL->value) as $account) {
+            if (! $account['is_archived'] && in_array($account['id'], $potAccountIds, true)) {
+                $position = bcadd($position, $account['balance'], 4);
+            }
             switch (FinancialAccountType::from($account['type'])) {
                 case FinancialAccountType::Cash:
                 case FinancialAccountType::Checking:
                 case FinancialAccountType::Savings:
                     $available = bcadd($available, $account['balance'], 4);
                     break;
-                case FinancialAccountType::Investment:
-                    $reserves = bcadd($reserves, $account['balance'], 4);
-                    break;
                 case FinancialAccountType::CreditCard:
                     $invoices = bcadd($invoices, (string) ($cards[$account['id']]['current_invoice'] ?? '0'), 4);
-                    $debt = bcadd($debt, (string) ($cards[$account['id']]['total_debt'] ?? '0'), 4);
+                    break;
+                case FinancialAccountType::Investment:
                     break;
             }
         }
@@ -85,7 +88,7 @@ class WidgetSummaryQuery
         return [
             'available' => $available,
             'invoices' => $invoices,
-            'position' => bcsub(bcadd($available, $reserves, 4), $debt, 4),
+            'position' => $position,
         ];
     }
 

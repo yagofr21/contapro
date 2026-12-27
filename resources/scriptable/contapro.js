@@ -117,12 +117,25 @@ function metric(container, name, value) {
     label(stack, value, { size: 16, color: TEXT, medium: true });
 }
 
-function header(widget, summary, stale) {
+// O widget não executa código no toque: o olho abre o script no Scriptable, que troca a preferência.
+function eye(container) {
+    const url = URLScheme.forRunningScript();
+    const button = container.addStack();
+    button.url = `${url}${url.includes('?') ? '&' : '?'}action=toggle`;
+    button.setPadding(4, 10, 4, 0);
+    const icon = button.addImage(SFSymbol.named(read(HIDE_KEY) === '1' ? 'eye.slash' : 'eye').image);
+    icon.imageSize = new Size(18, 18);
+    icon.tintColor = TEXT;
+}
+
+function header(widget, summary, stale, { toggle = false } = {}) {
     const row = widget.addStack();
     row.centerAlignContent();
     label(row, 'ContaPro', { size: 13, color: TEXT, medium: true });
     row.addSpacer();
     label(row, moment(summary, stale), { size: 11 });
+    // Com os valores ocultos no ContaPro, o servidor não os envia e o olho não teria o que mostrar.
+    if (toggle && !summary.hide_values) eye(row);
 }
 
 function progressBar(widget, progress) {
@@ -173,7 +186,7 @@ function small(widget, summary, stale) {
 }
 
 function medium(widget, summary, stale) {
-    header(widget, summary, stale);
+    header(widget, summary, stale, { toggle: true });
     widget.addSpacer();
     label(widget, 'Saldo disponível');
     label(widget, money(summary, summary.available_balance), { size: 25, color: TEXT, medium: true });
@@ -243,6 +256,8 @@ function buildWidget(result, family) {
     return widget;
 }
 
+const toggleHidden = () => Keychain.set(HIDE_KEY, read(HIDE_KEY) === '1' ? '0' : '1');
+
 async function menu() {
     const alert = new Alert();
     alert.title = 'ContaPro';
@@ -255,7 +270,7 @@ async function menu() {
     const choice = await alert.presentSheet();
     if (choice === -1) return;
     if (choice === 3) {
-        Keychain.set(HIDE_KEY, hidden ? '0' : '1');
+        toggleHidden();
         await notify(hidden ? 'Valores visíveis' : 'Valores ocultos', 'O widget muda na próxima atualização do iOS.');
         return;
     }
@@ -269,6 +284,13 @@ async function menu() {
 if (config.runsInWidget) {
     Script.setWidget(buildWidget(await loadSummary(), config.widgetFamily));
 } else if (read(TOKEN_KEY) || await pair()) {
-    await menu();
+    if (args.queryParameters.action === 'toggle') {
+        toggleHidden();
+        const widget = buildWidget(await loadSummary(), 'medium');
+        Script.setWidget(widget);
+        await widget.presentMedium();
+    } else {
+        await menu();
+    }
 }
 Script.complete();

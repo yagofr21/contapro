@@ -12,6 +12,7 @@ use App\Modules\Finance\Models\Budget;
 use App\Modules\Finance\Models\Category;
 use App\Modules\Finance\Models\FinancialAccount;
 use App\Modules\Finance\Models\FinancialGoal;
+use App\Modules\Finance\Models\SavingsPot;
 use App\Modules\Finance\Models\Transaction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -115,14 +116,32 @@ class WidgetDevicesTest extends TestCase
         WidgetDevice::factory()->for($user)->withToken('chave')->create();
 
         $summary = $this->summary('chave')->assertOk()->assertJson([
-            'available_balance' => '3000.0000', 'financial_position' => '11750.0000', 'daily_budget' => null, 'has_budget' => false,
+            'available_balance' => '3000.0000', 'daily_budget' => null, 'has_budget' => false,
         ])->json();
 
         $this->actingAs($user)->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
             ->where('financialSummaries.0.currency', 'BRL')
             ->where('financialSummaries.0.available_balance', $summary['available_balance'])
-            ->where('financialSummaries.0.current_invoices', $summary['current_invoices'])
-            ->where('financialSummaries.0.financial_position', $summary['financial_position']));
+            ->where('financialSummaries.0.current_invoices', $summary['current_invoices']));
+    }
+
+    public function test_financial_position_only_adds_active_savings_pots_in_reais(): void
+    {
+        $user = User::factory()->create();
+        $pot = function (User $owner, array $account): void {
+            SavingsPot::factory()->for($owner)->for(FinancialAccount::factory()->for($owner)->create($account), 'account')->create();
+        };
+        $pot($user, ['initial_balance' => '1200', 'type' => FinancialAccountType::Savings]);
+        $pot($user, ['initial_balance' => '800', 'type' => FinancialAccountType::Investment]);
+        $pot($user, ['initial_balance' => '50', 'is_archived' => true]);
+        $pot($user, ['initial_balance' => '70', 'currency' => Currency::USD]);
+        $pot(User::factory()->create(), ['initial_balance' => '90']);
+        FinancialAccount::factory()->for($user)->create(['initial_balance' => '3000']);
+        $card = FinancialAccount::factory()->for($user)->creditCard()->create(['initial_balance' => '0']);
+        $this->record($user, $card, TransactionType::Expense, '250', '2026-12-21');
+        WidgetDevice::factory()->for($user)->withToken('chave')->create();
+
+        $this->summary('chave')->assertJson(['financial_position' => '2000.0000']);
     }
 
     public function test_calculates_savings_rate_and_daily_budget(): void
