@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Modules\Dashboard\Models\WidgetDevice;
+use App\Modules\Dashboard\Policies\WidgetDevicePolicy;
 use App\Modules\Finance\Models\Bank;
 use App\Modules\Finance\Models\Budget;
 use App\Modules\Finance\Models\Category;
@@ -77,6 +79,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Broker::class, BrokerPolicy::class);
         Gate::policy(ImportBatch::class, ImportBatchPolicy::class);
         Gate::policy(Reconciliation::class, ReconciliationPolicy::class);
+        Gate::policy(WidgetDevice::class, WidgetDevicePolicy::class);
 
         foreach ([PlanningTrack::class, PlanningGoal::class, GoalType::class, InboxItem::class] as $model) {
             Gate::policy($model, OwnedPolicy::class);

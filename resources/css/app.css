@@ -226,7 +226,7 @@ html { scroll-padding-block: 6rem 7rem; }
 .cp-app-shell .cp-filter-bar, .cp-card .cp-card-heading { background:var(--color-surface); }
 .cp-card .cp-card-heading { border-color:var(--color-border); }
 .cp-card-heading h2,.cp-dashboard-widget h2 { letter-spacing:-.03em; font-weight:650; }
-.cp-app-shell .cp-button, :is(.cp-app-shell,.cp-access,[role="dialog"]) :is(a,button).bg-brand-600 {
+.cp-app-shell .cp-button, :is(.cp-app-shell,.cp-access,[role="dialog"]) :is(a,button).bg-brand-600:not([role="switch"]) {
     border-radius:12px; min-height:44px; box-shadow:0 3px 7px #253dc422; font-weight:600;
 }
 .cp-app-shell .cp-danger-panel { background:color-mix(in srgb, var(--color-surface) 95%,#ff4058); }

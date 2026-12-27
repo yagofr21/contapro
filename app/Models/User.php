@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Modules\Dashboard\Models\WidgetDevice;
 use App\Modules\Finance\Models\Budget;
 use App\Modules\Finance\Models\Category;
 use App\Modules\Finance\Models\ExpectedIncome;
@@ -107,6 +108,12 @@ class User extends Authenticatable
     public function assetPreferences(): HasMany
     {
         return $this->hasMany(AssetPreference::class);
+    }
+
+    /** @return HasMany<WidgetDevice, $this> */
+    public function widgetDevices(): HasMany
+    {
+        return $this->hasMany(WidgetDevice::class);
     }
 
     /** Fuso escolhido pela pessoa ou o padrão da aplicação. */
